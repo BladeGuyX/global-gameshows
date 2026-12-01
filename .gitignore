@@ -2,3 +2,4 @@ node_modules/
 dist/
 *.backup.json
 .DS_Store
+gameshows/_lixeira/

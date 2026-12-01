@@ -4,6 +4,7 @@
 // =====================================================================
 import { el, formatarPontos } from '../app.js';
 import { obterTipo } from '../tipos/index.js';
+import { indicesCorretas } from '../tipos/multipla_escolha.js';
 import { confirmar } from '../componentes/modal.js';
 import { abrirGaveta } from './editor-pergunta.js';
 
@@ -117,7 +118,7 @@ export function painelTabuleiro(estado) {
     if (['imagem', 'audio', 'video'].includes(p.tipo) && !p.midia) lista.push('Falta escolher o arquivo de mídia.');
     if (p.tipo === 'multipla_escolha') {
       if ((p.alternativas || []).filter((a) => String(a).trim()).length < 2) lista.push('Precisa de pelo menos 2 alternativas.');
-      if (!p.correta) lista.push('Falta marcar a alternativa correta.');
+      if (!indicesCorretas(p).length) lista.push('Falta marcar a alternativa correta.');
     }
     return lista;
   }

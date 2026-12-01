@@ -7,6 +7,7 @@
 //                           - a letra ("A", "B", "C"...)
 //                           - o número (1 = primeira)
 //                           - o próprio texto da alternativa ("Vegeta")
+//                         Mais de uma correta: ["A", "C"]  (ou "A, C")
 //   "midia": "media/x.png"   (opcional) imagem acima das alternativas
 //
 // O apresentador pode clicar numa alternativa para marcar o que o jogador
@@ -18,18 +19,26 @@ import { tocarSom } from '../sons.js';
 
 const LETRAS = 'ABCDEFGH';
 
-/** Descobre o índice (0, 1, 2...) da alternativa correta. */
-export function indiceCorreta(pergunta) {
-  const alts = pergunta.alternativas || [];
-  const c = pergunta.correta;
+/** Converte UMA indicação de correta ("B", 2, "2" ou o texto) em índice (0, 1, 2...). */
+function umIndice(c, alts) {
   if (typeof c === 'number') return c - 1;
-  if (typeof c === 'string') {
-    const t = c.trim();
-    if (/^[A-Ha-h]$/.test(t)) return LETRAS.indexOf(t.toUpperCase());
-    if (/^\d+$/.test(t)) return Number(t) - 1;
-    return alts.findIndex((a) => String(a).trim().toLowerCase() === t.toLowerCase());
-  }
-  return -1;
+  if (typeof c !== 'string') return -1;
+  const t = c.trim();
+  if (/^[A-Ha-h]$/.test(t)) return LETRAS.indexOf(t.toUpperCase());
+  if (/^\d+$/.test(t)) return Number(t) - 1;
+  return alts.findIndex((a) => String(a).trim().toLowerCase() === t.toLowerCase());
+}
+
+/**
+ * Descobre os índices (0, 1, 2...) das alternativas corretas.
+ * "correta" pode ser: "B" · 2 · "Vegeta" · ["A", "C"] · "A, C"
+ */
+export function indicesCorretas(pergunta) {
+  const alts = pergunta.alternativas || [];
+  let c = pergunta.correta;
+  if (typeof c === 'string' && /^\s*[A-Ha-h](\s*,\s*[A-Ha-h])+\s*$/.test(c)) c = c.split(',');
+  const lista = Array.isArray(c) ? c : [c];
+  return [...new Set(lista.map((x) => umIndice(x, alts)).filter((i) => i >= 0 && i < alts.length))];
 }
 
 export default {
@@ -46,7 +55,7 @@ export default {
       area.append(el('div', { class: 'erro-tipo' }, 'Múltipla escolha precisa de pelo menos 2 "alternativas".'));
       return {};
     }
-    const correta = indiceCorreta(pergunta);
+    const corretas = indicesCorretas(pergunta);
     let escolhida = null;
 
     if (pergunta.midiaUrl) area.append(el('div', { class: 'multipla-midia' }, elementoMidia(pergunta.midiaUrl, 'imagem-pergunta')));
@@ -68,11 +77,11 @@ export default {
       revelar() {
         area.classList.add('revelado');
         botoes.forEach((b, i) => {
-          b.classList.toggle('correta', i === correta);
-          b.classList.toggle('errada', i === escolhida && i !== correta);
-          b.classList.toggle('apagada', i !== correta && i !== escolhida);
+          b.classList.toggle('correta', corretas.includes(i));
+          b.classList.toggle('errada', i === escolhida && !corretas.includes(i));
+          b.classList.toggle('apagada', !corretas.includes(i) && i !== escolhida);
         });
-        if (correta < 0) console.warn('Múltipla escolha sem "correta" válida:', pergunta);
+        if (!corretas.length) console.warn('Múltipla escolha sem "correta" válida:', pergunta);
       },
     };
   },

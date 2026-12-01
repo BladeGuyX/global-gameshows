@@ -15,6 +15,7 @@
 // =====================================================================
 import { el } from '../app.js';
 import { escolherMidia, previaMidia } from './editor-midia.js';
+import { indicesCorretas } from '../tipos/multipla_escolha.js';
 
 const LETRAS = 'ABCDEFGH';
 
@@ -124,42 +125,45 @@ function campoMidia(desc, objeto, mudou, ctx) {
   return raiz;
 }
 
-// ---------- Alternativas da múltipla escolha ----------
+// ---------- Alternativas da múltipla escolha (uma ou várias corretas) ----------
 function campoAlternativas(objeto, mudou) {
   const raiz = el('div', { class: 'campo-alternativas' });
   objeto.alternativas ||= ['', ''];
 
-  function indiceCorreto() {
-    const c = objeto.correta;
-    if (typeof c === 'number') return c - 1;
-    if (typeof c === 'string' && /^[A-Ha-h]$/.test(c.trim())) return LETRAS.indexOf(c.trim().toUpperCase());
-    if (typeof c === 'string' && /^\d+$/.test(c.trim())) return Number(c) - 1;
-    return objeto.alternativas.findIndex((a) => String(a).trim().toLowerCase() === String(c ?? '').trim().toLowerCase());
+  const corretas = () => indicesCorretas(objeto);
+  /** Grava as corretas: uma → "B"; várias → ["A", "C"]; nenhuma → apaga o campo. */
+  function gravarCorretas(indices) {
+    const letras = [...new Set(indices)].sort((a, b) => a - b).map((i) => LETRAS[i]);
+    if (!letras.length) delete objeto.correta;
+    else objeto.correta = letras.length === 1 ? letras[0] : letras;
   }
 
   function desenhar() {
-    const correta = indiceCorreto();
+    const atuais = corretas();
     raiz.replaceChildren(
-      ...objeto.alternativas.map((texto, i) => el('div', { class: 'alternativa-editor' + (i === correta ? ' correta' : '') },
-        el('label', { class: 'alternativa-editor-radio', title: 'Marcar como correta' },
-          el('input', { type: 'radio', name: 'correta-' + raiz.dataset.id, checked: i === correta, onchange: () => { objeto.correta = LETRAS[i]; desenhar(); mudou(); } }),
+      el('div', { class: 'campo-ajuda' }, 'Marque a(s) alternativa(s) correta(s) na caixinha à esquerda. Pode marcar mais de uma.'),
+      ...objeto.alternativas.map((texto, i) => el('div', { class: 'alternativa-editor' + (atuais.includes(i) ? ' correta' : '') },
+        el('label', { class: 'alternativa-editor-radio', title: 'Correta?' },
+          el('input', { type: 'checkbox', checked: atuais.includes(i), onchange: (e) => {
+            gravarCorretas(e.target.checked ? [...atuais, i] : atuais.filter((x) => x !== i));
+            desenhar(); mudou();
+          } }),
           LETRAS[i]),
         el('input', { class: 'campo', value: texto, placeholder: 'Alternativa ' + LETRAS[i], oninput: (e) => { objeto.alternativas[i] = e.target.value; mudou(); } }),
         objeto.alternativas.length > 2 ? el('button', { class: 'botao-icone', title: 'Remover', onclick: () => {
-          const eraCorreta = i === indiceCorreto();
+          // Remove e reajusta as letras das corretas que vinham depois
+          const novas = atuais.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x));
           objeto.alternativas.splice(i, 1);
-          if (eraCorreta) delete objeto.correta;
-          else if (i < indiceCorreto()) objeto.correta = LETRAS[indiceCorreto() - 1];
+          gravarCorretas(novas);
           desenhar(); mudou();
         } }, '✕') : null,
       )),
       el('div', { class: 'alternativas-rodape' },
         objeto.alternativas.length < 8 ? el('button', { class: 'botao pequeno', onclick: () => { objeto.alternativas.push(''); desenhar(); mudou(); } }, '+ Alternativa') : null,
-        correta < 0 ? el('span', { class: 'aviso-campo' }, '⚠ Marque qual é a correta (bolinha à esquerda).') : null,
+        atuais.length ? el('span', { class: 'campo-ajuda' }, `Correta(s): ${atuais.map((x) => LETRAS[x]).join(', ')}`) : el('span', { class: 'aviso-campo' }, '⚠ Marque pelo menos uma correta.'),
       ),
     );
   }
-  raiz.dataset.id = Math.random().toString(36).slice(2);
   desenhar();
   return raiz;
 }

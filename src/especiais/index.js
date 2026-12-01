@@ -4,6 +4,8 @@
 // No JSON, qualquer pergunta pode ter:
 //   "especial": { "tipo": "dobro" }
 //   "especial": { "tipo": "aposta", "titulo": "TUDO OU NADA!" }
+//   "especial": { "tipo": "personalizado", "titulo": "TODOS RESPONDEM!" }   (só a mensagem)
+// Todos aceitam "titulo", "subtitulo" e "cor" (cor da animação, ex.: "#00c2ff").
 //
 // No tabuleiro o quadrado especial parece normal (é surpresa!). Ao abrir,
 // toca uma animação e depois a regra do especial é aplicada.
@@ -23,9 +25,10 @@
 // =====================================================================
 import dobro from './dobro.js';
 import aposta from './aposta.js';
+import personalizado from './personalizado.js';
 import { anunciar } from './anuncio.js';
 
-const ESPECIAIS = [dobro, aposta];
+const ESPECIAIS = [dobro, aposta, personalizado];
 const mapa = new Map(ESPECIAIS.map((e) => [e.nome, e]));
 
 export function listaDeEspeciais() {

@@ -174,7 +174,8 @@
         {
           "tipo": "texto",
           "pergunta": "Qual personagem você salvaria de um destino trágico?",
-          "resposta": "Opinião — o apresentador decide."
+          "resposta": "Opinião — o apresentador decide.",
+          "especial": { "tipo": "personalizado", "titulo": "TODOS RESPONDEM!", "subtitulo": "Cada jogador dá a sua opinião", "cor": "#2ec4ff" }
         },
         {
           "tipo": "texto",
@@ -221,9 +222,11 @@
           "respostaMidia": "media/personagem-verde.png"
         },
         {
-          "tipo": "texto",
-          "pergunta": "De que cor é o haori do Tanjiro?",
-          "resposta": "Xadrez verde e preto"
+          "tipo": "multipla_escolha",
+          "pergunta": "Quais destas cores aparecem no haori do Tanjiro? (mais de uma certa!)",
+          "alternativas": ["Verde", "Preto", "Vermelho", "Azul"],
+          "correta": ["A", "B"],
+          "resposta": "Verde e preto (xadrez)"
         }
       ]
     }

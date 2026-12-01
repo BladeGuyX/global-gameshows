@@ -22,6 +22,7 @@ import { painelMidias } from './editor-midia.js';
 import { montarCampos } from './campos.js';
 import { abrirGaveta, fecharGaveta, testarPergunta } from './editor-pergunta.js';
 import { aplicarTema } from '../tema.js';
+import { apagarPartida } from '../armazenamento.js';
 
 const tela = document.getElementById('tela');
 
@@ -73,11 +74,13 @@ async function desenharLista() {
     el('div', { class: 'editor-cartao-acoes' },
       el('button', { class: 'botao pequeno principal', onclick: () => editar(g.id) }, '✎ Editar'),
       el('button', { class: 'botao pequeno', onclick: () => duplicar(g) }, '⧉ Duplicar'),
+      el('button', { class: 'botao pequeno perigo-suave', onclick: () => apagar(g) }, '🗑 Apagar'),
       el('button', { class: 'botao pequeno', onclick: () => exportarZip(g.id) }, '⬇ Exportar .zip'),
       modoLocal && g.origem === 'navegador' ? el('button', { class: 'botao pequeno secundario', onclick: () => moverParaPasta(g) }, '📁 Salvar na pasta do projeto') : null,
-      g.origem === 'navegador' ? el('button', { class: 'botao pequeno', onclick: () => apagarDoNavegador(g) }, g.temNaPasta ? '↺ Descartar edições' : '🗑 Excluir') : null,
+      g.origem === 'navegador' && g.temNaPasta ? el('button', { class: 'botao pequeno', onclick: () => descartarEdicoes(g) }, '↺ Descartar edições') : null,
     ),
   ));
+  const ocultos = armazem.listaOcultos();
 
   tela.replaceChildren(el('div', { class: 'editor' },
     el('header', { class: 'editor-topo' },
@@ -92,6 +95,10 @@ async function desenharLista() {
       el('button', { class: 'botao', onclick: importar }, '⬆ Importar (.zip ou .json)'),
     ),
     el('div', { class: 'editor-lista' }, cartoes.length ? cartoes : el('p', { class: 'vazio' }, 'Nenhum gameshow ainda.')),
+    ocultos.length ? el('div', { class: 'editor-ocultos' },
+      el('span', { class: 'campo-ajuda' }, 'Escondidos neste navegador: '),
+      ocultos.map((id) => el('button', { class: 'botao pequeno', title: 'Mostrar de novo', onclick: () => { armazem.mostrarDeNovo(id); desenharLista(); } }, '↺ ' + id)),
+    ) : null,
   ));
 }
 
@@ -125,7 +132,7 @@ async function novoGameshow() {
   const titulo = campo.value.trim() || 'Novo gameshow';
   const destino = await perguntarDestino();
   if (!destino) return;
-  const id = criarId(titulo, (await armazem.listarTodos()).map((g) => g.id));
+  const id = criarId(titulo, (await armazem.listarTodos({ incluirOcultos: true })).map((g) => g.id));
   try {
     await armazem.criar(id, modeloNovo(titulo), destino);
     await editar(id);
@@ -148,7 +155,7 @@ async function duplicar(g) {
   try {
     const { dados } = await armazem.lerBruto(g.id);
     dados.titulo = (dados.titulo || g.id) + ' (cópia)';
-    const id = criarId(dados.titulo, (await armazem.listarTodos()).map((x) => x.id));
+    const id = criarId(dados.titulo, (await armazem.listarTodos({ incluirOcultos: true })).map((x) => x.id));
     await armazem.criar(id, dados, destino);
     await copiarMidias(g.id, id, destino);
     desenharLista();
@@ -157,12 +164,25 @@ async function duplicar(g) {
   }
 }
 
-async function apagarDoNavegador(g) {
-  const texto = g.temNaPasta
-    ? 'As edições feitas neste navegador serão descartadas e volta a valer a versão da pasta/site.'
-    : 'Este gameshow (e as mídias dele) será apagado deste navegador. Não dá para desfazer. Exporte antes se quiser guardar.';
-  if (!(await confirmar(texto, { titulo: g.temNaPasta ? 'Descartar edições?' : 'Excluir gameshow?', sim: g.temNaPasta ? 'Descartar' : 'Excluir', perigo: true }))) return;
+async function descartarEdicoes(g) {
+  if (!(await confirmar('As edições feitas neste navegador serão descartadas e volta a valer a versão da pasta/site.', { titulo: 'Descartar edições?', sim: 'Descartar', perigo: true }))) return;
   await armazem.apagarDoNavegador(g.id);
+  desenharLista();
+}
+
+async function apagar(g) {
+  const temPasta = g.origem === 'pasta' || g.temNaPasta;
+  let texto;
+  if (!temPasta) texto = `"${g.titulo}" (e as mídias dele) será apagado deste navegador. Não dá para desfazer — exporte antes se quiser guardar uma cópia.`;
+  else if (modoLocal) texto = `A pasta gameshows/${g.id} será movida para gameshows/_lixeira/ (dá para recuperar de lá). Depois do commit e push, ele some do site.`;
+  else texto = `"${g.titulo}" está publicado no site, então não dá para apagar os arquivos daqui: ele vai ficar ESCONDIDO neste navegador (dá para mostrar de novo). Para apagar de vez, apague a pasta gameshows/${g.id} do projeto.`;
+  if (!(await confirmar(texto, { titulo: `Apagar "${g.titulo}"?`, sim: '🗑 Apagar', perigo: true }))) return;
+  try {
+    await armazem.apagarGameshow(g.id);
+    apagarPartida(g.id);
+  } catch (erro) {
+    avisar(erro.message, 'Não deu para apagar');
+  }
   desenharLista();
 }
 
@@ -221,7 +241,7 @@ async function importar() {
     normalizarGameshow(idSugerido, dados);   // confere se é jogável (lança erro se não)
     const destino = await perguntarDestino();
     if (!destino) return;
-    const id = criarId(idSugerido, (await armazem.listarTodos()).map((g) => g.id));
+    const id = criarId(idSugerido, (await armazem.listarTodos({ incluirOcultos: true })).map((g) => g.id));
     await armazem.criar(id, dados, destino);
     for (const m of midias) await armazem.enviarMidia(id, m.blob, m.nome, destino);
     avisar(`Importado como "${dados.titulo || id}" (${midias.length} mídia(s)).`, 'Importado!');

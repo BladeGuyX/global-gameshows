@@ -43,8 +43,20 @@ async function listarDaPasta() {
   }
 }
 
+// Gameshows publicados que foram "apagados" no site ficam só escondidos neste navegador.
+const CHAVE_OCULTOS = 'gameshow:ocultos';
+export function listaOcultos() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_OCULTOS)) || []; } catch { return []; }
+}
+function gravarOcultos(lista) {
+  try { localStorage.setItem(CHAVE_OCULTOS, JSON.stringify([...new Set(lista)])); } catch { /* ignora */ }
+}
+export function mostrarDeNovo(id) {
+  gravarOcultos(listaOcultos().filter((x) => x !== id));
+}
+
 /** Lista todos os gameshows (pasta + navegador), cada um com "origem". */
-export async function listarTodos() {
+export async function listarTodos({ incluirOcultos = false } = {}) {
   const [pasta, navegador] = await Promise.all([listarDaPasta(), banco.listarGameshowsNavegador()]);
   const mapa = new Map();
   for (const g of pasta) mapa.set(g.id, { ...g, origem: 'pasta', midias: g.midias || [] });
@@ -61,7 +73,28 @@ export async function listarTodos() {
       atualizadoEm,
     });
   }
-  return [...mapa.values()];
+  const ocultos = listaOcultos();
+  return [...mapa.values()].filter((g) => incluirOcultos || !ocultos.includes(g.id));
+}
+
+/**
+ * Apaga um gameshow. Devolve o que aconteceu:
+ *   'apagado'  → era só do navegador, foi apagado
+ *   'lixeira'  → (npm run dev) a pasta foi movida para gameshows/_lixeira/
+ *   'oculto'   → (site) é publicado: fica escondido só neste navegador
+ */
+export async function apagarGameshow(id) {
+  const g = (await listarTodos({ incluirOcultos: true })).find((x) => x.id === id);
+  if (!g) return 'apagado';
+  const temPasta = g.origem === 'pasta' || g.temNaPasta;
+  await banco.apagarGameshowNavegador(id);
+  if (!temPasta) return 'apagado';
+  if (await servidorLocalDisponivel()) {
+    await chamarApi('DELETE', `api/gameshows/${encodeURIComponent(id)}`);
+    return 'lixeira';
+  }
+  gravarOcultos([...listaOcultos(), id]);
+  return 'oculto';
 }
 
 /** Lê o JSON "cru" de um gameshow (o do navegador tem prioridade). */
@@ -110,7 +143,7 @@ export async function salvar(id, dados, destino = null) {
 
 /** Cria um gameshow novo. */
 export async function criar(id, dados, destino) {
-  const existentes = await listarTodos();
+  const existentes = await listarTodos({ incluirOcultos: true });
   if (existentes.some((g) => g.id === id)) throw new Error('Já existe um gameshow com o nome de pasta "' + id + '".');
   if (destino === 'pasta') await chamarApi('POST', 'api/gameshows', { id, dados });
   else await banco.salvarGameshowNavegador(id, dados);

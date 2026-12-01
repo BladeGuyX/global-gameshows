@@ -15,6 +15,7 @@
 //   POST   /api/gameshows                     → cria um gameshow novo  { id, dados }
 //   POST   /api/gameshows/:id/media?nome=x    → envia um arquivo de mídia (corpo = o arquivo)
 //   DELETE /api/gameshows/:id/media/:nome     → apaga um arquivo de mídia
+//   DELETE /api/gameshows/:id                 → move a pasta para gameshows/_lixeira/ (dá para recuperar)
 //
 // Pastas que começam com "_" (ex.: _modelo) não aparecem na lista.
 // =====================================================================
@@ -143,6 +144,15 @@ const rotas = [
     responderJson(res, 201, { ok: true, arquivo: 'media/' + nome });
   }],
 
+  ['DELETE', /^\/api\/gameshows\/([^/]+)\/?$/, (req, res, id) => {
+    if (!existe(id)) return responderJson(res, 404, { erro: 'Gameshow não encontrado: ' + id });
+    const lixeira = path.join(PASTA_GAMESHOWS, '_lixeira');
+    fs.mkdirSync(lixeira, { recursive: true });
+    const destino = path.join(lixeira, `${id}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+    fs.renameSync(pastaDo(id), destino);
+    responderJson(res, 200, { ok: true, lixeira: path.relative(process.cwd(), destino) });
+  }],
+
   ['DELETE', /^\/api\/gameshows\/([^/]+)\/media\/([^/]+)$/, (req, res, id, nome) => {
     if (!existe(id) || !nomeArquivoValido(nome)) return responderJson(res, 400, { erro: 'Pedido inválido.' });
     const arquivo = path.join(pastaDo(id), 'media', nome);
@@ -155,7 +165,8 @@ const rotas = [
 function copiarGameshows(destino) {
   fs.cpSync(PASTA_GAMESHOWS, destino, {
     recursive: true,
-    filter: (origem) => !origem.endsWith('.backup.json'),
+    // não publica backups nem a lixeira
+    filter: (origem) => !origem.endsWith('.backup.json') && !/[\/]_lixeira([\/]|$)/.test(origem),
   });
   fs.writeFileSync(path.join(destino, 'index.json'), JSON.stringify(listarGameshows(), null, 2));
 }

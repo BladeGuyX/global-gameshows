@@ -109,6 +109,7 @@ export function abrirGaveta(ctx) {
       caixa.replaceChildren(esp ? montarCampos([
         { nome: 'titulo', rotulo: 'Texto da animação', tipo: 'texto', padrao: esp.tituloPadrao },
         ...esp.campos || [],
+        { nome: 'cor', rotulo: 'Cor da animação', tipo: 'cor', padrao: '#ff2e63' },
       ], pergunta.especial, mudou, ctx) : el('p', { class: 'campo-ajuda' }, 'Quadrados especiais parecem normais no tabuleiro e mostram uma animação surpresa ao abrir.'));
     }
     desenharEspecial();

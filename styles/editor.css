@@ -34,6 +34,8 @@
 .editor-cartao-info strong { font-size: 1.15em; }
 .editor-cartao-info small { color: var(--cor-texto-suave); }
 .editor-cartao-acoes { display: flex; gap: 0.4em; flex-wrap: wrap; }
+.botao.perigo-suave:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-erro) 35%, transparent); border-color: var(--cor-erro); }
+.editor-ocultos { display: flex; gap: 0.4em; align-items: center; flex-wrap: wrap; }
 
 /* ---------- Abas ---------- */
 .editor-abas { display: flex; gap: 0.3em; border-bottom: 1px solid var(--cor-borda); flex-wrap: wrap; }
