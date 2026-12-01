@@ -96,7 +96,10 @@ export async function escolherMidia(gameshowId, { aceita = '', atual = null } = 
 /** Procura em quais perguntas um arquivo é usado. */
 function ondeUsado(dados, caminho) {
   const usos = [];
-  const olhar = (p, onde) => { if (p && (p.midia === caminho || p.respostaMidia === caminho)) usos.push(onde); };
+  const olhar = (p, onde) => {
+    if (!p) return;
+    if (p.midia === caminho || p.respostaMidia === caminho || (p.itens || []).some((i) => i.midia === caminho)) usos.push(onde);
+  };
   (dados.categorias || []).forEach((c) => (c.perguntas || []).forEach((p, i) => olhar(p, `${c.nome} (linha ${i + 1})`)));
   olhar(dados.final, 'Pergunta final');
   if (dados.tema?.fundo === caminho) usos.push('Fundo do tema');

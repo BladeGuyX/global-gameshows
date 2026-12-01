@@ -9,7 +9,7 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   `gameshows/<id>/gameshow.json` e `gameshows/<id>/media/`. O código só lê esses arquivos.
 - Sem frameworks (nada de React/Vue). Sem dependências novas sem necessidade clara.
 - Todas as cores, fontes, tamanhos e durações ficam em variáveis CSS em `styles/tema.css`.
-- Tipos de pergunta ou quadrados especiais NOVOS: perguntar ao usuário antes de criar.
+- Tipos de ITEM ou quadrados especiais NOVOS: perguntar ao usuário antes de criar.
 - Commit git ao final de cada fase/mudança grande.
 
 ## Estrutura
@@ -20,13 +20,18 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - `src/zip.js` — criar/ler .zip (exportar/importar gameshow com mídias).
 - `src/editor/` — editor: `editor.js` (lista + abas), `editor-tabuleiro.js`, `editor-pergunta.js` (gaveta +
   testar pergunta), `editor-tema.js`, `editor-midia.js`, `campos.js` (formulários a partir de descrições).
-  Tipos e especiais declaram seus campos do editor em `campos: [...]` no próprio arquivo.
+  Itens e especiais declaram seus campos do editor em `campos: [...]` no próprio arquivo.
+  `editor-cena.js` = editor visual ("Modificar pergunta"): arrastar/redimensionar, menu Adicionar,
+  vista Pergunta/Resposta, desfazer. A gaveta (`editor-pergunta.js`) só tem pontos/timer/especial/regras.
 - `gameshows/_modelo/` — modelo para criar gameshow à mão (pastas com "_" não aparecem na lista).
 - `src/app.js` — contexto global, navegação (`irPara`), helper `el()` para criar HTML.
 - `src/estado.js` — partida (jogadores, pontos, usados, histórico/desfazer). Salva em localStorage via `src/armazenamento.js`.
 - `src/carregador.js` — lê e normaliza o JSON (preenche pontos padrão, URLs de mídia).
 - `src/telas/*.js` — telas (inicio, tabuleiro, pergunta [overlay], final, resultado). Cada uma se registra com `registrarTela`.
-- `src/tipos/*.js` — um arquivo por tipo de pergunta, registrados em `src/tipos/index.js`.
+- `src/cena/` — a pergunta é uma CENA de itens num palco 16:9 (NÃO existem mais "tipos de pergunta"):
+  `index.js` (registro ITENS, `montarCena`, linhas das caixas de ligar), `migrar.js` (formato, presets,
+  conversão do formato antigo com "tipo" → itens; sem DOM, roda no Node), `itens/*.js` (texto, imagem,
+  audio, video, multipla, ligar, oculta). A mesma `montarCena` é usada no jogo, no teste e no editor.
 - `src/componentes/*.js` — placar, modal, ajuste de pontos, timer, `titulo-solo.js` (revelação do título).
 - `src/titulos.js` — títulos do modo solo: padrões, cálculo do máximo de pontos e escolha do título.
 - `src/especiais/*.js` — quadrados especiais (dobro, aposta, personalizado), registrados em `src/especiais/index.js`;
@@ -35,6 +40,12 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - `src/atalhos.js` — atalhos de teclado (`registrarAtalho`).
 
 ## Convenções
+- Item: `{ id, tipo, fase: 'pergunta'|'resposta', esconderAoRevelar?, x, y, l, a (em % do palco), ... }`.
+  Tamanhos de letra em % da altura do palco (`tamanho`, CSS usa `cqh`). Ordem na lista = camada.
+  Textos aceitam `{categoria}` e `{valor}`. Categoria/valor/"RESPOSTA" são itens comuns (PRESETS em migrar.js).
+- Caixas de ligar: `grupos` na pergunta; `grupo` e `ligaCom` (ids, simétrico) em cada caixa.
+- Valores do tabuleiro podem ser texto ("???") → pontos 0 se a pergunta não tiver `pontos`.
+  Use `numeroDoValor`/`valorEhTexto` (migrar.js) e `rotuloDoValor` (carregador.js).
 - Nomes de arquivos, funções e campos do JSON em português, sem acento.
 - Chave de quadrado: `"<indiceCategoria>-<indiceLinha>"`; a final usa `"final"`.
 - `pontosErro` é o delta aplicado ao errar (negativo para tirar pontos; padrão 0).
@@ -43,7 +54,7 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - Apostas (especial e final): teto = maior entre o placar do jogador e o maior valor do tabuleiro,
   a menos que o JSON defina `apostaMaxima`.
 - Múltipla escolha: `correta` aceita letra ("B"), número (2 = segunda), o texto da alternativa ou uma
-  lista para várias corretas (`["A", "C"]`). Use `indicesCorretas()` de `src/tipos/multipla_escolha.js`.
+  lista para várias corretas (`["A", "C"]`). Use `indicesCorretas()` de `src/cena/itens/multipla.js`.
 - Modo solo (1 jogador): título por porcentagem ARREDONDADA do máximo; `minimo` de cada título é inclusivo.
   Máximo automático = soma das perguntas com multiplicador de "dobro"; apostas não entram;
   `pontuacaoMaxima` no JSON sobrescreve. Títulos personalizados ficam em `titulosSolo` (só naquele gameshow).

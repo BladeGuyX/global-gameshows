@@ -3,8 +3,10 @@
 // (linhas) e clicar num quadrado para editar a pergunta.
 // =====================================================================
 import { el, formatarPontos } from '../app.js';
-import { obterTipo } from '../tipos/index.js';
-import { indicesCorretas } from '../tipos/multipla_escolha.js';
+import { obterItem } from '../cena/index.js';
+import { indicesCorretas } from '../cena/itens/multipla.js';
+import { perguntaPadrao, migrarPergunta, resumoDaPergunta, numeroDoValor, valorEhTexto } from '../cena/migrar.js';
+import { rotuloDoValor } from '../carregador.js';
 import { confirmar } from '../componentes/modal.js';
 import { abrirGaveta } from './editor-pergunta.js';
 
@@ -13,9 +15,19 @@ function totalLinhas(dados) {
   return Math.max(dados.valores?.length || 0, ...dados.categorias.map((c) => (c.perguntas || []).length), 1);
 }
 
+/** Pontos da linha (valor em texto, como "???", vale 0). */
 function valorDaLinha(dados, li) {
-  const v = Number(dados.valores?.[li]);
-  return Number.isFinite(v) ? v : (li + 1) * 100;
+  const v = dados.valores?.[li];
+  return v === undefined || v === null || v === '' ? (li + 1) * 100 : numeroDoValor(v);
+}
+
+/** Converte a pergunta do formato antigo para itens, sem trocar o objeto (o JSON aponta para ele). */
+function garantirItens(p) {
+  if (!p || Array.isArray(p.itens)) return p;
+  const novo = migrarPergunta(p);
+  for (const k of Object.keys(p)) delete p[k];
+  Object.assign(p, novo);
+  return p;
 }
 
 /** Tira "buracos" do fim da lista de perguntas (deixa o JSON limpo). */
@@ -56,8 +68,14 @@ export function painelTabuleiro(estado) {
     for (let li = 0; li < linhas; li++) {
       corpo.push(el('div', { class: 'et-valor' },
         el('input', {
-          class: 'campo et-valor-campo', type: 'number', step: 100, value: dados.valores[li] ?? '', placeholder: String(valorDaLinha(dados, li)),
-          oninput: (e) => { dados.valores[li] = e.target.value === '' ? valorDaLinha(dados, li) : Number(e.target.value); mudou(); },
+          class: 'campo et-valor-campo' + (valorEhTexto(dados.valores[li]) ? ' texto' : ''), value: dados.valores[li] ?? '', placeholder: String((li + 1) * 100),
+          title: 'Número (ex.: 500) ou texto (ex.: ???). Texto vale 0 pontos, a não ser que a pergunta tenha pontos próprios.',
+          oninput: (e) => {
+            const t = e.target.value.trim();
+            // número vira número; qualquer outra coisa fica como texto
+            dados.valores[li] = t === '' ? (li + 1) * 100 : valorEhTexto(t) ? t : numeroDoValor(t);
+            mudou();
+          },
           onchange: () => desenhar(),
         }),
         el('button', { class: 'botao-icone', title: 'Apagar esta linha', onclick: () => apagarLinha(li) }, '🗑'),
@@ -83,24 +101,27 @@ export function painelTabuleiro(estado) {
       return el('button', { class: 'et-quadrado vazio' + (selecionado === chave ? ' selecionado' : ''), title: 'Criar pergunta', onclick: () => {
         cat.perguntas ||= [];
         while (cat.perguntas.length < li) cat.perguntas.push(null);
-        cat.perguntas[li] = { tipo: 'texto', pergunta: '', resposta: '' };
+        cat.perguntas[li] = perguntaPadrao();
         mudou();
         abrir(cat, ci, li);
       } }, '+');
     }
-    const tipo = obterTipo(p.tipo);
-    const pontos = p.pontos ?? valorDaLinha(dados, li);
+    garantirItens(p);
+    const pontos = p.pontos !== undefined ? formatarPontos(p.pontos) : rotuloDoValor(dados.valores[li], li);
     const problemas = verificar(p);
+    const resumo = resumoDaPergunta(p);
+    // ícones dos tipos de itens usados (menos os textos)
+    const icones = [...new Set((p.itens || []).filter((i) => i.tipo !== 'texto').map((i) => obterItem(i.tipo)?.icone || '•'))].join(' ');
     return el('button', {
       class: 'et-quadrado' + (selecionado === chave ? ' selecionado' : '') + (problemas.length ? ' com-problema' : ''),
-      title: problemas.join('\n') || p.pergunta,
+      title: problemas.join('\n') || resumo,
       onclick: () => abrir(cat, ci, li),
     },
       el('span', { class: 'et-q-topo' },
-        el('span', { class: 'et-q-tipo' }, tipo.icone, ' ', tipo.rotulo),
-        el('span', { class: 'et-q-pontos' }, formatarPontos(pontos)),
+        el('span', { class: 'et-q-tipo' }, icones || '📝'),
+        el('span', { class: 'et-q-pontos' }, pontos),
       ),
-      el('span', { class: 'et-q-texto' }, p.pergunta || el('em', {}, '(sem texto)')),
+      el('span', { class: 'et-q-texto' }, resumo || el('em', {}, '(sem texto)')),
       el('span', { class: 'et-q-selos' },
         p.especial ? el('span', { class: 'selo especial' }, '★ ' + p.especial.tipo) : null,
         p.timer > 0 ? el('span', { class: 'selo' }, '⏱ ' + p.timer + 's') : null,
@@ -113,25 +134,30 @@ export function painelTabuleiro(estado) {
   /** Confere coisas que faltam numa pergunta (para avisar no quadrado). */
   function verificar(p) {
     const lista = [];
-    if (!p.pergunta && !p.midia) lista.push('Falta o texto da pergunta.');
-    if (!p.resposta && !p.respostaMidia) lista.push('Falta a resposta.');
-    if (['imagem', 'audio', 'video'].includes(p.tipo) && !p.midia) lista.push('Falta escolher o arquivo de mídia.');
-    if (p.tipo === 'multipla_escolha') {
-      if ((p.alternativas || []).filter((a) => String(a).trim()).length < 2) lista.push('Precisa de pelo menos 2 alternativas.');
-      if (!indicesCorretas(p).length) lista.push('Falta marcar a alternativa correta.');
+    const itens = p.itens || [];
+    if (!itens.length) lista.push('A pergunta está vazia (sem nenhum item).');
+    if (!itens.some((i) => i.fase === 'resposta')) lista.push('Nada aparece ao revelar a resposta (nenhum item "só na resposta").');
+    if (itens.some((i) => ['imagem', 'audio', 'video'].includes(i.tipo) && !i.midia)) lista.push('Algum item de mídia está sem arquivo.');
+    for (const m of itens.filter((i) => i.tipo === 'multipla')) {
+      if ((m.alternativas || []).filter((a) => String(a).trim()).length < 2) lista.push('Múltipla escolha precisa de pelo menos 2 alternativas.');
+      if (!indicesCorretas(m).length) lista.push('Múltipla escolha sem alternativa correta marcada.');
     }
+    if (itens.some((i) => i.tipo === 'ligar') && !itens.some((i) => i.tipo === 'ligar' && (i.ligaCom || []).length)) lista.push('Caixas de ligar sem nenhuma ligação certa definida.');
     return lista;
   }
 
   function abrir(cat, ci, li) {
     selecionado = `${ci}-${li}`;
     desenhar();
+    const rotulo = rotuloDoValor(dados.valores[li], li);
     abrirGaveta({
       gameshowId: estado.id,
       dados,
-      pergunta: cat.perguntas[li],
-      titulo: `${cat.nome || 'Categoria ' + (ci + 1)} · ${formatarPontos(valorDaLinha(dados, li))}`,
+      pergunta: garantirItens(cat.perguntas[li]),
+      titulo: `${cat.nome || 'Categoria ' + (ci + 1)} · ${rotulo}`,
       categoria: cat.nome,
+      rotulo,
+      valorEhTexto: valorEhTexto(dados.valores[li]),
       pontosPadrao: valorDaLinha(dados, li),
       aoMudar: () => { mudou(); atualizarQuadrado(); },
       aoApagar: () => { cat.perguntas[li] = null; limparPerguntas(cat); mudou(); },
@@ -172,8 +198,8 @@ export function painelTabuleiro(estado) {
     const n = totalLinhas(dados);
     // Completa valores que faltam e sugere o próximo (mesmo "pulo" das duas últimas linhas)
     for (let i = dados.valores.length; i < n; i++) dados.valores[i] = valorDaLinha(dados, i);
-    const ultimo = Number(dados.valores[n - 1]) || 0;
-    const penultimo = Number(dados.valores[n - 2]) || 0;
+    const ultimo = numeroDoValor(dados.valores[n - 1]);
+    const penultimo = numeroDoValor(dados.valores[n - 2]);
     dados.valores.push(ultimo + (ultimo - penultimo > 0 ? ultimo - penultimo : 100));
     mudou();
     desenhar();

@@ -1,0 +1,586 @@
+// =====================================================================
+// EDITOR VISUAL DA PERGUNTA ("Modificar pergunta").
+//
+// Mostra a pergunta exatamente como no jogo (mesmo palco 16:9) e permite:
+//   • adicionar itens (texto, imagem, áudio, vídeo, múltipla escolha,
+//     caixa de ligar, caixa oculta...) pelo menu "+ Adicionar";
+//   • arrastar para mover, puxar as alças para mudar o tamanho
+//     (com guias de alinhamento), setas do teclado para ajustes finos;
+//   • duplo clique num texto para escrever direto nele;
+//   • painel à direita com todas as propriedades do item selecionado;
+//   • alternar a vista entre "Pergunta" e "Resposta";
+//   • desfazer/refazer (Ctrl+Z / Ctrl+Y), duplicar (Ctrl+D), apagar (Delete).
+// =====================================================================
+import { el } from '../app.js';
+import { criarPalco, montarCena, listaDeItens, obterItem } from '../cena/index.js';
+import { PRESETS, completarItem, novoId } from '../cena/migrar.js';
+import { urlMidia } from '../carregador.js';
+import { prepararMidiasLocais } from '../armazem-gameshows.js';
+import { montarCampos } from './campos.js';
+import { escolherMidia } from './editor-midia.js';
+
+const CORES_GRUPOS = ['#2ec4ff', '#ff5fd2', '#ffd23f', '#3ddc84', '#b26bff', '#ff8a3d'];
+const SNAP = 0.8;   // distância (em % do palco) para "grudar" nas guias
+
+/**
+ * Abre o editor visual.
+ *   { gameshowId, dados, pergunta (objeto do JSON com "itens"), titulo, textos: {categoria, valor},
+ *     aoMudar(), aoFechar(), testar() }
+ */
+export async function abrirEditorCena(ctx) {
+  const { pergunta } = ctx;
+  pergunta.itens ||= [];
+  await prepararMidiasLocais(ctx.gameshowId);
+
+  let fase = 'pergunta';
+  let selecionado = null;      // id do item selecionado
+  let editandoTexto = false;
+  const desfazerPilha = [];
+  const refazerPilha = [];
+
+  // ---------- Estrutura ----------
+  const { caixa: caixaPalco, palco } = criarPalco('palco-editor');
+  const selecao = el('div', { class: 'ec-selecao' }, ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((d) => el('span', { class: 'ec-alca ' + d, 'data-alca': d })));
+  const guias = el('div', { class: 'ec-guias' });
+  const painel = el('aside', { class: 'ec-painel' });
+  const botaoDesfazer = el('button', { class: 'botao pequeno', title: 'Desfazer (Ctrl+Z)', onclick: desfazer }, '↶');
+  const botaoRefazer = el('button', { class: 'botao pequeno', title: 'Refazer (Ctrl+Y)', onclick: refazer }, '↷');
+  const abas = el('div', { class: 'ec-fases' },
+    el('button', { class: 'ec-fase', 'data-fase': 'pergunta', onclick: () => trocarFase('pergunta') }, '❓ Pergunta'),
+    el('button', { class: 'ec-fase', 'data-fase': 'resposta', onclick: () => trocarFase('resposta') }, '✅ Resposta'));
+  const menuAdicionar = criarMenuAdicionar();
+
+  const raiz = el('div', { class: 'ec' },
+    el('header', { class: 'ec-topo' },
+      el('button', { class: 'botao principal', onclick: fechar }, '✓ Concluir'),
+      el('h2', {}, ctx.titulo),
+      abas,
+      menuAdicionar,
+      botaoDesfazer, botaoRefazer,
+      el('button', { class: 'botao', onclick: () => ctx.testar?.() }, '▶ Testar'),
+    ),
+    el('div', { class: 'ec-corpo' },
+      el('div', { class: 'ec-area', onpointerdown: (e) => { if (e.target === e.currentTarget || e.target.classList.contains('palco-caixa')) selecionar(null); } }, caixaPalco),
+      painel,
+    ),
+  );
+  document.body.append(raiz);
+
+  // ---------- Histórico (desfazer/refazer) ----------
+  const retrato = () => JSON.stringify({ itens: pergunta.itens, grupos: pergunta.grupos || [] });
+  let lotePendente = null;
+  /** Guarda o estado ANTES de uma mudança. Mudanças seguidas (digitação) viram um só passo. */
+  function antesDeMudar(agrupar = false) {
+    if (agrupar && lotePendente) { clearTimeout(lotePendente); lotePendente = setTimeout(() => (lotePendente = null), 900); return; }
+    desfazerPilha.push(retrato());
+    if (desfazerPilha.length > 100) desfazerPilha.shift();
+    refazerPilha.length = 0;
+    if (agrupar) lotePendente = setTimeout(() => (lotePendente = null), 900);
+    atualizarBotoesHistorico();
+  }
+  function aplicarRetrato(texto) {
+    const { itens, grupos } = JSON.parse(texto);
+    pergunta.itens = itens;
+    if (grupos?.length) pergunta.grupos = grupos; else delete pergunta.grupos;
+    if (selecionado && !itemPorId(selecionado)) selecionado = null;
+    desenharTudo();
+    ctx.aoMudar?.();
+  }
+  function desfazer() {
+    if (!desfazerPilha.length) return;
+    refazerPilha.push(retrato());
+    aplicarRetrato(desfazerPilha.pop());
+    atualizarBotoesHistorico();
+  }
+  function refazer() {
+    if (!refazerPilha.length) return;
+    desfazerPilha.push(retrato());
+    aplicarRetrato(refazerPilha.pop());
+    atualizarBotoesHistorico();
+  }
+  function atualizarBotoesHistorico() {
+    botaoDesfazer.disabled = !desfazerPilha.length;
+    botaoRefazer.disabled = !refazerPilha.length;
+  }
+  function mudou() { ctx.aoMudar?.(); }
+
+  // ---------- Desenho ----------
+  const itemPorId = (id) => pergunta.itens.find((i) => i.id === id);
+  let cena = null;
+
+  function desenharPalco() {
+    const comUrls = { ...pergunta, itens: pergunta.itens.map((i) => (i.midia ? { ...i, midiaUrl: urlMidia(ctx.gameshowId, i.midia) } : i)) };
+    // montarCena usa os objetos recebidos; para as ligações seguirem os itens ao arrastar,
+    // copiamos x/y/l/a de volta a cada movimento (veja mover()).
+    cena = montarCena(palco, comUrls, { modo: 'editor', fase, textos: ctx.textos });
+    cena.copias = comUrls.itens;
+    for (const [id, caixa] of cena.elementos) {
+      caixa.addEventListener('pointerdown', (e) => iniciarArraste(e, id));
+      caixa.addEventListener('dblclick', (e) => editarTextoDireto(e, id));
+    }
+    palco.append(guias, selecao);
+    desenharSelecao();
+  }
+
+  function desenharSelecao() {
+    const item = selecionado && itemPorId(selecionado);
+    const visivel = item && cena?.elementos.has(item.id);
+    selecao.classList.toggle('escondido', !visivel);
+    for (const c of cena?.elementos.values() || []) c.classList.remove('ec-selecionado');
+    if (!visivel) return;
+    cena.elementos.get(item.id).classList.add('ec-selecionado');
+    Object.assign(selecao.style, { left: item.x + '%', top: item.y + '%', width: item.l + '%', height: item.a + '%' });
+  }
+
+  function desenharTudo() {
+    for (const b of abas.children) b.classList.toggle('ativa', b.dataset.fase === fase);
+    desenharPalco();
+    desenharPainel();
+    atualizarBotoesHistorico();
+  }
+
+  let timerPalco = null;
+  /** Redesenha o palco com um pequeno atraso (enquanto digita no painel). */
+  function redesenharPalcoDepois() {
+    clearTimeout(timerPalco);
+    timerPalco = setTimeout(desenharPalco, 180);
+  }
+
+  function selecionar(id) {
+    if (editandoTexto) return;
+    selecionado = id;
+    desenharSelecao();
+    desenharPainel();
+  }
+
+  function trocarFase(nova) {
+    fase = nova;
+    const item = selecionado && itemPorId(selecionado);
+    if (item && ((fase === 'pergunta' && item.fase === 'resposta') || (fase === 'resposta' && item.fase !== 'resposta' && item.esconderAoRevelar))) selecionado = null;
+    desenharTudo();
+  }
+
+  // ---------- Arrastar e redimensionar ----------
+  function linhasGuia(ignorar) {
+    const v = [0, 50, 100];
+    const h = [0, 50, 100];
+    for (const i of pergunta.itens) {
+      if (i.id === ignorar || !cena.elementos.has(i.id)) continue;
+      v.push(i.x, i.x + i.l / 2, i.x + i.l);
+      h.push(i.y, i.y + i.a / 2, i.y + i.a);
+    }
+    return { v, h };
+  }
+
+  /** Procura a guia mais próxima de algum dos pontos. Devolve o ajuste e a guia. */
+  function grudar(pontos, guiasLista) {
+    let melhor = null;
+    for (const p of pontos) for (const g of guiasLista) {
+      const d = g - p;
+      if (Math.abs(d) <= SNAP && (!melhor || Math.abs(d) < Math.abs(melhor.d))) melhor = { d, g };
+    }
+    return melhor;
+  }
+
+  function mostrarGuias(listaV, listaH) {
+    guias.replaceChildren(
+      ...listaV.map((x) => el('span', { class: 'ec-guia v', style: { left: x + '%' } })),
+      ...listaH.map((y) => el('span', { class: 'ec-guia h', style: { top: y + '%' } })),
+    );
+  }
+
+  function iniciarArraste(e, id, alca = null) {
+    if (editandoTexto || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (selecionado !== id) selecionar(id);
+    const item = itemPorId(id);
+    if (!item) return;
+    const rect = palco.getBoundingClientRect();
+    const inicio = { mx: e.clientX, my: e.clientY, x: item.x, y: item.y, l: item.l, a: item.a };
+    const antes = retrato();
+    const { v, h } = linhasGuia(id);
+    let moveu = false;
+
+    const mover = (ev) => {
+      const dx = ((ev.clientX - inicio.mx) / rect.width) * 100;
+      const dy = ((ev.clientY - inicio.my) / rect.height) * 100;
+      if (!moveu && Math.abs(dx) + Math.abs(dy) < 0.3) return;
+      moveu = true;
+      let { x, y, l, a } = inicio;
+      const gv = [];
+      const gh = [];
+      if (!alca) {
+        x = inicio.x + dx;
+        y = inicio.y + dy;
+        if (!ev.altKey) {
+          const sx = grudar([x, x + l / 2, x + l], v);
+          if (sx) { x += sx.d; gv.push(sx.g); }
+          const sy = grudar([y, y + a / 2, y + a], h);
+          if (sy) { y += sy.d; gh.push(sy.g); }
+        }
+      } else {
+        if (alca.includes('e')) { l = inicio.l + dx; const s = !ev.altKey && grudar([x + l], v); if (s) { l += s.d; gv.push(s.g); } }
+        if (alca.includes('s')) { a = inicio.a + dy; const s = !ev.altKey && grudar([y + a], h); if (s) { a += s.d; gh.push(s.g); } }
+        if (alca.includes('w')) { x = inicio.x + dx; const s = !ev.altKey && grudar([x], v); if (s) { x += s.d; gv.push(s.g); } l = inicio.l + (inicio.x - x); }
+        if (alca.includes('n')) { y = inicio.y + dy; const s = !ev.altKey && grudar([y], h); if (s) { y += s.d; gh.push(s.g); } a = inicio.a + (inicio.y - y); }
+        l = Math.max(2, l); a = Math.max(2, a);
+      }
+      const arred = (n) => Math.round(n * 10) / 10;
+      Object.assign(item, { x: arred(x), y: arred(y), l: arred(l), a: arred(a) });
+      // Atualiza só a caixa (sem redesenhar tudo) para ficar leve
+      const caixa = cena.elementos.get(id);
+      Object.assign(caixa.style, { left: item.x + '%', top: item.y + '%', width: item.l + '%', height: item.a + '%' });
+      const copia = cena.copias.find((c) => c.id === id);
+      if (copia) Object.assign(copia, { x: item.x, y: item.y, l: item.l, a: item.a });
+      cena.ligacoes.desenhar();
+      desenharSelecao();
+      mostrarGuias(gv, gh);
+    };
+    const soltar = () => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      guias.replaceChildren();
+      if (moveu) {
+        desfazerPilha.push(antes);
+        refazerPilha.length = 0;
+        mudou();
+        desenharPalco();
+        desenharPainel();
+      }
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  }
+  selecao.addEventListener('pointerdown', (e) => {
+    const alca = e.target.dataset?.alca;
+    if (alca && selecionado) iniciarArraste(e, selecionado, alca);
+  });
+
+  // ---------- Escrever direto no texto (duplo clique) ----------
+  function editarTextoDireto(e, id) {
+    const item = itemPorId(id);
+    if (!item || !['texto', 'ligar', 'oculta'].includes(item.tipo)) return;
+    const caixa = cena.elementos.get(id);
+    const alvo = caixa.querySelector('.it-texto-conteudo, .it-ligar span, .it-oculta-conteudo span');
+    if (!alvo) return;
+    e.stopPropagation();
+    editandoTexto = true;
+    caixa.classList.add('ec-editando');
+    alvo.textContent = item.texto || '';
+    alvo.contentEditable = 'plaintext-only';
+    alvo.focus();
+    document.getSelection().selectAllChildren(alvo);
+    const terminar = (salvar) => {
+      alvo.removeEventListener('blur', aoSair);
+      alvo.removeEventListener('keydown', aoTeclar);
+      editandoTexto = false;
+      if (salvar && alvo.textContent !== (item.texto || '')) {
+        antesDeMudar();
+        item.texto = alvo.textContent;
+        mudou();
+      }
+      desenharPalco();
+      desenharPainel();
+    };
+    const aoSair = () => terminar(true);
+    const aoTeclar = (ev) => {
+      ev.stopPropagation();
+      if (ev.key === 'Escape') { ev.preventDefault(); terminar(false); }
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); terminar(true); }
+    };
+    alvo.addEventListener('blur', aoSair);
+    alvo.addEventListener('keydown', aoTeclar);
+  }
+
+  // ---------- Adicionar itens ----------
+  function criarMenuAdicionar() {
+    const lista = el('div', { class: 'ec-menu escondido' });
+    const opcoes = [
+      ...listaDeItens().map((t) => ({ rotulo: t.rotulo, icone: t.icone, criar: () => ({ tipo: t.nome, ...t.criar() }) })),
+      { separador: true },
+      { rotulo: 'Nome da categoria', icone: '🏷', criar: PRESETS.categoria },
+      { rotulo: 'Valor do quadrado', icone: '💯', criar: PRESETS.valor },
+      { rotulo: 'Texto de pergunta (grande)', icone: '❓', criar: () => PRESETS.pergunta('Nova pergunta') },
+      { rotulo: 'Faixa "RESPOSTA"', icone: '🎗', criar: PRESETS.rotuloResposta },
+      { rotulo: 'Texto de resposta (amarelo)', icone: '✅', criar: () => PRESETS.resposta('Resposta') },
+    ];
+    for (const o of opcoes) {
+      if (o.separador) { lista.append(el('hr')); continue; }
+      lista.append(el('button', { onclick: () => { lista.classList.add('escondido'); adicionar(o.criar()); } }, el('span', {}, o.icone), o.rotulo));
+    }
+    const botao = el('button', { class: 'botao secundario', onclick: (e) => { e.stopPropagation(); lista.classList.toggle('escondido'); } }, '+ Adicionar ▾');
+    document.addEventListener('pointerdown', fecharMenu);
+    function fecharMenu(e) { if (!e.target.closest('.ec-menu-caixa')) lista.classList.add('escondido'); }
+    criarMenuAdicionar.limpar = () => document.removeEventListener('pointerdown', fecharMenu);
+    return el('div', { class: 'ec-menu-caixa' }, botao, lista);
+  }
+
+  async function adicionar(novo) {
+    antesDeMudar();
+    const l = novo.l ?? 30;
+    const a = novo.a ?? 15;
+    const item = completarItem({ x: Math.round((50 - l / 2) * 10) / 10, y: Math.round((50 - a / 2) * 10) / 10, ...novo, l, a });
+    // Itens criados na vista "Resposta" aparecem só na resposta
+    if (!novo.fase) item.fase = fase === 'resposta' ? 'resposta' : 'pergunta';
+    if (fase === 'pergunta' && item.fase === 'resposta') trocarFaseSilencioso('resposta');
+    if (item.tipo === 'ligar') prepararCaixaDeLigar(item);
+    pergunta.itens.push(item);
+    selecionado = item.id;
+    mudou();
+    desenharTudo();
+    // Imagem/áudio/vídeo: já pede o arquivo
+    if (['imagem', 'audio', 'video'].includes(item.tipo)) {
+      const aceita = { imagem: 'image/*', audio: 'audio/*', video: 'video/*' }[item.tipo];
+      const escolhido = await escolherMidia(ctx.gameshowId, { aceita });
+      if (escolhido) { item.midia = escolhido; mudou(); desenharTudo(); }
+    }
+  }
+  function trocarFaseSilencioso(nova) { fase = nova; }
+
+  /** Caixa de ligar nova: cria dois grupos na primeira vez e alterna entre eles. */
+  function prepararCaixaDeLigar(item) {
+    pergunta.grupos ||= [];
+    if (!pergunta.grupos.length) {
+      pergunta.grupos.push({ id: novoId('g'), nome: 'Grupo A', cor: CORES_GRUPOS[0] }, { id: novoId('g'), nome: 'Grupo B', cor: CORES_GRUPOS[1] });
+    }
+    const contagem = (g) => pergunta.itens.filter((i) => i.tipo === 'ligar' && i.grupo === g.id).length;
+    const grupo = [...pergunta.grupos].sort((a, b) => contagem(a) - contagem(b))[0];
+    item.grupo = grupo.id;
+    // posiciona na coluna do grupo, uma embaixo da outra
+    const indiceGrupo = pergunta.grupos.indexOf(grupo);
+    const quantos = contagem(grupo);
+    item.x = indiceGrupo % 2 === 0 ? 12 : 66;
+    item.y = Math.min(80, 32 + quantos * 15);
+  }
+
+  // ---------- Ações sobre o item selecionado ----------
+  function apagarSelecionado() {
+    const item = selecionado && itemPorId(selecionado);
+    if (!item) return;
+    antesDeMudar();
+    pergunta.itens = pergunta.itens.filter((i) => i !== item);
+    for (const i of pergunta.itens) if (i.ligaCom) i.ligaCom = i.ligaCom.filter((x) => x !== item.id);
+    selecionado = null;
+    mudou();
+    desenharTudo();
+  }
+  function duplicarSelecionado() {
+    const item = selecionado && itemPorId(selecionado);
+    if (!item) return;
+    antesDeMudar();
+    const copia = { ...structuredClone(item), id: novoId(), x: Math.min(95, item.x + 2), y: Math.min(95, item.y + 2) };
+    if (copia.ligaCom) copia.ligaCom = [];
+    pergunta.itens.splice(pergunta.itens.indexOf(item) + 1, 0, copia);
+    selecionado = copia.id;
+    mudou();
+    desenharTudo();
+  }
+  function moverCamada(direcao) {
+    const item = selecionado && itemPorId(selecionado);
+    if (!item) return;
+    const i = pergunta.itens.indexOf(item);
+    const j = direcao === 'frente' ? pergunta.itens.length - 1 : 0;
+    if (i === j) return;
+    antesDeMudar();
+    pergunta.itens.splice(i, 1);
+    pergunta.itens.splice(j, 0, item);
+    mudou();
+    desenharTudo();
+  }
+  function empurrar(dx, dy) {
+    const item = selecionado && itemPorId(selecionado);
+    if (!item) return;
+    antesDeMudar(true);
+    item.x = Math.round((item.x + dx) * 10) / 10;
+    item.y = Math.round((item.y + dy) * 10) / 10;
+    mudou();
+    desenharPalco();
+    desenharPainel();
+  }
+
+  // ---------- Painel de propriedades ----------
+  function rotuloDoItem(i) {
+    const tipo = obterItem(i.tipo);
+    const texto = (i.texto || (i.alternativas || []).filter(Boolean).join(' / ') || i.midia || '').toString().replace(/\s+/g, ' ').slice(0, 40);
+    return `${tipo?.icone || '•'} ${texto || tipo?.rotulo || i.tipo}`;
+  }
+
+  function desenharPainel() {
+    const item = selecionado && itemPorId(selecionado);
+    painel.replaceChildren(item ? painelDoItem(item) : painelGeral());
+  }
+
+  function painelGeral() {
+    const visiveis = pergunta.itens.filter((i) => cena?.elementos.has(i.id));
+    return el('div', { class: 'ec-painel-conteudo' },
+      el('h3', {}, fase === 'pergunta' ? 'Vista: Pergunta' : 'Vista: Resposta'),
+      el('p', { class: 'campo-ajuda' }, fase === 'pergunta'
+        ? 'Como a pergunta aparece ao abrir o quadrado. Itens "só na resposta" ficam escondidos aqui.'
+        : 'Como fica depois de clicar em "Revelar resposta". Itens novos criados aqui aparecem só na resposta.'),
+      el('h4', {}, 'Itens'),
+      el('div', { class: 'ec-lista-itens' }, visiveis.length
+        ? [...visiveis].reverse().map((i) => el('button', { class: 'ec-item-linha', onclick: () => selecionar(i.id) },
+            el('span', {}, rotuloDoItem(i)),
+            el('small', {}, i.fase === 'resposta' ? 'resposta' : i.esconderAoRevelar ? 'some ao revelar' : '')))
+        : el('p', { class: 'vazio' }, 'Nada aqui ainda. Use "+ Adicionar".')),
+      painelGrupos(),
+      el('h4', {}, 'Dicas'),
+      el('ul', { class: 'ec-dicas' },
+        el('li', {}, 'Arraste para mover; puxe as bolinhas para mudar o tamanho (segure Alt para não grudar nas guias).'),
+        el('li', {}, 'Duplo clique num texto para escrever direto nele (Ctrl+Enter ou clicar fora para terminar).'),
+        el('li', {}, 'Setas movem o item (Shift = mais rápido). Delete apaga. Ctrl+D duplica. Ctrl+Z desfaz.'),
+      ),
+    );
+  }
+
+  function painelGrupos() {
+    const grupos = pergunta.grupos || [];
+    const caixas = pergunta.itens.filter((i) => i.tipo === 'ligar');
+    if (!grupos.length && !caixas.length) return null;
+    return el('div', {},
+      el('h4', {}, '🔗 Grupos das caixas de ligar'),
+      el('p', { class: 'campo-ajuda' }, 'Caixas do mesmo grupo têm a mesma cor e não podem ser ligadas entre si.'),
+      ...grupos.map((g) => {
+        const obj = { cor: g.cor };
+        return el('div', { class: 'ec-grupo' },
+          el('input', { class: 'campo', value: g.nome, oninput: (e) => { antesDeMudar(true); g.nome = e.target.value; mudou(); } }),
+          montarCampos([{ nome: 'cor', rotulo: '', tipo: 'cor', padrao: g.cor }], obj, () => { antesDeMudar(true); g.cor = obj.cor || g.cor; mudou(); redesenharPalcoDepois(); }),
+          el('button', { class: 'botao-icone', title: 'Apagar grupo', onclick: () => {
+            antesDeMudar();
+            pergunta.grupos = grupos.filter((x) => x !== g);
+            for (const c of caixas) if (c.grupo === g.id) delete c.grupo;
+            mudou(); desenharTudo();
+          } }, '🗑'));
+      }),
+      el('button', { class: 'botao pequeno', onclick: () => {
+        antesDeMudar();
+        pergunta.grupos ||= [];
+        pergunta.grupos.push({ id: novoId('g'), nome: 'Grupo ' + String.fromCharCode(65 + pergunta.grupos.length), cor: CORES_GRUPOS[pergunta.grupos.length % CORES_GRUPOS.length] });
+        mudou(); desenharTudo();
+      } }, '+ Grupo'),
+    );
+  }
+
+  function painelDoItem(item) {
+    const tipo = obterItem(item.tipo);
+    const aoMudarCampo = () => { antesDeMudar(true); mudou(); redesenharPalcoDepois(); };
+
+    const aparece = el('select', { class: 'campo' },
+      el('option', { value: 'sempre' }, 'Na pergunta (e continua na resposta)'),
+      el('option', { value: 'some' }, 'Na pergunta, mas some ao revelar'),
+      el('option', { value: 'resposta' }, 'Só na resposta'));
+    aparece.value = item.fase === 'resposta' ? 'resposta' : item.esconderAoRevelar ? 'some' : 'sempre';
+    aparece.addEventListener('change', () => {
+      antesDeMudar();
+      item.fase = aparece.value === 'resposta' ? 'resposta' : 'pergunta';
+      if (aparece.value === 'some') item.esconderAoRevelar = true; else delete item.esconderAoRevelar;
+      mudou();
+      trocarFase(item.fase === 'resposta' ? 'resposta' : fase === 'resposta' && item.esconderAoRevelar ? 'pergunta' : fase);
+    });
+
+    const posicao = montarCampos([
+      { nome: 'x', rotulo: 'X (%)', tipo: 'numero', passo: 0.5 },
+      { nome: 'y', rotulo: 'Y (%)', tipo: 'numero', passo: 0.5 },
+      { nome: 'l', rotulo: 'Largura (%)', tipo: 'numero', passo: 0.5 },
+      { nome: 'a', rotulo: 'Altura (%)', tipo: 'numero', passo: 0.5 },
+    ], item, () => { antesDeMudar(true); for (const k of ['x', 'y', 'l', 'a']) item[k] = Number(item[k]) || 0; mudou(); redesenharPalcoDepois(); }, {});
+    posicao.classList.add('ec-posicao');
+
+    return el('div', { class: 'ec-painel-conteudo' },
+      el('div', { class: 'ec-item-topo' },
+        el('h3', {}, `${tipo?.icone || '•'} ${tipo?.rotulo || item.tipo}`),
+        el('button', { class: 'botao-icone', title: 'Fechar (Esc)', onclick: () => selecionar(null) }, '✕')),
+      el('div', { class: 'ec-acoes' },
+        el('button', { class: 'botao pequeno', title: 'Duplicar (Ctrl+D)', onclick: duplicarSelecionado }, '⧉ Duplicar'),
+        el('button', { class: 'botao pequeno', title: 'Trazer para frente', onclick: () => moverCamada('frente') }, '⬆ Frente'),
+        el('button', { class: 'botao pequeno', title: 'Enviar para trás', onclick: () => moverCamada('tras') }, '⬇ Trás'),
+        el('button', { class: 'botao pequeno perigo-suave', title: 'Apagar (Delete)', onclick: apagarSelecionado }, '🗑 Apagar')),
+      el('label', { class: 'rotulo' }, 'Quando aparece'),
+      aparece,
+      tipo ? montarCampos(tipo.campos || [], item, aoMudarCampo, { gameshowId: ctx.gameshowId }) : null,
+      item.tipo === 'ligar' ? painelLigacoes(item) : null,
+      el('h4', {}, 'Posição e tamanho'),
+      posicao,
+      el('div', { class: 'ec-acoes' },
+        el('button', { class: 'botao pequeno', onclick: () => { antesDeMudar(); item.x = Math.round((50 - item.l / 2) * 10) / 10; mudou(); desenharPalco(); desenharPainel(); } }, '↔ Centralizar'),
+        el('button', { class: 'botao pequeno', onclick: () => { antesDeMudar(); item.y = Math.round((50 - item.a / 2) * 10) / 10; mudou(); desenharPalco(); desenharPainel(); } }, '↕ Centralizar')),
+    );
+  }
+
+  /** Grupo da caixa e com quais outras ela deve ser ligada (a resposta certa). */
+  function painelLigacoes(item) {
+    const grupos = pergunta.grupos || [];
+    const seletor = el('select', { class: 'campo' }, el('option', { value: '' }, 'Sem grupo'), grupos.map((g) => el('option', { value: g.id }, g.nome)));
+    seletor.value = item.grupo || '';
+    seletor.addEventListener('change', () => {
+      antesDeMudar();
+      if (seletor.value) item.grupo = seletor.value; else delete item.grupo;
+      // ligações com caixas do mesmo grupo deixam de valer
+      for (const outra of pergunta.itens) {
+        if (outra.tipo !== 'ligar' || outra === item || !item.grupo || outra.grupo !== item.grupo) continue;
+        item.ligaCom = (item.ligaCom || []).filter((x) => x !== outra.id);
+        outra.ligaCom = (outra.ligaCom || []).filter((x) => x !== item.id);
+      }
+      mudou(); desenharTudo();
+    });
+    const outras = pergunta.itens.filter((i) => i.tipo === 'ligar' && i !== item && (!item.grupo || i.grupo !== item.grupo));
+    const marcadas = new Set(item.ligaCom || []);
+    return el('div', { class: 'ec-ligacoes' },
+      el('label', { class: 'rotulo' }, 'Grupo (cor)'),
+      seletor,
+      el('label', { class: 'rotulo' }, 'Deve ser ligada com (resposta certa):'),
+      outras.length
+        ? el('div', { class: 'ec-checklist' }, outras.map((o) => el('label', { class: 'campo-check' },
+            el('input', { type: 'checkbox', checked: marcadas.has(o.id), onchange: (e) => {
+              antesDeMudar();
+              item.ligaCom = (item.ligaCom || []).filter((x) => x !== o.id);
+              o.ligaCom = (o.ligaCom || []).filter((x) => x !== item.id);
+              if (e.target.checked) { item.ligaCom.push(o.id); o.ligaCom.push(item.id); }
+              mudou(); desenharPalco();
+            } }),
+            ' ', rotuloDoItem(o))))
+        : el('p', { class: 'campo-ajuda' }, 'Adicione outras caixas de ligar (de outro grupo) para escolher.'),
+      el('p', { class: 'campo-ajuda' }, 'No editor, as ligações certas aparecem como linhas verdes tracejadas.'),
+    );
+  }
+
+  // ---------- Teclado ----------
+  function aoTeclar(e) {
+    const t = e.target;
+    const digitando = t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+    if (document.querySelector('.modal-fundo, .pergunta-overlay')) return;
+    const tratar = () => { e.preventDefault(); e.stopPropagation(); };
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && e.key.toLowerCase() === 'z' && !digitando) { tratar(); e.shiftKey ? refazer() : desfazer(); return; }
+    if (ctrl && e.key.toLowerCase() === 'y' && !digitando) { tratar(); refazer(); return; }
+    if (ctrl && e.key.toLowerCase() === 'd' && !digitando) { tratar(); duplicarSelecionado(); return; }
+    if (ctrl && e.key.toLowerCase() === 's') return;   // deixa o Ctrl+S do editor salvar
+    if (digitando) {
+      if (e.key === 'Escape' && !t.isContentEditable) { tratar(); t.blur(); }
+      return;
+    }
+    if (e.key === 'Escape') { tratar(); selecionado ? selecionar(null) : fechar(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selecionado) { tratar(); apagarSelecionado(); return; }
+    const passo = e.shiftKey ? 5 : 0.5;
+    const setas = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] };
+    if (setas[e.key] && selecionado) { tratar(); empurrar(...setas[e.key]); }
+    if (e.key.toLowerCase() === 'f') { e.stopPropagation(); }   // F não liga tela cheia aqui
+  }
+  document.addEventListener('keydown', aoTeclar, true);
+
+  // ---------- Fechar ----------
+  function fechar() {
+    if (editandoTexto) return;
+    document.removeEventListener('keydown', aoTeclar, true);
+    criarMenuAdicionar.limpar?.();
+    cena?.destruir();
+    raiz.classList.add('saindo');
+    setTimeout(() => raiz.remove(), 200);
+    ctx.aoFechar?.();
+  }
+
+  desenharTudo();
+  requestAnimationFrame(() => raiz.classList.add('visivel'));
+}
+

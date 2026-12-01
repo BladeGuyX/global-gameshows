@@ -14,7 +14,7 @@ quadrados especiais, pergunta final com apostas, placar, títulos para quem joga
 3. [O editor](#3-o-editor)
 4. [Criando um gameshow à mão](#4-criando-um-gameshow-à-mão)
 5. [Formato do gameshow.json](#5-formato-do-gameshowjson)
-6. [Tipos de pergunta](#6-tipos-de-pergunta)
+6. [Itens da pergunta](#6-itens-da-pergunta)
 7. [Quadrados especiais](#7-quadrados-especiais)
 8. [Pergunta final](#8-pergunta-final)
 9. [Modo solo e títulos](#9-modo-solo-e-títulos)
@@ -30,6 +30,7 @@ quadrados especiais, pergunta final com apostas, placar, títulos para quem joga
 1. Na tela inicial, escolha o gameshow e cadastre de **1 a 4 jogadores** (nome e cor).
 2. Clique em **★ Nova partida**. (Se já houver uma partida em andamento, aparece **▶ Continuar partida**.)
 3. Clique num quadrado → a pergunta abre → **Revelar resposta**.
+   Na pergunta, você pode clicar nas alternativas, ligar caixas (clique numa e depois na outra) e abrir caixas ocultas.
 4. Marque quem acertou (✔) — e quem errou (✘), se a pergunta tirar pontos — e clique em **Confirmar pontos**.
    Para ninguém pontuar, é só confirmar sem marcar ninguém.
 5. Quando todos os quadrados forem usados, aparece a **★ PERGUNTA FINAL ★**. Depois dela, o resultado.
@@ -82,8 +83,9 @@ Na tela inicial: **✎ Editor de gameshows**.
 **Na lista:** + Novo gameshow · Importar (.zip ou .json) · Editar · Duplicar · Apagar · Exportar .zip.
 
 **Editando um gameshow (abas):**
-- **Tabuleiro** — renomeie categorias, mova (◀ ▶), adicione/apague categorias e linhas, mude os valores.
-  Clique num quadrado para editar a pergunta. Quadrados com algo faltando mostram ⚠.
+- **Tabuleiro** — renomeie categorias, mova (◀ ▶), adicione/apague categorias e linhas, mude os valores
+  (pode ser número, como `500`, ou texto, como `???` — texto vale **0 pontos**, a não ser que a pergunta tenha pontos próprios).
+  Clique num quadrado para abrir o painel da pergunta. Quadrados com algo faltando mostram ⚠.
 - **Pergunta final** — editar, testar ou remover.
 - **Geral** — nome, descrição, timer padrão e pontos ao errar padrão.
 - **Tema e sons** — cores, fontes e fundo (com prévia) e sons personalizados.
@@ -91,7 +93,23 @@ Na tela inicial: **✎ Editor de gameshows**.
 - **Mídias** — enviar, ver onde cada arquivo é usado e apagar.
 - **JSON** — editar o arquivo direto, para quem preferir.
 
-Em cada pergunta há o botão **▶ Testar esta pergunta**: abre como no jogo, sem mexer em nenhuma partida.
+### O painel da pergunta e o editor visual
+Ao clicar num quadrado, abre um **painel lateral** com: pontos, pontos ao errar, timer e quadrado especial
+(na final: tema, regra e apostas), uma prévia da pergunta e os botões:
+- **✎ Modificar pergunta** (rosa) — abre o **editor visual**, que mostra a pergunta exatamente como no jogo;
+- **▶ Testar esta pergunta** — abre como no jogo, em modo teste (não mexe em nenhuma partida).
+
+**No editor visual:**
+- **+ Adicionar** — texto, imagem, áudio, vídeo, múltipla escolha, caixa de ligar, caixa oculta, e atalhos
+  prontos (nome da categoria, valor, faixa "RESPOSTA", texto de resposta).
+- **Arraste** para mover e puxe as **bolinhas** para mudar o tamanho (as linhas rosa ajudam a alinhar; segure **Alt** para soltar livre).
+- **Duplo clique** num texto para escrever direto nele (Ctrl+Enter ou clicar fora para terminar).
+- O **painel da direita** mostra tudo do item selecionado: texto, estilo, tamanho da letra, cores, fonte,
+  alinhamento, posição/tamanho exatos, *quando aparece*, e os campos próprios de cada item.
+- **❓ Pergunta / ✅ Resposta** no topo alterna a vista: como a pergunta aparece ao abrir, e como fica depois de revelar.
+  Itens adicionados na vista *Resposta* aparecem só na resposta.
+- Teclado: **setas** movem (Shift = mais rápido), **Delete** apaga, **Ctrl+D** duplica, **Ctrl+Z / Ctrl+Y** desfaz/refaz, **Esc** solta a seleção.
+- Tudo que já vem pronto (nome da categoria, valor, "RESPOSTA"...) também é um item: dá para mover, mudar, apagar.
 
 ### Onde o editor salva?
 | Rodando… | Onde fica salvo |
@@ -134,23 +152,32 @@ gameshows/
 
 ## 5. Formato do gameshow.json
 
+> O jeito mais fácil é usar o editor visual. Esta seção é para quem quiser escrever o JSON à mão.
+
 Exemplo mínimo:
 
 ```json
 {
   "titulo": "Gameshow de Filmes",
   "descricao": "Aparece na tela inicial",
-  "valores": [100, 300, 500, 700, 1000],
+  "valores": [100, 300, 500, 700, "???"],
   "categorias": [
     {
       "nome": "Clássicos",
       "perguntas": [
-        { "tipo": "texto", "pergunta": "Pergunta de 100?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 300?", "resposta": "Resposta" }
+        {
+          "itens": [
+            { "tipo": "texto", "visual": "etiqueta", "texto": "{categoria}", "x": 2, "y": 3, "l": 46, "a": 9, "tamanho": 4.4, "alinhamento": "esquerda" },
+            { "tipo": "texto", "visual": "valor", "texto": "{valor}", "x": 70, "y": 1.5, "l": 28, "a": 12, "tamanho": 8, "alinhamento": "direita" },
+            { "tipo": "texto", "visual": "pergunta", "texto": "Pergunta de 100?", "x": 5, "y": 26, "l": 90, "a": 30, "tamanho": 6.4 },
+            { "tipo": "texto", "visual": "rotulo-resposta", "texto": "RESPOSTA", "fase": "resposta", "x": 40, "y": 62, "l": 20, "a": 6, "tamanho": 3.2 },
+            { "tipo": "texto", "visual": "resposta", "texto": "A resposta", "fase": "resposta", "x": 5, "y": 69, "l": 90, "a": 20, "tamanho": 6 }
+          ]
+        }
       ]
     }
   ],
-  "final": { "tipo": "texto", "regra": "aposta", "categoria": "Final", "pergunta": "...", "resposta": "..." }
+  "final": { "regra": "aposta", "categoria": "Final", "itens": [ "..." ] }
 }
 ```
 
@@ -159,7 +186,7 @@ Exemplo mínimo:
 |---|---|
 | `titulo` | Nome do gameshow |
 | `descricao` | Texto curto na tela inicial (opcional) |
-| `valores` | Pontos de cada linha, de cima para baixo. O nº de linhas e de categorias é livre |
+| `valores` | Valor de cada linha, de cima para baixo. Número (`500`) ou texto (`"???"`, vale 0 pontos). O nº de linhas e de categorias é livre |
 | `categorias` | Lista de colunas: `{ "nome": "...", "perguntas": [ ... ] }` — a 1ª pergunta é a da 1ª linha, etc. Use `null` para deixar um quadrado vazio |
 | `configuracoes.timerPadrao` | Timer (s) de todas as perguntas que não definirem o seu. `0` = sem timer |
 | `configuracoes.pontosErroPadrao` | Pontos ao errar, para todas as perguntas. `0` = errar não tira nada |
@@ -167,68 +194,84 @@ Exemplo mínimo:
 | `tema` / `sons` | Visual e sons do gameshow (seção 10) |
 | `titulosSolo` / `pontuacaoMaxima` | Títulos do modo solo (seção 9) |
 
-### Campos de qualquer pergunta
+### Campos de uma pergunta
 | Campo | O que é |
 |---|---|
-| `tipo` | `texto`, `imagem`, `audio`, `video` ou `multipla_escolha` (padrão: `texto`) |
-| `pergunta` | O texto da pergunta |
-| `resposta` | O texto da resposta |
-| `respostaMidia` | Imagem/áudio/vídeo mostrado junto com a resposta, ex.: `"media/personagem.png"` |
-| `pontos` | Pontos ao acertar (padrão: o valor da linha) |
+| `itens` | Tudo o que aparece na tela (seção 6) |
+| `pontos` | Pontos ao acertar (padrão: o valor da linha; se a linha for texto, 0) |
 | `pontosErro` | Pontos ao errar. **Use negativo para tirar**: `-300`. Padrão `0` (o botão ✘ nem aparece) |
 | `timer` | Segundos de timer desta pergunta (`0` = sem) |
 | `especial` | Quadrado especial (seção 7) |
+| `grupos` | Grupos das caixas de ligar: `[{ "id": "g1", "nome": "Personagens", "cor": "#2ec4ff" }]` |
+
+> Perguntas no formato antigo (com `"tipo": "imagem"`, `"pergunta"`, `"resposta"`...) continuam funcionando:
+> são convertidas para itens automaticamente (e gravadas no formato novo quando você salva no editor).
 
 ---
 
-## 6. Tipos de pergunta
+## 6. Itens da pergunta
+
+A pergunta é um **palco 16:9** (igual à tela do jogo). Cada item tem:
+
+| Campo | O que é |
+|---|---|
+| `tipo` | `texto`, `imagem`, `audio`, `video`, `multipla`, `ligar` ou `oculta` |
+| `x`, `y`, `l`, `a` | Posição (canto de cima à esquerda) e tamanho (largura, altura), em **% do palco** |
+| `fase` | `"pergunta"` (padrão: aparece ao abrir e continua na resposta) ou `"resposta"` (só aparece ao revelar) |
+| `esconderAoRevelar` | `true` = item da pergunta que some quando revela |
+| `tamanho` | Tamanho da letra, em % da altura do palco (ex.: `5`) |
+
+Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` e `{valor}`.
 
 ### `texto`
 ```json
-{ "tipo": "texto", "pergunta": "Qual o nome do primeiro e último episódio de Jojo?", "resposta": "..." }
+{ "tipo": "texto", "texto": "Qual o nome do primeiro e último episódio de Jojo?", "visual": "pergunta", "tamanho": 6, "x": 5, "y": 26, "l": 90, "a": 30 }
 ```
+- `visual`: `livre`, `pergunta`, `resposta`, `etiqueta` (faixa rosa), `valor` (número grande), `rotulo-resposta` (faixa amarela), `caixa` (painel).
+- Opcionais: `cor`, `fundo`, `alinhamento` (`esquerda`/`centro`/`direita`), `vertical` (`topo`/`meio`/`base`),
+  `fonte` (`titulo`/`numero`/`texto`), `negrito`.
 
 ### `imagem`
 ```json
-{
-  "tipo": "imagem",
-  "pergunta": "Quem é este personagem?",
-  "midia": "media/personagem.png",
-  "efeito": "pixelado",
-  "duracaoEfeito": 20,
-  "resposta": "Fulano"
-}
+{ "tipo": "imagem", "midia": "media/personagem.png", "efeito": "pixelado", "duracaoEfeito": 20, "x": 25, "y": 27, "l": 50, "a": 40 }
 ```
-- `efeito`: `nenhum` (padrão), `borrado`, `pixelado` ou `zoom`.
-- `duracaoEfeito`: segundos até ficar nítida sozinha (padrão 20; `0` = só com o botão **Revelar mais**).
-- Só para zoom: `zoomInicial` (quanto começa ampliada, padrão 6) e `zoomFoco` (onde, ex.: `"50% 80%"`).
+- `efeito`: `nenhum`, `borrado`, `pixelado` ou `zoom` (vai ficando nítida; ao revelar a resposta fica nítida na hora).
+- `duracaoEfeito` (s; `0` = só com o botão *Revelar mais*), `zoomInicial`, `zoomFoco` (ex.: `"50% 80%"`).
+- `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: false` tira a borda.
 
-### `audio`
+### `audio` e `video`
 ```json
-{ "tipo": "audio", "pergunta": "De qual anime é esta opening?", "midia": "media/opening.mp3", "inicio": 30, "fim": 45, "resposta": "..." }
+{ "tipo": "audio", "midia": "media/opening.mp3", "inicio": 30, "fim": 45, "x": 20, "y": 30, "l": 60, "a": 32 }
+{ "tipo": "video", "midia": "media/clipe.mp4", "autoplay": true, "x": 20, "y": 27, "l": 60, "a": 42 }
 ```
-- `inicio` / `fim`: trecho em segundos (opcionais). `autoplay: true` toca sozinho ao abrir.
+- `inicio` / `fim` (s), `autoplay` (toca sozinho ao aparecer). Barra de espaço toca/pausa. Áudio: `equalizador: false` tira as barrinhas.
 
-### `video`
+### `multipla` (múltipla escolha)
 ```json
-{ "tipo": "video", "pergunta": "O que acontece depois?", "midia": "media/clipe.mp4", "inicio": 10, "fim": 20, "resposta": "..." }
+{ "tipo": "multipla", "alternativas": ["Gogeta", "Vegito", "Gotenks", "Kefla"], "correta": "B", "colunas": 2, "tamanho": 3.4, "x": 6, "y": 32, "l": 88, "a": 30 }
 ```
-- Mesmos campos do áudio. Use mp4 (H.264) ou webm.
-
-### `multipla_escolha`
-```json
-{
-  "tipo": "multipla_escolha",
-  "pergunta": "Goku + Vegeta com os brincos Potara = ?",
-  "alternativas": ["Gogeta", "Vegito", "Gotenks", "Kefla"],
-  "correta": "B",
-  "resposta": "Vegito"
-}
-```
-- `correta`: a letra (`"B"`), o número (`2`) ou o texto (`"Vegito"`).
-- **Mais de uma correta:** `"correta": ["A", "C"]`.
-- `midia` (opcional): imagem acima das alternativas.
+- `correta`: letra (`"B"`), número (`2`), texto (`"Vegito"`) ou várias: `["A", "C"]`.
 - No jogo, clique na alternativa que o jogador falou; ao revelar, as corretas ficam verdes e a escolhida errada, vermelha.
+
+### `ligar` (caixas de ligar)
+```json
+"grupos": [{ "id": "gp", "nome": "Personagens", "cor": "#2ec4ff" }, { "id": "ga", "nome": "Animes", "cor": "#ff5fd2" }],
+"itens": [
+  { "id": "goku", "tipo": "ligar", "texto": "Goku", "grupo": "gp", "ligaCom": ["db"], "x": 10, "y": 30, "l": 24, "a": 12 },
+  { "id": "db", "tipo": "ligar", "texto": "Dragon Ball", "grupo": "ga", "ligaCom": ["goku"], "x": 66, "y": 30, "l": 24, "a": 12 }
+]
+```
+- Cada caixa pode ter `texto` e/ou `midia` (imagem). `ligaCom` = ids das caixas certas para ligar com ela.
+- Caixas do mesmo `grupo` têm a mesma cor e **não podem** ser ligadas entre si.
+- No jogo: clique numa caixa e depois na outra para ligar (clicar no mesmo par de novo desfaz).
+  Ao revelar: ligações certas ficam verdes, erradas vermelhas e as que faltaram aparecem tracejadas.
+
+### `oculta` (caixa oculta)
+```json
+{ "tipo": "oculta", "texto": "Tem cabelo loiro", "capa": "DICA 1", "revelarComResposta": false, "x": 8, "y": 30, "l": 26, "a": 22 }
+```
+- O conteúdo (`texto` e/ou `midia`) fica escondido até o apresentador **clicar** (vira como uma carta).
+- `capa`: o que aparece antes (padrão `?`), `corCapa`, `revelarComResposta: true` vira sozinha ao revelar a resposta.
 
 ---
 
@@ -257,14 +300,13 @@ Todos aceitam `titulo` (texto grande), `subtitulo` e `cor` (cor da animação, e
 
 ```json
 "final": {
-  "tipo": "texto",
   "regra": "aposta",
   "categoria": "Animes longos",
-  "pergunta": "Cite 5 animes com mais de 500 episódios.",
-  "resposta": "..."
+  "itens": [ "..." ]
 }
 ```
-- Pode ser de **qualquer tipo** (imagem, áudio…).
+- O conteúdo é feito com **itens**, igual às outras perguntas (no editor: aba *Pergunta final* → *Editar* → *Modificar pergunta*).
+- `categoria`: o tema, mostrado antes da pergunta e em `{categoria}`.
 - `regra: "aposta"`: cada jogador aposta (os valores ficam escondidos até você clicar em *Mostrar apostas*).
   Teto: o placar do jogador ou o maior valor do tabuleiro (o que for maior). Aceita `apostaMinima` / `apostaMaxima`.
 - `regra: "pontos_fixos"`: vale `pontos` (e `pontosErro`, se quiser).
@@ -353,17 +395,19 @@ src/armazenamento.js          salva a partida no localStorage
 src/armazem-gameshows.js      lê/grava gameshows (pasta ou navegador/IndexedDB)
 src/carregador.js             lê o JSON e preenche os padrões
 src/telas/                    inicio, tabuleiro, pergunta, final, resultado
-src/tipos/                    um arquivo por tipo de pergunta + registro (index.js)
+src/cena/                     a pergunta como "cena": index.js (monta o palco e as ligações), migrar.js
+                              (formato e conversão do formato antigo) e itens/ (um arquivo por tipo de item)
 src/especiais/                um arquivo por quadrado especial + registro (index.js)
 src/componentes/              placar, modal, timer, ajuste de pontos, título solo
-src/editor/                   o editor
+src/editor/                   o editor (editor-cena.js = editor visual da pergunta)
 src/titulos.js                regras dos títulos do modo solo
 src/sons.js                   efeitos sonoros (Web Audio)
 styles/tema.css               TODAS as variáveis de visual
 ```
 
-**Novo tipo de pergunta:** crie `src/tipos/meu_tipo.js` exportando `{ nome, rotulo, icone, campos, renderizar(area, pergunta, ctx) }`
-(veja o comentário em `src/tipos/index.js`) e adicione-o na lista `TIPOS`. Os `campos` aparecem sozinhos no editor.
+**Novo tipo de item:** crie `src/cena/itens/meu_item.js` exportando `{ nome, rotulo, icone, criar(), campos, renderizar(caixa, item, ctx) }`
+(veja o comentário em `src/cena/index.js`) e adicione-o na lista `ITENS`. Ele aparece sozinho no menu *+ Adicionar*
+e os `campos` no painel do editor visual.
 
 **Novo quadrado especial:** crie `src/especiais/meu_especial.js` com `{ nome, rotulo, tituloPadrao, campos, preparar() }`
 e adicione em `src/especiais/index.js`.

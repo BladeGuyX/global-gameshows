@@ -50,9 +50,9 @@ function renderizar(entrada) {
         class: 'quadrado' + (usado ? ' usado' : ''),
         style: { '--atraso': `${250 + (li + ci) * 55}ms` },
         'data-chave': p.chave,
-        title: usado ? 'Já respondida (clique para abrir de novo)' : `${cat.nome} — ${p.pontos}`,
+        title: usado ? 'Já respondida (clique para abrir de novo)' : `${cat.nome} — ${p.rotulo}`,
         onclick: (e) => abrirQuadrado(p, e.currentTarget),
-      }, el('span', { class: 'quadrado-valor' }, formatarPontos(p.pontos)));
+      }, el('span', { class: 'quadrado-valor' }, p.rotulo));
       quadrados.push(q);
     });
   }

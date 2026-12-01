@@ -10,6 +10,7 @@
 // localhost quanto no site publicado (ex.: bladeguyx.github.io/global-gameshows/).
 // A lista vem do armazém (pasta /gameshows + gameshows salvos no navegador).
 import { listarTodos, lerBruto, prepararMidiasLocais } from './armazem-gameshows.js';
+import { migrarPergunta, resumoDaPergunta, numeroDoValor, valorEhTexto } from './cena/migrar.js';
 
 export async function listarGameshows() {
   return listarTodos();
@@ -47,29 +48,38 @@ export function urlMidia(gameshowId, caminho) {
   return `gameshows/${encodeURIComponent(gameshowId)}/${rel.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-// Campos de cada pergunta que contêm caminhos de mídia.
-const CAMPOS_MIDIA = ['midia', 'respostaMidia'];
-
 function numeroOu(valor, padrao) {
   const n = Number(valor);
   return valor === undefined || valor === null || valor === '' || Number.isNaN(n) ? padrao : n;
 }
 
-/** Prepara uma pergunta para uso no jogo (preenche padrões e URLs). */
-export function normalizarPergunta(gameshowId, p, { pontosPadrao = 0, config = {}, categoria = '', chave = '' } = {}) {
-  const q = { ...p };
-  q.tipo = q.tipo || 'texto';
-  q.pergunta = q.pergunta ?? '';
-  q.resposta = q.resposta ?? '';
+/**
+ * Prepara uma pergunta para uso no jogo: converte o formato antigo para itens,
+ * preenche pontos/timer padrão e resolve os caminhos das mídias dos itens.
+ *   rotulo = o que aparece no quadrado e em {valor} (pode ser texto, ex.: "???")
+ */
+export function normalizarPergunta(gameshowId, p, { pontosPadrao = 0, rotulo = null, config = {}, categoria = '', chave = '' } = {}) {
+  const q = structuredClone(migrarPergunta(p));
+  q.itens = (q.itens || []).map((item) => (item.midia ? { ...item, midiaUrl: urlMidia(gameshowId, item.midia) } : item));
+  q.grupos = q.grupos || [];
   q.pontos = numeroOu(q.pontos, pontosPadrao);
   q.pontosErro = numeroOu(q.pontosErro, config.pontosErroPadrao ?? 0);
   q.timer = numeroOu(q.timer, config.timerPadrao ?? 0);
   q.categoria = q.categoria || categoria;
   q.chave = chave;
-  for (const campo of CAMPOS_MIDIA) {
-    if (q[campo]) q[campo + 'Url'] = urlMidia(gameshowId, q[campo]);
-  }
+  q.rotulo = rotulo ?? formatarNumero(q.pontos);
+  q.resumo = resumoDaPergunta(q);
   return q;
+}
+
+function formatarNumero(n) {
+  return Number(n || 0).toLocaleString('pt-BR');
+}
+
+/** Texto do valor de uma linha como aparece no quadrado ("1.000" ou "???"). */
+export function rotuloDoValor(v, li) {
+  if (v === undefined || v === null || v === '') return formatarNumero((li + 1) * 100);
+  return valorEhTexto(v) ? String(v) : formatarNumero(numeroDoValor(v));
 }
 
 /** Confere o JSON e devolve { gameshow, avisos }. Lança erro se for impossível jogar. */
@@ -80,9 +90,11 @@ export function normalizarGameshow(id, bruto) {
     throw new Error('O gameshow.json precisa ter "categorias" com pelo menos uma categoria.');
   }
   const config = bruto.configuracoes || {};
-  const valores = Array.isArray(bruto.valores) ? bruto.valores.map(Number) : [];
+  // Valores podem ser números (100) ou texto ("???" — vale 0 se a pergunta não tiver "pontos")
+  const valoresBrutos = Array.isArray(bruto.valores) ? bruto.valores : [];
+  const valores = valoresBrutos.map(numeroDoValor);
 
-  const linhas = Math.max(valores.length, ...bruto.categorias.map((c) => (c.perguntas || []).length));
+  const linhas = Math.max(valoresBrutos.length, ...bruto.categorias.map((c) => (c.perguntas || []).length));
   if (linhas === 0) throw new Error('Nenhuma pergunta encontrada. Adicione "perguntas" nas categorias.');
 
   const categorias = bruto.categorias.map((cat, ci) => {
@@ -91,18 +103,22 @@ export function normalizarGameshow(id, bruto) {
     for (let li = 0; li < linhas; li++) {
       const p = (cat.perguntas || [])[li];
       if (!p) { perguntas.push(null); continue; }
-      const pontosPadrao = numeroOu(valores[li], (li + 1) * 100);
-      if (p.pontos === undefined && valores[li] === undefined) {
-        avisos.push(`"${nome}", linha ${li + 1}: sem valor definido; usando ${pontosPadrao}.`);
-      }
-      perguntas.push(normalizarPergunta(id, p, { pontosPadrao, config, categoria: nome, chave: `${ci}-${li}` }));
+      const v = valoresBrutos[li];
+      const pontosPadrao = v === undefined || v === null || v === '' ? (li + 1) * 100 : numeroDoValor(v);
+      perguntas.push(normalizarPergunta(id, p, { pontosPadrao, rotulo: rotuloDoValor(v, li), config, categoria: nome, chave: `${ci}-${li}` }));
     }
     return { nome, perguntas };
   });
 
-  const final = bruto.final
-    ? normalizarPergunta(id, bruto.final, { pontosPadrao: 0, config, categoria: bruto.final.categoria || 'Pergunta Final', chave: 'final' })
-    : null;
+  let final = null;
+  if (bruto.final) {
+    const pontosFinal = numeroOu(bruto.final.pontos, 0);
+    final = normalizarPergunta(id, bruto.final, {
+      pontosPadrao: 0,
+      rotulo: bruto.final.regra === 'pontos_fixos' ? formatarNumero(pontosFinal) : '★',
+      config, categoria: bruto.final.categoria || 'Pergunta Final', chave: 'final',
+    });
+  }
 
   const gameshow = {
     id,

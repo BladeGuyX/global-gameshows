@@ -1,0 +1,175 @@
+/* =====================================================================
+   Editor visual da pergunta ("Modificar pergunta") e prévias.
+   ===================================================================== */
+.ec {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--cor-fundo) 96%, #000);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.ec.visivel { opacity: 1; }
+.ec.saindo { opacity: 0; }
+
+.ec-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.6em 1em;
+  border-bottom: 1px solid var(--cor-borda);
+  flex-wrap: wrap;
+}
+.ec-topo h2 { flex: 1; min-width: 120px; margin: 0; font-size: 1.1em; color: var(--cor-secundaria); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-fases { display: flex; border: 1px solid var(--cor-borda); border-radius: 99px; overflow: hidden; }
+.ec-fase { border: none; background: transparent; padding: 0.45em 1em; font-weight: 700; color: var(--cor-texto-suave); }
+.ec-fase.ativa { background: var(--cor-primaria); color: #fff; }
+.ec-menu-caixa { position: relative; }
+.ec-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.4em;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cor-fundo) 90%, #fff 5%);
+  border: 1px solid var(--cor-borda);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.ec-menu button { display: flex; gap: 0.6em; align-items: center; text-align: left; border: none; background: transparent; padding: 0.55em 0.7em; border-radius: 8px; }
+.ec-menu button span { width: 1.4em; text-align: center; }
+.ec-menu button:hover { background: rgba(255, 255, 255, 0.1); }
+.ec-menu hr { width: 100%; border: none; border-top: 1px solid var(--cor-borda); margin: 0.3em 0; }
+
+.ec-corpo { flex: 1; min-height: 0; display: flex; }
+.ec-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 1.2em;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--cor-fundo-2) 60%, transparent), transparent 70%),
+    repeating-conic-gradient(rgba(255, 255, 255, 0.025) 0 25%, transparent 0 50%) 0 0 / 24px 24px;
+}
+.palco-editor {
+  background: linear-gradient(180deg, var(--cor-fundo-2), var(--cor-fundo));
+  outline: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* No editor, o clique vai para a caixa do item (não para o conteúdo) */
+.palco.modo-editor .item { cursor: move; touch-action: none; }
+.palco.modo-editor .item > * { pointer-events: none; }
+.palco.modo-editor .item:hover { outline: 1px dashed rgba(255, 255, 255, 0.45); outline-offset: 1px; }
+.palco.modo-editor .item.ec-editando > *,
+.palco.modo-editor .item.ec-editando * { pointer-events: auto; cursor: text; }
+.palco.modo-editor .item.ec-editando [contenteditable] { outline: 2px solid var(--cor-terciaria); outline-offset: 4px; border-radius: 4px; }
+.palco.modo-editor .item.fase-resposta::after {
+  content: 'resposta';
+  position: absolute;
+  top: -1.6em; left: 0;
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--cor-acerto);
+  color: #062b14;
+  font-weight: 800;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.palco.modo-editor .item.esconder-ao-revelar { opacity: 0.85; }
+
+/* Seleção com alças */
+.ec-selecao {
+  position: absolute;
+  z-index: 1000;
+  outline: 2px solid var(--cor-terciaria);
+  pointer-events: none;
+}
+.ec-alca {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--cor-terciaria);
+  pointer-events: auto;
+}
+.ec-alca.nw { left: 0; top: 0; cursor: nwse-resize; }
+.ec-alca.n { left: 50%; top: 0; cursor: ns-resize; }
+.ec-alca.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.ec-alca.e { left: 100%; top: 50%; cursor: ew-resize; }
+.ec-alca.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ec-alca.s { left: 50%; top: 100%; cursor: ns-resize; }
+.ec-alca.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ec-alca.w { left: 0; top: 50%; cursor: ew-resize; }
+.ec-guias { position: absolute; inset: 0; z-index: 999; pointer-events: none; }
+.ec-guia { position: absolute; background: var(--cor-primaria); }
+.ec-guia.v { top: 0; bottom: 0; width: 1px; }
+.ec-guia.h { left: 0; right: 0; height: 1px; }
+
+/* Painel da direita */
+.ec-painel {
+  width: 340px;
+  flex: none;
+  overflow-y: auto;
+  border-left: 1px solid var(--cor-borda);
+  background: color-mix(in srgb, var(--cor-fundo) 92%, #fff 3%);
+}
+.ec-painel-conteudo { padding: 0.8em 1em 2em; display: flex; flex-direction: column; gap: 0.3em; }
+.ec-painel h3 { margin: 0.2em 0; font-size: 1.05em; color: var(--cor-secundaria); }
+.ec-painel h4 { margin: 1em 0 0.3em; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cor-texto-suave); }
+.ec-item-topo { display: flex; align-items: center; justify-content: space-between; }
+.ec-acoes { display: flex; flex-wrap: wrap; gap: 0.3em; margin: 0.3em 0; }
+.ec-lista-itens { display: flex; flex-direction: column; gap: 2px; }
+.ec-item-linha {
+  display: flex; justify-content: space-between; gap: 0.5em;
+  text-align: left;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 0.45em 0.6em;
+}
+.ec-item-linha:hover { border-color: var(--cor-primaria); }
+.ec-item-linha span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec-item-linha small { color: var(--cor-texto-suave); flex: none; }
+.ec-dicas { margin: 0; padding-left: 1.1em; color: var(--cor-texto-suave); font-size: 0.9em; display: flex; flex-direction: column; gap: 0.3em; }
+.ec-posicao { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6em; }
+.ec-grupo { display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.3em; }
+.ec-grupo > .campo { flex: 1; }
+.ec-grupo .campo-cor-texto { display: none; }
+.ec-checklist { display: flex; flex-direction: column; gap: 0.2em; max-height: 200px; overflow-y: auto; }
+.ec-checklist .campo-check { margin-top: 0.2em; }
+
+/* ---------- Prévias pequenas (gaveta e aba da final) ---------- */
+.gaveta-previa {
+  display: block;
+  width: 100%;
+  height: 200px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--cor-fundo-2), var(--cor-fundo));
+  cursor: pointer;
+  transition: border-color var(--duracao-rapida);
+}
+.gaveta-previa:hover { border-color: var(--cor-primaria); }
+.gaveta-previa .palco-caixa { height: 100%; }
+.gaveta-previa .palco.modo-editor .item { cursor: pointer; }
+.gaveta-previa .palco.modo-editor .item:hover { outline: none; }
+.gaveta-previa .palco.modo-editor .item.fase-resposta::after { display: none; }
+.final-previa { height: 260px; max-width: 470px; }
+
+/* Valor em texto (ex.: ???) no editor do tabuleiro */
+.et-valor-campo.texto { color: var(--cor-terciaria); }
+
+/* Teste de pergunta aberto por cima do editor visual */
+body[data-tela='editor'] .pergunta-overlay { z-index: 92; }

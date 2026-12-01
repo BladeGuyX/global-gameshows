@@ -1,8 +1,8 @@
 // =====================================================================
 // Tela de pergunta (abre por cima do tabuleiro, cobrindo-o inteiro).
 //
-// Fluxo: mostra categoria + valor + pergunta + conteúdo do tipo (imagem,
-//        áudio, vídeo, alternativas...) e o timer (se tiver)
+// Fluxo: mostra a CENA da pergunta (itens: textos, imagens, áudios,
+//        alternativas, caixas...; veja src/cena/) e o timer (se tiver)
 //        → botão "Revelar resposta"
 //        → apresentador marca quem acertou ✔ (ou errou ✘, se a pergunta tira pontos)
 //        → confirma (sem marcar ninguém = ninguém pontua) → pontos aplicados → volta ao tabuleiro.
@@ -20,7 +20,7 @@
 // =====================================================================
 import { el, formatarPontos } from '../app.js';
 import { partidaAtual, registrarPontuacao } from '../estado.js';
-import { obterTipo } from '../tipos/index.js';
+import { criarPalco, montarCena } from '../cena/index.js';
 import { registrarAtalho } from '../atalhos.js';
 import { temModalAberto } from '../componentes/modal.js';
 import { criarTimer } from '../componentes/timer.js';
@@ -37,15 +37,6 @@ export function fecharPerguntaAberta() {
   aberta?.fechar(false);
 }
 
-/** Desenha uma mídia (imagem, áudio ou vídeo, conforme a extensão do arquivo). */
-export function elementoMidia(url, classe = '') {
-  if (!url) return null;
-  const ext = url.split('?')[0].split('.').pop().toLowerCase();
-  if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus'].includes(ext)) return el('audio', { class: classe, src: url, controls: true });
-  if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return el('video', { class: classe, src: url, controls: true, playsInline: true });
-  return el('img', { class: classe, src: url, alt: '' });
-}
-
 /** Coloca um efeito visual temporário (div com animação CSS) dentro de um elemento. */
 export function efeito(dentro, classe, duracaoMs) {
   const div = el('div', { class: classe });
@@ -60,34 +51,21 @@ export function abrirPergunta(pergunta, opcoes = {}) {
   return new Promise((resolverPromessa) => {
     const pontos = Math.round(pergunta.pontos * multiplicador);
     const pontosErro = Math.round(pergunta.pontosErro * multiplicador);
-    const tipo = obterTipo(pergunta.tipo);
     let revelada = false;
     let finalizado = false;
 
     // ---------- Estrutura ----------
-    const areaTipo = el('div', { class: 'pergunta-area tipo-' + pergunta.tipo });
-    const resposta = el('div', { class: 'resposta' },
-      el('div', { class: 'resposta-rotulo' }, 'Resposta'),
-      el('div', { class: 'resposta-texto' }, pergunta.resposta),
-      elementoMidia(pergunta.respostaMidiaUrl, 'resposta-midia'),
-    );
+    // O conteúdo (textos, imagens, alternativas...) é uma CENA de itens num palco 16:9.
+    const { caixa: caixaPalco, palco } = criarPalco();
     const controles = el('div', { class: 'pergunta-controles' });
-    const extras = el('div', { class: 'pergunta-extras' });   // timer etc.
+    const extras = el('div', { class: 'pergunta-extras' },   // timer e etiqueta do especial
+      opcoes.etiqueta ? el('span', { class: 'pergunta-etiqueta' }, opcoes.etiqueta) : null);
 
-    const valorTexto = opcoes.valorExibido ?? (pergunta.chave === 'final' && !pontos ? '★' : formatarPontos(pontos));
+    const valorTexto = opcoes.valorExibido ?? pergunta.rotulo ?? formatarPontos(pontos);
     const cartao = el('div', { class: 'pergunta-cartao' },
-      el('header', { class: 'pergunta-cabecalho' },
-        el('span', { class: 'pergunta-categoria' }, el('span', {}, pergunta.categoria)),
-        opcoes.etiqueta ? el('span', { class: 'pergunta-etiqueta' }, opcoes.etiqueta) : null,
-        el('span', { class: 'pergunta-valor' }, valorTexto),
-        el('button', { class: 'botao-icone pergunta-fechar', title: 'Voltar ao tabuleiro (Esc)', onclick: () => fechar(false) }, '✕'),
-      ),
+      caixaPalco,
       extras,
-      el('div', { class: 'pergunta-corpo' },
-        pergunta.pergunta ? el('div', { class: 'pergunta-texto' }, pergunta.pergunta) : null,
-        areaTipo,
-        resposta,
-      ),
+      el('button', { class: 'botao-icone pergunta-fechar', title: 'Voltar ao tabuleiro (Esc)', onclick: () => fechar(false) }, '✕'),
       controles,
     );
     const overlay = el('div', { class: 'pergunta-overlay' + (modoTeste ? ' modo-teste' : '') },
@@ -106,15 +84,11 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     efeito(cartao, 'efeito-linhas', 700);
     efeito(cartao, 'efeito-clarao', 400);
 
-    // Conteúdo específico do tipo (imagem, áudio, alternativas...)
-    const ctx = { pergunta, overlay, cartao, extras, controles, modoTeste, somenteVer };
-    let controleTipo = {};
-    try {
-      controleTipo = tipo.renderizar(areaTipo, pergunta, ctx) || {};
-    } catch (erro) {
-      console.error(erro);
-      areaTipo.append(el('div', { class: 'erro-tipo' }, 'Erro ao mostrar esta pergunta: ' + erro.message));
-    }
+    const controleTipo = montarCena(palco, pergunta, {
+      modo: 'jogo',
+      somenteVer,
+      textos: { categoria: pergunta.categoria, valor: valorTexto },
+    });
 
     // Timer (opcional): campo "timer" em segundos.
     const timer = pergunta.timer > 0 && !somenteVer ? criarTimer(extras, pergunta.timer) : null;
@@ -134,7 +108,6 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       efeito(cartao, 'efeito-clarao cor', 400);
       controleTipo.revelar?.();
       cartao.classList.add('revelada');
-      resposta.classList.add('visivel');
       if (somenteVer) {
         controles.replaceChildren(el('button', { class: 'botao botao-revelar', onclick: () => fechar(false) }, 'Voltar ao tabuleiro'));
       } else {
@@ -197,7 +170,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
           tipo: pergunta.chave === 'final' ? 'final' : 'pergunta',
           chave: pergunta.chave,
           alteracoes,
-          descricao: `${opcoes.descricao || `${pergunta.categoria} ${formatarPontos(pergunta.pontos)}`}: ${nomes.join(', ') || 'ninguém'}`,
+          descricao: `${opcoes.descricao || `${pergunta.categoria} ${pergunta.rotulo ?? formatarPontos(pergunta.pontos)}`}: ${nomes.join(', ') || 'ninguém'}`,
         });
       }
       // Pequena pausa para ver os pontos subirem antes de voltar.

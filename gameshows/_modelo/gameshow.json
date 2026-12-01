@@ -1,7 +1,13 @@
 {
   "titulo": "Meu gameshow",
   "descricao": "Copie esta pasta (_modelo) com outro nome para criar um gameshow à mão.",
-  "valores": [100, 300, 500, 700, 1000],
+  "valores": [
+    100,
+    300,
+    500,
+    700,
+    1000
+  ],
   "configuracoes": {
     "timerPadrao": 0,
     "pontosErroPadrao": 0
@@ -10,29 +16,740 @@
     {
       "nome": "Categoria 1",
       "perguntas": [
-        { "tipo": "texto", "pergunta": "Pergunta de 100 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 300 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 500 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 700 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 1000 pontos?", "resposta": "Resposta" }
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzge4yf1",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgvyjg2",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 100 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgs71v3",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgewc84"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgfdlc5"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgpz3o6",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzggr4z7",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 300 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgqd8d8",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgnamn9"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgsfx310"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgujtw11",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgonz812",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 500 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgvzq213",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgaxvf14"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgld8715"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgj5eb16",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgekkc17",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 700 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgy7fg18",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgryhn19"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgdnfi20"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgeo0c21",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgoovs22",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 1000 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgjili23",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzg4ovy24"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgffs025"
+            }
+          ]
+        }
       ]
     },
     {
       "nome": "Categoria 2",
       "perguntas": [
-        { "tipo": "texto", "pergunta": "Pergunta de 100 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 300 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 500 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 700 pontos?", "resposta": "Resposta" },
-        { "tipo": "texto", "pergunta": "Pergunta de 1000 pontos?", "resposta": "Resposta" }
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgb8na26",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgv7p727",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 100 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgb1i328",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzg58cb29"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgp2l730"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgewl531",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzg37t832",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 300 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzg9o9y33",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgvacd34"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzghxan35"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgdlu336",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzg625j37",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 500 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzg3o8538",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzg6kjd39"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgic4w40"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzgqwah41",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgczyu42",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 700 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzg6jve43",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzgj9n744"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgb7u245"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i6yzglbev46",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i6yzgozq547",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Pergunta de 1000 pontos?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 26,
+              "l": 90,
+              "a": 30,
+              "id": "i6yzgpann48",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 62,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i6yzggrs949"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 69,
+              "l": 90,
+              "a": 23,
+              "fase": "resposta",
+              "id": "i6yzgvrfn50"
+            }
+          ]
+        }
       ]
     }
   ],
   "final": {
-    "tipo": "texto",
     "regra": "aposta",
     "categoria": "Pergunta Final",
-    "pergunta": "Pergunta final?",
-    "resposta": "Resposta"
+    "itens": [
+      {
+        "tipo": "texto",
+        "visual": "etiqueta",
+        "texto": "{categoria}",
+        "tamanho": 4.4,
+        "alinhamento": "esquerda",
+        "x": 2,
+        "y": 3,
+        "l": 46,
+        "a": 9,
+        "id": "i6yzgbq9751",
+        "fase": "pergunta"
+      },
+      {
+        "tipo": "texto",
+        "visual": "valor",
+        "texto": "{valor}",
+        "tamanho": 8,
+        "alinhamento": "direita",
+        "x": 70,
+        "y": 1.5,
+        "l": 28,
+        "a": 12,
+        "id": "i6yzge3e852",
+        "fase": "pergunta"
+      },
+      {
+        "tipo": "texto",
+        "visual": "pergunta",
+        "texto": "Pergunta final?",
+        "tamanho": 6.4,
+        "x": 5,
+        "y": 26,
+        "l": 90,
+        "a": 30,
+        "id": "i6yzg2d1v53",
+        "fase": "pergunta"
+      },
+      {
+        "tipo": "texto",
+        "visual": "rotulo-resposta",
+        "texto": "RESPOSTA",
+        "tamanho": 3.2,
+        "x": 40,
+        "y": 62,
+        "l": 20,
+        "a": 6,
+        "fase": "resposta",
+        "id": "i6yzgy59t54"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "Resposta",
+        "tamanho": 6,
+        "x": 5,
+        "y": 69,
+        "l": 90,
+        "a": 23,
+        "fase": "resposta",
+        "id": "i6yzgimxo55"
+      }
+    ]
   }
 }

@@ -15,7 +15,7 @@
 // =====================================================================
 import { el } from '../app.js';
 import { escolherMidia, previaMidia } from './editor-midia.js';
-import { indicesCorretas } from '../tipos/multipla_escolha.js';
+import { indicesCorretas } from '../cena/itens/multipla.js';
 
 const LETRAS = 'ABCDEFGH';
 

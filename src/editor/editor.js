@@ -24,6 +24,8 @@ import { montarCampos } from './campos.js';
 import { abrirGaveta, fecharGaveta, testarPergunta } from './editor-pergunta.js';
 import { aplicarTema } from '../tema.js';
 import { apagarPartida } from '../armazenamento.js';
+import { perguntaPadrao, migrarGameshow, resumoDaPergunta } from '../cena/migrar.js';
+import { previaPergunta } from './editor-pergunta.js';
 
 const tela = document.getElementById('tela');
 
@@ -39,8 +41,13 @@ function modeloNovo(titulo) {
     valores: [100, 300, 500, 700, 1000],
     configuracoes: { timerPadrao: 0, pontosErroPadrao: 0 },
     categorias: Array.from({ length: 6 }, (_, i) => ({ nome: `Categoria ${i + 1}`, perguntas: [] })),
-    final: { tipo: 'texto', regra: 'aposta', categoria: 'Pergunta Final', pergunta: '', resposta: '' },
+    final: finalPadrao(),
   };
+}
+
+/** Pergunta final nova (regra de apostas). */
+function finalPadrao() {
+  return { regra: 'aposta', categoria: 'Pergunta Final', ...perguntaPadrao() };
 }
 
 /** "Meu Gameshow Legal!" → "meu-gameshow-legal" (nome da pasta) */
@@ -259,6 +266,8 @@ async function editar(id) {
   try {
     const { dados, origem } = await armazem.lerBruto(id);
     await armazem.prepararMidiasLocais(id);
+    // Perguntas no formato antigo (com "tipo") viram itens; só é gravado ao salvar.
+    migrarGameshow(dados);
     estado = {
       id,
       dados,
@@ -356,14 +365,16 @@ function painelFinal() {
   const desenhar = () => {
     if (!dados.final) {
       caixa.replaceChildren(el('p', {}, 'Este gameshow não tem pergunta final.'),
-        el('button', { class: 'botao principal', onclick: () => { dados.final = { tipo: 'texto', regra: 'aposta', categoria: 'Pergunta Final', pergunta: '', resposta: '' }; estado.marcarAlterado(); desenhar(); } }, '+ Criar pergunta final'));
+        el('button', { class: 'botao principal', onclick: () => { dados.final = finalPadrao(); estado.marcarAlterado(); desenhar(); } }, '+ Criar pergunta final'));
       return;
     }
     caixa.replaceChildren(
       el('p', { class: 'campo-ajuda' }, 'A pergunta final é liberada quando todos os quadrados forem usados (ou pelo menu ☰ durante o jogo).'),
       el('div', { class: 'final-resumo' },
+        el('button', { class: 'gaveta-previa final-previa', title: 'Editar pergunta final', onclick: abrirFinal },
+          previaPergunta(estado.id, dados.final, { categoria: dados.final.categoria || 'Pergunta Final', valor: '★' })),
         el('strong', {}, dados.final.categoria || 'Pergunta Final'),
-        el('span', {}, dados.final.pergunta || '(sem texto)'),
+        el('span', {}, resumoDaPergunta(dados.final) || '(sem texto)'),
         el('span', { class: 'campo-ajuda' }, dados.final.regra === 'pontos_fixos' ? `Pontos fixos: ${formatarPontos(dados.final.pontos || 0)}` : 'Regra: apostas'),
       ),
       el('div', { class: 'final-botoes' },
