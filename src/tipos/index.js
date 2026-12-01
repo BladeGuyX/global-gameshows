@@ -31,6 +31,7 @@ const TIPOS = [texto, imagem, audio, video, multiplaEscolha];
 const mapa = new Map(TIPOS.map((t) => [t.nome, t]));
 
 export function obterTipo(nome) {
+  if (nome && !mapa.has(nome)) console.warn(`Tipo de pergunta "${nome}" não existe; mostrando como texto.`);
   return mapa.get(nome) || mapa.get('texto');
 }
 

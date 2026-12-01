@@ -239,3 +239,20 @@ select.campo option { background: var(--cor-fundo); }
 
 /* Pergunta testada no editor: sem placar, ocupa a tela toda e fica acima da gaveta */
 body[data-tela='editor'] .pergunta-overlay { bottom: 0; z-index: 80; }
+
+/* ---------- Títulos (modo solo) ---------- */
+.painel-titulos { max-width: 1100px; display: flex; flex-direction: column; gap: 0.6em; }
+.lista-titulos { display: flex; flex-direction: column; gap: 0.5em; }
+.linha-titulo {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.3fr) auto minmax(150px, 0.9fr) minmax(180px, 1fr) auto;
+  gap: 0.8em;
+  align-items: start;
+  padding: 0.6em 0.9em 0.8em;
+  border-radius: 12px;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-borda);
+}
+@media (max-width: 900px) { .linha-titulo { grid-template-columns: 1fr 1fr; } }
+.linha-titulo .campo-linha .rotulo { display: none; }
+.linha-titulo-acoes { display: flex; gap: 0.3em; align-items: center; padding-top: 1.9em; }

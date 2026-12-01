@@ -29,6 +29,8 @@ const NOMES_BONITOS_SONS = {
   clique: 'Clique', abrir: 'Abrir pergunta', revelar: 'Revelar resposta', acerto: 'Acerto', erro: 'Erro',
   ninguem: 'Ninguém pontuou', desfazer: 'Desfazer', especial: 'Quadrado especial', vitoria: 'Vitória',
   tick: 'Tic do timer', tempo_esgotado: 'Tempo esgotado', comecar: 'Começar partida',
+  tambor: 'Rufar de tambor (título solo)', titulo_apagado: 'Título: apagado', titulo_simples: 'Título: simples',
+  titulo_metalico: 'Título: metálico', titulo_dourado: 'Título: dourado', titulo_divino: 'Título: divino', titulo_supremo: 'Título: supremo',
 };
 
 export function painelTema(estado) {

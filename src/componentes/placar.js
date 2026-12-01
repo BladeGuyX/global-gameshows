@@ -103,6 +103,7 @@ async function abrirMenu(evento) {
     el('button', { onclick: async () => {
       fecharMenu();
       if (await confirmar('Todos os pontos e quadrados usados serão zerados. Os jogadores continuam os mesmos.', { titulo: 'Reiniciar partida?', sim: 'Reiniciar', perigo: true })) {
+        fecharPerguntaAberta();
         reiniciarPartida();
         irPara('tabuleiro');
       }
@@ -110,6 +111,7 @@ async function abrirMenu(evento) {
     el('button', { onclick: async () => {
       fecharMenu();
       if (app.telaAtual === 'inicio' || await confirmar('O progresso continua salvo e você pode continuar depois pela tela inicial.', { titulo: 'Voltar ao início?', sim: 'Voltar' })) {
+        fecharPerguntaAberta();
         irPara('inicio');
       }
     } }, '⌂ Tela inicial'),

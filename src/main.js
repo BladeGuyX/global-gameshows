@@ -17,6 +17,7 @@ import '../styles/placar.css';
 import '../styles/tipos.css';
 import '../styles/especiais.css';
 import '../styles/editor.css';
+import '../styles/titulos.css';
 
 import { irPara, app } from './app.js';
 import { iniciarAtalhos, registrarAtalho } from './atalhos.js';

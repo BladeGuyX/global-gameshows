@@ -18,6 +18,7 @@ import { normalizarGameshow } from '../carregador.js';
 import { criarZip, lerZip, baixarArquivo } from '../zip.js';
 import { painelTabuleiro, limparPerguntas } from './editor-tabuleiro.js';
 import { painelTema } from './editor-tema.js';
+import { painelTitulos } from './editor-titulos.js';
 import { painelMidias } from './editor-midia.js';
 import { montarCampos } from './campos.js';
 import { abrirGaveta, fecharGaveta, testarPergunta } from './editor-pergunta.js';
@@ -296,6 +297,7 @@ const ABAS = [
   ['final', '★ Pergunta final'],
   ['geral', '⚙ Geral'],
   ['tema', '🎨 Tema e sons'],
+  ['titulos', '🏆 Títulos (solo)'],
   ['midias', '🖼 Mídias'],
   ['json', '{ } JSON'],
 ];
@@ -324,6 +326,7 @@ function mostrarEdicao() {
   else if (estado.aba === 'final') conteudo.append(painelFinal());
   else if (estado.aba === 'geral') conteudo.append(painelGeral());
   else if (estado.aba === 'tema') conteudo.append(painelTema(estado));
+  else if (estado.aba === 'titulos') conteudo.append(painelTitulos(estado));
   else if (estado.aba === 'midias') conteudo.append(painelMidias(estado.id, estado.dados));
   else if (estado.aba === 'json') conteudo.append(painelJson());
 }

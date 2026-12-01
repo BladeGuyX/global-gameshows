@@ -1,0 +1,381 @@
+/* =====================================================================
+   Títulos do modo solo: revelação em tela cheia e os 6 efeitos.
+   As cores vêm de --cor-titulo (e versões clara/escura), definidas
+   pelo título — então qualquer cor funciona em qualquer efeito.
+   ===================================================================== */
+.titulo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 97;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #1b1236, #05030c 70%);
+  background-color: #05030c;   /* sempre opaco (nada aparece por trás) */
+  color: #fff;
+  opacity: 0;
+  transition: opacity 400ms;
+  user-select: none;
+}
+.titulo-overlay.visivel { opacity: 1; }
+.titulo-overlay.saindo { opacity: 0; }
+
+/* ---------- 1) Suspense ---------- */
+.tt-suspense {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+  text-align: center;
+  transition: opacity 400ms, transform 400ms;
+}
+.tt-chamada { font-size: calc(var(--u) * 3.4); font-weight: 800; line-height: 1.2; animation: texto-entrar 700ms ease-out both; }
+.tt-pct { font-family: var(--fonte-numero); font-size: calc(var(--u) * 12); line-height: 1; text-shadow: 0 0 40px rgba(255, 255, 255, 0.3); animation: tt-pulsar 0.5s ease-in-out infinite alternate; }
+.tt-pontos { color: rgba(255, 255, 255, 0.6); font-size: calc(var(--u) * 1.8); }
+@keyframes tt-pulsar { from { transform: scale(1); } to { transform: scale(1.05); } }
+.revelando .tt-suspense { opacity: 0; transform: scale(0.7); pointer-events: none; }
+
+/* ---------- 2) Palco do título ---------- */
+.tt-palco { position: absolute; inset: 0; pointer-events: none; }
+.tt-palco > div { position: absolute; inset: 0; }
+.tt-centro { display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+.tt-nome {
+  position: relative;
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * var(--tam, 11));
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--cor-titulo);
+  padding: 0 0.15em;
+}
+.tt-letra { display: inline-block; }
+.tt-info {
+  margin-top: calc(var(--u) * 1.5);
+  font-size: calc(var(--u) * 2.2);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  animation: texto-entrar 800ms ease-out 1.4s both;
+}
+.tt-continuar {
+  position: absolute;
+  bottom: 7vh;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms;
+  font-size: max(14px, calc(var(--u) * 1.5));
+}
+.tt-continuar.visivel { opacity: 1; pointer-events: auto; }
+
+/* Partículas (genéricas) */
+.tt-particulas { overflow: hidden; }
+.tt-p {
+  position: absolute;
+  width: var(--tamanho);
+  height: var(--tamanho);
+  border-radius: 50%;
+  animation-delay: var(--atraso);
+  animation-duration: var(--duracao);
+  animation-iteration-count: infinite;
+}
+
+/* Raios girando e ondas de choque (genéricos) */
+.tt-raios {
+  inset: auto !important;
+  left: 50% !important; top: 45% !important;
+  width: 260vmax; height: 260vmax;
+  margin: -130vmax 0 0 -130vmax;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--cor-titulo) 30%, transparent) 0deg 5deg, transparent 5deg 15deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 30%);
+  animation: girar 30s linear infinite, tt-aparecer 1s ease-out both;
+}
+.tt-raios.lentos { animation: girar 60s linear infinite reverse, tt-aparecer 1.5s ease-out both; opacity: 0.6; }
+.tt-raios.contrarios { animation: girar 14s linear infinite reverse, tt-aparecer 0.6s ease-out both; opacity: 0.5; }
+@keyframes tt-aparecer { from { opacity: 0; } }
+.tt-onda {
+  inset: auto !important;
+  left: 50% !important; top: 45% !important;
+  width: 20vmin; height: 20vmin;
+  margin: -10vmin 0 0 -10vmin;
+  border-radius: 50%;
+  border: 6px solid var(--cor-titulo-clara);
+  box-shadow: 0 0 30px var(--cor-titulo), inset 0 0 30px var(--cor-titulo);
+  animation: tt-onda 1.6s ease-out both;
+}
+.tt-onda.atrasada { animation-delay: 0.25s; }
+.tt-onda.mais-atrasada { animation-delay: 0.5s; }
+@keyframes tt-onda { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
+.tt-clarao { background: #fff; animation: tt-clarao 1.6s ease-out both; z-index: 30; }
+@keyframes tt-clarao { 0% { opacity: 1; } 100% { opacity: 0; } }
+.tt-coroa {
+  font-size: calc(var(--u) * 6);
+  line-height: 1;
+  color: var(--cor-titulo);
+  text-shadow: 0 0 20px var(--cor-titulo), 0 4px 0 var(--cor-titulo-escura);
+  animation: tt-coroa 900ms var(--curva-mola) 0.6s both, flutuar 3s ease-in-out 1.6s infinite;
+}
+@keyframes tt-coroa { from { opacity: 0; transform: translateY(-80px) scale(0.3) rotate(-30deg); } }
+
+/* =====================================================================
+   APAGADO (ex.: Escória) — cai, murcha e fica empoeirado
+   ===================================================================== */
+.efeito-apagado.revelado { background: radial-gradient(circle at 50% 45%, #33251a, #0b0805 75%); }
+.tt-nome.efeito-apagado {
+  color: var(--cor-titulo);
+  filter: saturate(0.55) brightness(0.9);
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.8);
+  animation: tt-cair 1.6s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.tt-nome.efeito-apagado .tt-letra { animation: tt-murchar 1.4s ease-in-out 1.7s both; transform-origin: 50% 100%; }
+.tt-nome.efeito-apagado .tt-letra:nth-child(odd) { --giro: 6deg; }
+.tt-nome.efeito-apagado .tt-letra:nth-child(even) { --giro: -5deg; }
+@keyframes tt-cair {
+  0% { transform: translateY(-110vh) rotate(-10deg); }
+  70% { transform: translateY(0) rotate(3deg); }
+  82% { transform: translateY(-24px) rotate(-2deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+@keyframes tt-murchar { to { transform: translateY(6px) rotate(var(--giro)); } }
+.efeito-apagado .tt-info { color: rgba(255, 230, 200, 0.55); }
+.poeira .tt-p { top: -20px; background: rgba(160, 120, 80, 0.45); animation-name: tt-cair-poeira; animation-timing-function: linear; }
+@keyframes tt-cair-poeira { from { transform: translate(0, 0); } to { transform: translate(var(--deriva), 110vh); } }
+
+/* =====================================================================
+   SIMPLES (ex.: NPC) — aparece sem cerimônia
+   ===================================================================== */
+.efeito-simples.revelado { background: radial-gradient(circle at 50% 45%, #2b2b33, #0b0b0f 75%); }
+.tt-nome.efeito-simples { text-shadow: 0 4px 0 rgba(0, 0, 0, 0.5); animation: tt-surgir 700ms ease-out both; }
+@keyframes tt-surgir { from { opacity: 0; transform: scale(0.85); } }
+
+/* =====================================================================
+   METÁLICO (ex.: Guerreiro) — prateado com brilho passando
+   ===================================================================== */
+.efeito-metalico.revelado { background: radial-gradient(circle at 50% 45%, #3d4a5c, #0a0d13 75%); }
+.tt-brilho-fundo { background: radial-gradient(ellipse 50% 22% at 50% 45%, color-mix(in srgb, var(--cor-titulo) 25%, transparent), transparent 70%); animation: tt-aparecer 1s both; }
+.tt-nome.efeito-metalico {
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 0 16px color-mix(in srgb, var(--cor-titulo) 40%, transparent));
+  animation: tt-golpe 550ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes tt-golpe { from { opacity: 0; transform: scale(2.4); } }
+/* Letras com degradê de metal (o degradê vai em cada letra) */
+.tt-nome.efeito-metalico .tt-letra,
+.tt-nome.efeito-dourado .tt-letra,
+.tt-nome.efeito-supremo .tt-letra {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.tt-nome.efeito-metalico .tt-letra {
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--cor-titulo-clara) 28%, var(--cor-titulo) 47%, var(--cor-titulo-escura) 53%, var(--cor-titulo) 72%, #ffffff 100%);
+}
+/* Faixa de brilho atravessando o texto */
+.tt-nome.efeito-metalico::after,
+.tt-nome.efeito-dourado::after {
+  content: attr(data-texto);
+  position: absolute;
+  inset: 0;
+  padding: 0 0.15em;
+  color: transparent;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.95) 50%, transparent 62%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: tt-varrer 2.6s ease-in-out 0.8s infinite;
+}
+@keyframes tt-varrer { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+.faiscas .tt-p { top: var(--y, 50%); background: #fff; box-shadow: 0 0 8px #fff; animation-name: tt-piscar; }
+
+/* =====================================================================
+   DOURADO (ex.: Monarca) — ouro reluzente, coroa, raios e estrelas
+   ===================================================================== */
+.efeito-dourado.revelado { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cor-titulo) 35%, #2a1600), #120900 55%, #050300 100%); }
+.tt-nome.efeito-dourado {
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--cor-titulo-escura) 80%, #000)) drop-shadow(0 0 28px color-mix(in srgb, var(--cor-titulo) 70%, transparent));
+}
+.tt-nome.efeito-dourado .tt-letra {
+  background-image: linear-gradient(180deg, #fffbe6 0%, var(--cor-titulo-clara) 22%, var(--cor-titulo) 48%, var(--cor-titulo-escura) 78%, var(--cor-titulo) 100%);
+  animation: tt-letra-cair 650ms var(--curva-mola) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes tt-letra-cair { from { opacity: 0; transform: translateY(-1.2em) scale(1.6) rotate(-12deg); } }
+.estrelas .tt-p {
+  top: var(--y, 50%);
+  border-radius: 0;
+  background: var(--cor-titulo-clara);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  width: calc(var(--tamanho) * 2.2);
+  height: calc(var(--tamanho) * 2.2);
+  filter: drop-shadow(0 0 6px var(--cor-titulo));
+  animation-name: tt-piscar;
+}
+@keyframes tt-piscar { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+
+/* =====================================================================
+   DIVINO (ex.: Deus) — clarão, luz celestial, halo, raios e partículas
+   ===================================================================== */
+.efeito-divino.revelado {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 45%, rgba(255, 252, 235, 0.95), rgba(255, 232, 170, 0.55) 35%, transparent 70%),
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cor-titulo) 30%, #8a6be0), #1b0f3d 80%);
+}
+.efeito-divino .tt-raios { background: repeating-conic-gradient(rgba(255, 255, 255, 0.28) 0deg 4deg, transparent 4deg 12deg); mask-image: radial-gradient(circle, #000 0%, transparent 22%); }
+.efeito-divino .tt-raios.lentos { opacity: 0.4; }
+.efeito-divino .tt-onda { border-color: #fff; box-shadow: 0 0 40px #fff, inset 0 0 40px #fff; }
+.tt-nome.efeito-divino {
+  color: var(--cor-titulo);
+  -webkit-text-stroke: 0.025em rgba(90, 60, 170, 0.55);
+  paint-order: stroke fill;
+  text-shadow: 0 0 12px #fff, 0 0 40px var(--cor-titulo-clara), 0 0 90px rgba(255, 220, 140, 0.9);
+  animation: tt-respirar-luz 3s ease-in-out 2s infinite;
+}
+.tt-nome.efeito-divino .tt-letra { animation: tt-letra-luz 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.3s + var(--i) * 110ms); }
+@keyframes tt-letra-luz { from { opacity: 0; filter: blur(22px); transform: translateY(-40px) scale(1.5); } }
+@keyframes tt-respirar-luz {
+  0%, 100% { text-shadow: 0 0 12px #fff, 0 0 40px var(--cor-titulo-clara), 0 0 90px rgba(255, 220, 140, 0.9); }
+  50% { text-shadow: 0 0 20px #fff, 0 0 70px var(--cor-titulo-clara), 0 0 140px rgba(255, 220, 140, 1); }
+}
+.tt-halo {
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 6);
+  margin-bottom: calc(var(--u) * -1);
+  border-radius: 50%;
+  border: calc(var(--u) * 0.9) solid #fff6d6;
+  box-shadow: 0 0 25px #ffe9a0, 0 0 60px #ffd36b, inset 0 0 25px #ffe9a0;
+  animation: tt-halo 1.2s ease-out 0.6s both, flutuar 3.4s ease-in-out 1.8s infinite;
+}
+@keyframes tt-halo { from { opacity: 0; transform: translateY(-60px) scale(0.4); } }
+.luz .tt-p {
+  bottom: -20px;
+  background: #fffbe8;
+  box-shadow: 0 0 10px #fff, 0 0 22px #ffe39a;
+  animation-name: tt-subir;
+  animation-timing-function: ease-in;
+}
+@keyframes tt-subir {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--deriva), -110vh) scale(1.2); opacity: 0; }
+}
+.efeito-divino .tt-info { color: #3b2a6b; text-shadow: 0 0 12px #fff; }
+
+/* =====================================================================
+   SUPREMO (ex.: Imperador Absoluto) — apagão, relâmpagos, impacto,
+   tremor, chamas, ondas de choque, brasas e raios girando
+   ===================================================================== */
+/* Apagão antes da revelação: tela escura piscando em vermelho e tremendo */
+.efeito-supremo.revelando:not(.revelado) { background: #000; animation: tt-tremor-leve 0.12s linear infinite; }
+.efeito-supremo.revelando .tt-suspense { transition-duration: 150ms; }
+.efeito-supremo.revelando:not(.revelado)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor-titulo) 70%, transparent), transparent 70%);
+  animation: tt-piscada-vermelha 1.1s steps(1) both;
+}
+@keyframes tt-piscada-vermelha { 0%, 30%, 50%, 85% { opacity: 0; } 20%, 40%, 70% { opacity: 0.9; } }
+.efeito-supremo.revelado {
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cor-titulo) 45%, #000), #1a0000 50%, #000 100%);
+  animation: tt-fundo-pulsar 1.8s ease-in-out 1s infinite;
+}
+@keyframes tt-fundo-pulsar { 50% { background-size: 140% 140%; filter: brightness(1.15); } }
+.efeito-supremo.revelado .tt-palco { animation: tt-tremor 0.7s linear 0.05s, tt-tremor-leve 0.18s linear 1.2s infinite; }
+@keyframes tt-tremor {
+  0%, 100% { transform: none; }
+  10% { transform: translate(-18px, 10px) rotate(-1deg); }
+  20% { transform: translate(16px, -12px) rotate(1deg); }
+  30% { transform: translate(-14px, -8px); }
+  40% { transform: translate(12px, 12px) rotate(0.5deg); }
+  55% { transform: translate(-8px, 4px); }
+  70% { transform: translate(6px, -4px); }
+  85% { transform: translate(-3px, 2px); }
+}
+@keyframes tt-tremor-leve { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.5px, 1px); } 75% { transform: translate(1.5px, -1px); } }
+.tt-clarao.vermelho { background: radial-gradient(circle, #fff, var(--cor-titulo) 60%); animation: tt-clarao 0.9s ease-out both; }
+.efeito-supremo .tt-raios { background: repeating-conic-gradient(color-mix(in srgb, var(--cor-titulo) 60%, transparent) 0deg 3deg, transparent 3deg 11deg); mask-image: radial-gradient(circle, #000 0%, transparent 32%); }
+.efeito-supremo .tt-onda { border-color: var(--cor-titulo-clara); border-width: 10px; }
+.tt-escuridao { background: radial-gradient(circle at 50% 45%, transparent 30%, rgba(0, 0, 0, 0.75) 80%); z-index: 4; }
+.tt-nome.efeito-supremo {
+  filter: drop-shadow(0 0 18px var(--cor-titulo)) drop-shadow(0 7px 0 #000);
+  animation: tt-impacto 420ms cubic-bezier(0.6, 0, 0.9, 0.4) both, tt-pulso-supremo 1.6s ease-in-out 1s infinite;
+}
+@keyframes tt-impacto { 0% { opacity: 0; transform: scale(6); filter: blur(10px); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes tt-pulso-supremo { 50% { filter: drop-shadow(0 0 40px var(--cor-titulo)) drop-shadow(0 7px 0 #000) brightness(1.15); } }
+.tt-nome.efeito-supremo .tt-letra {
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--cor-titulo-clara) 22%, var(--cor-titulo) 52%, var(--cor-titulo-escura) 90%);
+  -webkit-text-stroke: 0.02em rgba(255, 255, 255, 0.35);
+}
+/* "Eco" vermelho tremido atrás do texto */
+.tt-nome.efeito-supremo::after {
+  content: attr(data-texto);
+  position: absolute;
+  inset: 0;
+  padding: 0 0.15em;
+  z-index: -1;
+  color: var(--cor-titulo);
+  opacity: 0.55;
+  filter: blur(2px);
+  animation: tt-eco 0.25s steps(2) infinite;
+}
+@keyframes tt-eco { 0% { transform: translate(-6px, 2px); } 50% { transform: translate(6px, -3px); } 100% { transform: translate(-3px, -1px); } }
+/* Chamas: "línguas de fogo" saindo de trás do título, mais altas no meio */
+.tt-chamas { z-index: 6; }
+.tt-chamas span {
+  position: absolute;
+  bottom: 40%;
+  left: calc(20% + var(--i) * 6.5%);
+  width: 12%;
+  height: var(--altura, 34%);
+  border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse 50% 70% at 50% 100%, #fff6c8 0%, #ffb02e 25%, var(--cor-titulo) 58%, transparent 80%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  transform-origin: 50% 100%;
+  animation: tt-chama calc(0.38s + var(--i) * 0.05s) ease-in-out infinite alternate, tt-aparecer 0.8s ease-out both;
+  animation-delay: calc(var(--i) * -0.13s), 0s;
+}
+.tt-chamas span:nth-child(1), .tt-chamas span:nth-child(9) { --altura: 20%; }
+.tt-chamas span:nth-child(2), .tt-chamas span:nth-child(8) { --altura: 28%; }
+.tt-chamas span:nth-child(3), .tt-chamas span:nth-child(7) { --altura: 36%; }
+.tt-chamas span:nth-child(4), .tt-chamas span:nth-child(6) { --altura: 44%; }
+.tt-chamas span:nth-child(5) { --altura: 52%; }
+@keyframes tt-chama {
+  0% { transform: scaleY(0.8) scaleX(1.1) skewX(-4deg); opacity: 0.8; }
+  100% { transform: scaleY(1.2) scaleX(0.85) skewX(5deg) translateY(-4%); opacity: 1; }
+}
+.brasas .tt-p {
+  bottom: -20px;
+  width: calc(var(--tamanho) * 0.7);
+  height: calc(var(--tamanho) * 0.7);
+  background: #ffcf5c;
+  box-shadow: 0 0 8px #ff7a1a, 0 0 16px var(--cor-titulo);
+  animation-name: tt-subir;
+  animation-duration: calc(var(--duracao) * 0.6);
+  animation-timing-function: ease-out;
+}
+/* Relâmpagos */
+.tt-relampagos { z-index: 7; }
+.tt-relampago { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; animation: tt-relampago 3.2s steps(1) infinite; }
+.tt-relampago:nth-child(2) { animation-delay: 1.1s; transform: scaleX(-1); }
+.tt-relampago:nth-child(3) { animation-delay: 2.3s; }
+.tt-relampago polyline { fill: none; stroke: #fff; stroke-width: 4px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px var(--cor-titulo)); stroke-linejoin: bevel; }
+@keyframes tt-relampago { 0% { opacity: 0.95; } 4% { opacity: 0; } 7% { opacity: 0.8; } 10%, 100% { opacity: 0; } }
+.efeito-supremo .tt-coroa { font-size: calc(var(--u) * 7); }
+.efeito-supremo .tt-info { color: #ffd5d5; }
+
+/* ---------- Versão pequena (tela de resultado / editor) ---------- */
+.titulo-selo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+}
+.titulo-selo .rotulo-titulo { font-size: calc(var(--u) * 1.6); color: var(--cor-texto-suave); text-transform: uppercase; letter-spacing: 0.25em; }
+/* No selo, o título aparece já pronto (sem as animações de entrada) */
+.titulo-selo .tt-nome,
+.titulo-selo .tt-letra { animation: none !important; }
+.titulo-selo .tt-nome.efeito-apagado .tt-letra { transform: rotate(var(--giro)); }

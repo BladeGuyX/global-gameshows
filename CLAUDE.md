@@ -2,6 +2,7 @@
 
 App web de gameshows estilo Jeopardy sobre QUALQUER tema (anime é o foco principal, mas não o único). HTML + CSS + JS puro (ES modules), Vite só como servidor local.
 O usuário não é programador: mantenha o código simples, legível e comentado em português.
+O README.md (em português, para o usuário) documenta o formato completo do JSON — atualize-o junto com o código.
 
 ## Regras principais
 - **Conteúdo NUNCA no código.** Perguntas, categorias, pontos, temas e mídias ficam em
@@ -26,8 +27,9 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 - `src/carregador.js` — lê e normaliza o JSON (preenche pontos padrão, URLs de mídia).
 - `src/telas/*.js` — telas (inicio, tabuleiro, pergunta [overlay], final, resultado). Cada uma se registra com `registrarTela`.
 - `src/tipos/*.js` — um arquivo por tipo de pergunta, registrados em `src/tipos/index.js`.
-- `src/componentes/*.js` — placar, modal, ajuste de pontos, timer.
-- `src/especiais/*.js` — quadrados especiais (dobro, aposta), registrados em `src/especiais/index.js`;
+- `src/componentes/*.js` — placar, modal, ajuste de pontos, timer, `titulo-solo.js` (revelação do título).
+- `src/titulos.js` — títulos do modo solo: padrões, cálculo do máximo de pontos e escolha do título.
+- `src/especiais/*.js` — quadrados especiais (dobro, aposta, personalizado), registrados em `src/especiais/index.js`;
   `anuncio.js` é a animação em tela cheia (também usada na pergunta final).
 - `ferramentas/gerar-midia-exemplo.js` — gera as mídias placeholder do exemplo (`npm run midia-exemplo`).
 - `src/atalhos.js` — atalhos de teclado (`registrarAtalho`).
@@ -40,7 +42,15 @@ O usuário não é programador: mantenha o código simples, legível e comentado
   especiais (aposta, final) — use isso em vez de criar outro painel de pontuação.
 - Apostas (especial e final): teto = maior entre o placar do jogador e o maior valor do tabuleiro,
   a menos que o JSON defina `apostaMaxima`.
-- Múltipla escolha: `correta` aceita letra ("B"), número (2 = segunda) ou o texto da alternativa.
+- Múltipla escolha: `correta` aceita letra ("B"), número (2 = segunda), o texto da alternativa ou uma
+  lista para várias corretas (`["A", "C"]`). Use `indicesCorretas()` de `src/tipos/multipla_escolha.js`.
+- Modo solo (1 jogador): título por porcentagem ARREDONDADA do máximo; `minimo` de cada título é inclusivo.
+  Máximo automático = soma das perguntas com multiplicador de "dobro"; apostas não entram;
+  `pontuacaoMaxima` no JSON sobrescreve. Títulos personalizados ficam em `titulosSolo` (só naquele gameshow).
+- Efeitos de título (`apagado`, `simples`, `metalico`, `dourado`, `divino`, `supremo`) usam `--cor-titulo`
+  (styles/titulos.css), então qualquer cor funciona com qualquer efeito.
+- Apagar gameshow: só do navegador → apaga; `npm run dev` → move para `gameshows/_lixeira/` (fora do git e do
+  site); site + publicado → só esconde (lista em localStorage `gameshow:ocultos`).
 - Rodar: `npm run dev`. Checagem rápida de sintaxe: `npm run build`.
 
 ## Publicação (site)
@@ -55,3 +65,9 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 ## Regras de pontuação (decididas pelo usuário)
 - Não existe botão "Ninguém": confirmar sem marcar ninguém = ninguém pontua (quadrado fica usado).
 - O botão ✘ só aparece se a pergunta tem `pontosErro` diferente de 0.
+- Nada de confete na tela de resultado (o usuário não gostou).
+- Controles do apresentador (revelar, pontuar) devem ser pequenos e discretos; a pergunta cobre o tabuleiro todo.
+
+## Cuidados
+- Pastas em `gameshows/` que não são o exemplo podem ser do usuário (testes dele): não apagar nem commitar
+  sem perguntar.

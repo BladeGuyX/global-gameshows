@@ -8,7 +8,9 @@
 //   "sons": { "acerto": "media/acerto.mp3", "vitoria": "media/fanfarra.mp3" }
 //
 // Nomes de sons: clique, abrir, revelar, acerto, erro, ninguem, desfazer,
-//                especial, vitoria, tick, tempo_esgotado, comecar
+//                especial, vitoria, tick, tempo_esgotado, comecar,
+//                tambor (antes do título solo), titulo_apagado, titulo_simples,
+//                titulo_metalico, titulo_dourado, titulo_divino, titulo_supremo
 // Para desligar um som específico: "sons": { "clique": false }
 // =====================================================================
 import { lerPreferencia, salvarPreferencia } from './armazenamento.js';
@@ -76,6 +78,30 @@ function ruido({ inicio = 0, duracao = 0.3, ganho = 0.2, freqDe = 400, freqPara 
   fonte.start(t);
 }
 
+/** Nota longa com ataque lento e vibrato (coral, metais). */
+function notaLonga({ freq, inicio = 0, duracao = 2, tipo = 'sine', ganho = 0.1, ataque = 0.4, vibrato = 5, profundidade = 4, freqFinal = null }) {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + inicio;
+  const osc = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGanho = ctx.createGain();
+  const env = ctx.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(freq, t);
+  if (freqFinal) osc.frequency.exponentialRampToValueAtTime(freqFinal, t + duracao);
+  lfo.frequency.value = vibrato;
+  lfoGanho.gain.value = profundidade;
+  lfo.connect(lfoGanho).connect(osc.frequency);
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.exponentialRampToValueAtTime(ganho, t + ataque);
+  env.gain.setValueAtTime(ganho, t + Math.max(ataque, duracao - 0.6));
+  env.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+  osc.connect(env).connect(saidaPrincipal);
+  osc.start(t); lfo.start(t);
+  osc.stop(t + duracao + 0.05); lfo.stop(t + duracao + 0.05);
+}
+
 /** Sequência de notas (arpejo). notas em Hz. */
 function arpejo(notas, { passo = 0.08, duracao = 0.25, tipo = 'triangle', ganho = 0.22, inicio = 0 } = {}) {
   notas.forEach((f, i) => tom({ freq: f, inicio: inicio + i * passo, duracao, tipo, ganho }));
@@ -126,6 +152,59 @@ const RECEITAS = {
     tom({ freq: 440, duracao: 0.25, tipo: 'square', ganho: 0.1 });
     tom({ freq: 440, inicio: 0.3, duracao: 0.25, tipo: 'square', ganho: 0.1 });
     tom({ freq: 330, inicio: 0.6, duracao: 0.6, tipo: 'square', ganho: 0.12 });
+  },
+  // ---------- Títulos do modo solo ----------
+  tambor: () => {
+    // rufar de tambor que vai crescendo (~2,3 s)
+    for (let i = 0; i < 46; i++) {
+      const forca = 0.05 + (i / 46) * 0.22;
+      ruido({ inicio: i * 0.05, duracao: 0.06, ganho: forca, freqDe: 180, freqPara: 120, tipoFiltro: 'lowpass' });
+      tom({ freq: 90, inicio: i * 0.05, duracao: 0.05, tipo: 'sine', ganho: forca * 0.6 });
+    }
+  },
+  titulo_apagado: () => {
+    // "uó uó uó uóóóó" (trombone triste)
+    const notas = [[311, 0.35], [294, 0.35], [277, 0.35], [262, 1.3]];
+    let t = 0;
+    for (const [f, d] of notas) {
+      notaLonga({ freq: f, inicio: t, duracao: d, tipo: 'sawtooth', ganho: 0.07, ataque: 0.05, vibrato: d > 1 ? 6 : 0.1, profundidade: d > 1 ? 9 : 0, freqFinal: d > 1 ? f * 0.94 : null });
+      t += d;
+    }
+  },
+  titulo_simples: () => {
+    tom({ freq: N.G5, duracao: 0.5, tipo: 'triangle', ganho: 0.18 });
+    tom({ freq: N.C6, inicio: 0.12, duracao: 0.7, tipo: 'triangle', ganho: 0.14 });
+  },
+  titulo_metalico: () => {
+    ruido({ duracao: 0.6, ganho: 0.12, freqDe: 4000, freqPara: 12000, tipoFiltro: 'highpass' });
+    arpejo([N.E5, N.G5, N.B5, N.E6], { passo: 0.06, duracao: 0.7, tipo: 'triangle', ganho: 0.14 });
+    tom({ freq: 1975, inicio: 0.25, duracao: 1.4, tipo: 'sine', ganho: 0.06 });
+  },
+  titulo_dourado: () => {
+    RECEITAS.vitoria();
+    arpejo([N.C6, N.E6, N.G6, 2093], { inicio: 1.1, passo: 0.07, duracao: 0.9, tipo: 'sine', ganho: 0.08 });
+  },
+  titulo_divino: () => {
+    // brilho + coral angelical (acorde longo com vibrato) + sininhos
+    ruido({ duracao: 2.5, ganho: 0.06, freqDe: 6000, freqPara: 11000, tipoFiltro: 'highpass' });
+    for (const f of [N.C4, N.G4, N.C5, N.E5, N.G5, N.B5]) {
+      notaLonga({ freq: f, duracao: 4, tipo: 'sine', ganho: 0.07, ataque: 0.8, vibrato: 4.5, profundidade: f / 150 });
+      notaLonga({ freq: f * 1.003, duracao: 4, tipo: 'triangle', ganho: 0.03, ataque: 1, vibrato: 5.2, profundidade: f / 140 });
+    }
+    arpejo([N.C6, N.E6, N.G6, 2093, 2637], { inicio: 0.3, passo: 0.12, duracao: 1.6, tipo: 'sine', ganho: 0.06 });
+    arpejo([2637, 2093, N.G6, N.E6], { inicio: 1.6, passo: 0.15, duracao: 1.4, tipo: 'sine', ganho: 0.04 });
+  },
+  titulo_supremo: () => {
+    // estrondo grave + trovão + acorde épico de metais subindo + impacto final
+    tom({ freq: 70, freqFinal: 28, duracao: 1.8, tipo: 'sine', ganho: 0.5, ataque: 0.01 });
+    ruido({ duracao: 1.6, ganho: 0.35, freqDe: 1800, freqPara: 80, tipoFiltro: 'lowpass' });
+    ruido({ inicio: 0.05, duracao: 0.5, ganho: 0.25, freqDe: 3000, freqPara: 9000, tipoFiltro: 'highpass' });
+    for (const f of [65.4, 98, 130.8, 155.6, 196, 261.6]) {
+      notaLonga({ freq: f, inicio: 0.2, duracao: 3.2, tipo: 'sawtooth', ganho: 0.05, ataque: 0.3, vibrato: 3, profundidade: 1.5, freqFinal: f * 1.06 });
+    }
+    tom({ freq: 55, inicio: 2.2, freqFinal: 30, duracao: 1.4, tipo: 'sine', ganho: 0.45 });
+    ruido({ inicio: 2.2, duracao: 1.2, ganho: 0.3, freqDe: 2500, freqPara: 100, tipoFiltro: 'lowpass' });
+    arpejo([261.6, 311.1, 392, 523.3], { inicio: 2.2, passo: 0.05, duracao: 1.6, tipo: 'sawtooth', ganho: 0.06 });
   },
   comecar: () => {
     ruido({ duracao: 0.5, ganho: 0.15, freqDe: 200, freqPara: 6000 });
