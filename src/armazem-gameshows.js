@@ -16,6 +16,8 @@ let pingCache = null;
 
 /** true quando o app está rodando com `npm run dev` (pode gravar na pasta). */
 export function servidorLocalDisponivel() {
+  // No site publicado (build) nunca existe API: nem tenta.
+  if (!import.meta.env.DEV) return Promise.resolve(false);
   if (!pingCache) {
     pingCache = (async () => {
       try {
