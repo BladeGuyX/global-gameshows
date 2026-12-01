@@ -173,3 +173,26 @@
 
 /* Teste de pergunta aberto por cima do editor visual */
 body[data-tela='editor'] .pergunta-overlay { z-index: 92; }
+
+/* Players de áudio/vídeo funcionam dentro do editor */
+.palco.modo-editor .item .player,
+.palco.modo-editor .item .player * { pointer-events: auto; cursor: pointer; }
+/* Item que só aparece por ação de pagamento: meio transparente no editor */
+.palco.modo-editor .item.invisivel-ate-acao { opacity: 0.55; }
+.palco.modo-editor .item.invisivel-ate-acao::before {
+  content: '👻 aparece por ação';
+  position: absolute;
+  bottom: -1.6em; left: 0;
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--cor-terciaria);
+  color: #04202b;
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* Painel de ações da caixa de pagamento */
+.ec-acao { display: flex; gap: 0.4em; align-items: flex-start; margin-bottom: 0.4em; padding: 0.4em; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
+.ec-acao-num { flex: none; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%; background: var(--cor-secundaria); color: #2a1400; font-weight: 800; font-size: 0.85em; }
+.ec-acao-campos { flex: 1; display: flex; flex-direction: column; gap: 0.3em; min-width: 0; }

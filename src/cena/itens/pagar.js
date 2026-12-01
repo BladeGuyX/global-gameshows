@@ -1,0 +1,58 @@
+// Item "pagar" (caixa de pagamento): ao clicar, abre uma janela para escolher
+// o jogador que paga o valor. Depois de pagar, executa as AÇÕES da caixa:
+//   "acoes": [ { "tipo": "revelar", "alvo": "<id de uma caixa oculta>" },
+//              { "tipo": "apagar",  "alvo": "<id de qualquer item>" },
+//              { "tipo": "mostrar", "alvo": "<id de um item que começa invisível>" } ]
+// "valor": quanto custa · "repetir": true = pode ser paga mais de uma vez.
+import { el, formatarPontos } from '../../app.js';
+import { preencherTexto } from './texto.js';
+
+export const TIPOS_DE_ACAO = [
+  ['revelar', 'Revelar caixa oculta'],
+  ['apagar', 'Apagar item'],
+  ['mostrar', 'Mostrar item (que começa invisível)'],
+];
+
+export default {
+  nome: 'pagar',
+  rotulo: 'Caixa de pagamento',
+  icone: '💰',
+  criar: () => ({ texto: 'Comprar dica', valor: 200, tamanho: 3.6, l: 26, a: 14, acoes: [] }),
+  campos: [
+    { nome: 'texto', rotulo: 'Texto', tipo: 'textoLongo', linhas: 2 },
+    { nome: 'valor', rotulo: 'Valor a pagar', tipo: 'numero', padrao: 200, passo: 50 },
+    { nome: 'tamanho', rotulo: 'Tamanho da letra', tipo: 'numero', padrao: 3.6, passo: 0.2 },
+    { nome: 'repetir', rotulo: 'Pode ser paga mais de uma vez', tipo: 'booleano' },
+    // "acoes" é editado por um painel próprio no editor
+  ],
+  renderizar(caixa, item, ctx) {
+    const valor = Number(item.valor ?? 200);
+    const status = el('span', { class: 'it-pagar-status' });
+    const raiz = el('div', { class: 'it-pagar', style: { '--tam': item.tamanho ?? 3.6 } },
+      el('span', { class: 'it-pagar-texto' }, preencherTexto(item.texto ?? '', ctx.textos)),
+      el('span', { class: 'it-pagar-preco' }, '💰 ' + formatarPontos(valor)),
+      status);
+    caixa.append(raiz);
+    if (ctx.modo === 'editor' && (item.acoes || []).length) raiz.append(el('span', { class: 'it-selo' }, `⚡ ${item.acoes.length} ação(ões)`));
+
+    let ocupado = false;
+    if (ctx.modo === 'jogo') {
+      raiz.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (ocupado || raiz.classList.contains('pago')) return;
+        ocupado = true;
+        try {
+          const quem = await ctx.aoPagar?.(item);
+          if (!quem) return;
+          status.textContent = `✔ ${quem.nome} pagou`;
+          raiz.classList.remove('acabou-de-pagar'); void raiz.offsetWidth; raiz.classList.add('acabou-de-pagar');
+          if (!item.repetir) raiz.classList.add('pago');
+          for (const acao of item.acoes || []) ctx.executarAcao?.(acao);
+        } finally {
+          ocupado = false;
+        }
+      });
+    }
+    return {};
+  },
+};

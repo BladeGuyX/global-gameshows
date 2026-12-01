@@ -8,7 +8,7 @@
 //   "sons": { "acerto": "media/acerto.mp3", "vitoria": "media/fanfarra.mp3" }
 //
 // Nomes de sons: clique, abrir, revelar, acerto, erro, ninguem, desfazer,
-//                especial, vitoria, tick, tempo_esgotado, comecar,
+//                especial, vitoria, tick, tempo_esgotado, comecar, pagar,
 //                tambor (antes do título solo), titulo_apagado, titulo_simples,
 //                titulo_metalico, titulo_dourado, titulo_divino, titulo_supremo
 // Para desligar um som específico: "sons": { "clique": false }
@@ -152,6 +152,12 @@ const RECEITAS = {
     tom({ freq: 440, duracao: 0.25, tipo: 'square', ganho: 0.1 });
     tom({ freq: 440, inicio: 0.3, duracao: 0.25, tipo: 'square', ganho: 0.1 });
     tom({ freq: 330, inicio: 0.6, duracao: 0.6, tipo: 'square', ganho: 0.12 });
+  },
+  pagar: () => {
+    // "tlim-tlim" de moedas
+    tom({ freq: 1975, duracao: 0.12, tipo: 'square', ganho: 0.07 });
+    tom({ freq: 2637, inicio: 0.08, duracao: 0.35, tipo: 'square', ganho: 0.07 });
+    tom({ freq: 3136, inicio: 0.16, duracao: 0.4, tipo: 'sine', ganho: 0.05 });
   },
   // ---------- Títulos do modo solo ----------
   tambor: () => {

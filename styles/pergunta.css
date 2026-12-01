@@ -17,7 +17,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;   /* corta os efeitos grandes sem deixar o cartão "rolar" */
   background:
     radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--cor-fundo-2) 90%, #fff 4%), transparent 70%),
     linear-gradient(180deg, var(--cor-fundo-2), var(--cor-fundo));

@@ -25,7 +25,7 @@ export default {
       style: { '--tam': item.tamanho ?? 3.6, '--cor-grupo': grupo?.cor || null },
     },
       item.midiaUrl ? el('img', { src: item.midiaUrl, alt: '', draggable: false }) : null,
-      item.texto ? el('span', {}, preencherTexto(item.texto, ctx.textos)) : null,
+      item.texto ? el('span', { class: 'it-ligar-texto' }, preencherTexto(item.texto, ctx.textos)) : null,
     );
     caixa.append(raiz);
     ctx.ligacoes?.registrar(item, raiz);

@@ -31,7 +31,9 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - `src/cena/` — a pergunta é uma CENA de itens num palco 16:9 (NÃO existem mais "tipos de pergunta"):
   `index.js` (registro ITENS, `montarCena`, linhas das caixas de ligar), `migrar.js` (formato, presets,
   conversão do formato antigo com "tipo" → itens; sem DOM, roda no Node), `itens/*.js` (texto, imagem,
-  audio, video, multipla, ligar, oculta). A mesma `montarCena` é usada no jogo, no teste e no editor.
+  audio, video, multipla, ligar, oculta, pagar). A mesma `montarCena` é usada no jogo, no teste e no editor.
+  Caixa de pagamento: `opcoes.aoPagar(item)` (telas/pergunta.js abre "quem paga" e registra no histórico com
+  tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar, alvo})` em montarCena.
 - `src/componentes/*.js` — placar, modal, ajuste de pontos, timer, `titulo-solo.js` (revelação do título).
 - `src/titulos.js` — títulos do modo solo: padrões, cálculo do máximo de pontos e escolha do título.
 - `src/especiais/*.js` — quadrados especiais (dobro, aposta, personalizado), registrados em `src/especiais/index.js`;
@@ -43,7 +45,11 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - Item: `{ id, tipo, fase: 'pergunta'|'resposta', esconderAoRevelar?, x, y, l, a (em % do palco), ... }`.
   Tamanhos de letra em % da altura do palco (`tamanho`, CSS usa `cqh`). Ordem na lista = camada.
   Textos aceitam `{categoria}` e `{valor}`. Categoria/valor/"RESPOSTA" são itens comuns (PRESETS em migrar.js).
-- Caixas de ligar: `grupos` na pergunta; `grupo` e `ligaCom` (ids, simétrico) em cada caixa.
+- Caixas de ligar: `grupos` na pergunta (quantos quiser); `grupo` e `ligaCom` (ids, simétrico) em cada caixa.
+  Linhas vão de borda a borda (pontoNaBorda em cena/index.js).
+- Editor visual: arrastar é LIVRE por padrão; segurar Alt gruda nas guias (pedido do usuário). Clique num item
+  já selecionado entra na edição de texto na tela. Players de áudio/vídeo funcionam no editor.
+- Durante o jogo nada de seleção de texto ao segurar o clique (user-select: none no body).
 - Valores do tabuleiro podem ser texto ("???") → pontos 0 se a pergunta não tiver `pontos`.
   Use `numeroDoValor`/`valorEhTexto` (migrar.js) e `rotuloDoValor` (carregador.js).
 - Nomes de arquivos, funções e campos do JSON em português, sem acento.

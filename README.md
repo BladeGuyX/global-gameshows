@@ -30,7 +30,8 @@ quadrados especiais, pergunta final com apostas, placar, títulos para quem joga
 1. Na tela inicial, escolha o gameshow e cadastre de **1 a 4 jogadores** (nome e cor).
 2. Clique em **★ Nova partida**. (Se já houver uma partida em andamento, aparece **▶ Continuar partida**.)
 3. Clique num quadrado → a pergunta abre → **Revelar resposta**.
-   Na pergunta, você pode clicar nas alternativas, ligar caixas (clique numa e depois na outra) e abrir caixas ocultas.
+   Na pergunta, você pode clicar nas alternativas, ligar caixas (clique numa e depois na outra), abrir caixas ocultas
+   e usar caixas de pagamento (escolhe quem paga).
 4. Marque quem acertou (✔) — e quem errou (✘), se a pergunta tirar pontos — e clique em **Confirmar pontos**.
    Para ninguém pontuar, é só confirmar sem marcar ninguém.
 5. Quando todos os quadrados forem usados, aparece a **★ PERGUNTA FINAL ★**. Depois dela, o resultado.
@@ -100,10 +101,12 @@ Ao clicar num quadrado, abre um **painel lateral** com: pontos, pontos ao errar,
 - **▶ Testar esta pergunta** — abre como no jogo, em modo teste (não mexe em nenhuma partida).
 
 **No editor visual:**
-- **+ Adicionar** — texto, imagem, áudio, vídeo, múltipla escolha, caixa de ligar, caixa oculta, e atalhos
+- **+ Adicionar** — texto, imagem, áudio, vídeo, múltipla escolha, caixa de ligar, caixa oculta, caixa de pagamento, e atalhos
   prontos (nome da categoria, valor, faixa "RESPOSTA", texto de resposta).
-- **Arraste** para mover e puxe as **bolinhas** para mudar o tamanho (as linhas rosa ajudam a alinhar; segure **Alt** para soltar livre).
-- **Duplo clique** num texto para escrever direto nele (Ctrl+Enter ou clicar fora para terminar).
+- **Arraste** para mover e puxe as **bolinhas** para mudar o tamanho. Segure **Alt** enquanto arrasta para grudar nas guias de alinhamento (linhas rosa).
+- **Escrever direto na tela:** clique num texto já selecionado (ou dê duplo clique) — vale para textos, caixas e alternativas.
+  Ctrl+Enter ou clicar fora termina.
+- **Áudios e vídeos tocam** direto no editor, pelos botões do player.
 - O **painel da direita** mostra tudo do item selecionado: texto, estilo, tamanho da letra, cores, fonte,
   alinhamento, posição/tamanho exatos, *quando aparece*, e os campos próprios de cada item.
 - **❓ Pergunta / ✅ Resposta** no topo alterna a vista: como a pergunta aparece ao abrir, e como fica depois de revelar.
@@ -215,10 +218,11 @@ A pergunta é um **palco 16:9** (igual à tela do jogo). Cada item tem:
 
 | Campo | O que é |
 |---|---|
-| `tipo` | `texto`, `imagem`, `audio`, `video`, `multipla`, `ligar` ou `oculta` |
+| `tipo` | `texto`, `imagem`, `audio`, `video`, `multipla`, `ligar`, `oculta` ou `pagar` |
 | `x`, `y`, `l`, `a` | Posição (canto de cima à esquerda) e tamanho (largura, altura), em **% do palco** |
 | `fase` | `"pergunta"` (padrão: aparece ao abrir e continua na resposta) ou `"resposta"` (só aparece ao revelar) |
 | `esconderAoRevelar` | `true` = item da pergunta que some quando revela |
+| `invisivel` | `true` = começa escondido e só aparece quando uma caixa de pagamento mandar (ação `mostrar`) |
 | `tamanho` | Tamanho da letra, em % da altura do palco (ex.: `5`) |
 
 Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` e `{valor}`.
@@ -262,7 +266,8 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 ]
 ```
 - Cada caixa pode ter `texto` e/ou `midia` (imagem). `ligaCom` = ids das caixas certas para ligar com ela.
-- Caixas do mesmo `grupo` têm a mesma cor e **não podem** ser ligadas entre si.
+- Caixas do mesmo `grupo` têm a mesma cor e **não podem** ser ligadas entre si. Pode haver **quantos grupos quiser**
+  (no editor: "+ Grupo" ou "+ Novo grupo…" na caixa).
 - No jogo: clique numa caixa e depois na outra para ligar (clicar no mesmo par de novo desfaz).
   Ao revelar: ligações certas ficam verdes, erradas vermelhas e as que faltaram aparecem tracejadas.
 
@@ -272,6 +277,20 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 ```
 - O conteúdo (`texto` e/ou `midia`) fica escondido até o apresentador **clicar** (vira como uma carta).
 - `capa`: o que aparece antes (padrão `?`), `corCapa`, `revelarComResposta: true` vira sozinha ao revelar a resposta.
+
+### `pagar` (caixa de pagamento)
+```json
+{ "id": "dica1", "tipo": "pagar", "texto": "Comprar dica", "valor": 200,
+  "acoes": [ { "tipo": "revelar", "alvo": "o1" }, { "tipo": "apagar", "alvo": "aviso" }, { "tipo": "mostrar", "alvo": "foto" } ],
+  "x": 8, "y": 56, "l": 26, "a": 13 }
+```
+- No jogo, ao clicar, abre uma janela para escolher **quem paga**; o `valor` é descontado do placar dele
+  (dá para desfazer pelo botão ↶ Desfazer do placar).
+- `acoes` (executadas depois de pagar, em ordem):
+  - `revelar` — abre uma caixa oculta (`alvo` = id dela);
+  - `apagar` — faz qualquer item sumir;
+  - `mostrar` — faz aparecer um item que está com `"invisivel": true`.
+- `repetir: true` permite pagar mais de uma vez (senão a caixa fica "paga").
 
 ---
 

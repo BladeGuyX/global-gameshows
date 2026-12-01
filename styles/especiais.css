@@ -10,7 +10,7 @@
   z-index: 95;
   display: grid;
   place-items: center;
-  overflow: hidden;
+  overflow: clip;
   cursor: pointer;
   background: radial-gradient(circle, color-mix(in srgb, var(--cor-anuncio) 55%, #000), #000 75%);
   animation: anuncio-entrar 300ms ease-out both;
@@ -128,3 +128,6 @@
 .aposta-final-campo { font-family: var(--fonte-numero); font-size: 1.8em; text-align: center; width: 6em; }
 .aposta-final-campo.oculto { -webkit-text-security: disc; text-security: disc; }
 .final-acoes { display: flex; gap: 1em; align-items: center; }
+
+/* Janela "Quem paga?" (caixa de pagamento) */
+.pagar-jogadores { display: flex; flex-wrap: wrap; gap: 0.5em; }

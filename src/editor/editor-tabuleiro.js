@@ -143,6 +143,7 @@ export function painelTabuleiro(estado) {
       if (!indicesCorretas(m).length) lista.push('Múltipla escolha sem alternativa correta marcada.');
     }
     if (itens.some((i) => i.tipo === 'ligar') && !itens.some((i) => i.tipo === 'ligar' && (i.ligaCom || []).length)) lista.push('Caixas de ligar sem nenhuma ligação certa definida.');
+    if (itens.some((i) => i.tipo === 'pagar' && (i.acoes || []).some((ac) => !ac.alvo || !itens.some((x) => x.id === ac.alvo)))) lista.push('Caixa de pagamento com ação sem item escolhido.');
     return lista;
   }
 

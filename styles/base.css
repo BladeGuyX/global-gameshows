@@ -10,6 +10,14 @@ html, body {
   font-family: var(--fonte-texto);
   font-size: var(--tam-texto);
   -webkit-font-smoothing: antialiased;
+  /* Segurar o clique não seleciona textos (atrapalha durante o jogo) */
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* ...mas campos de digitação e textos em edição continuam selecionáveis */
+input, textarea, select, [contenteditable], .editor-json, code {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* ---------- Fundo animado ----------

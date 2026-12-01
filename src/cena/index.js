@@ -16,8 +16,9 @@ import video from './itens/video.js';
 import multipla from './itens/multipla.js';
 import ligar from './itens/ligar.js';
 import oculta from './itens/oculta.js';
+import pagar from './itens/pagar.js';
 
-const ITENS = [texto, imagem, audio, video, multipla, ligar, oculta];
+const ITENS = [texto, imagem, audio, video, multipla, ligar, oculta, pagar];
 const mapa = new Map(ITENS.map((t) => [t.nome, t]));
 
 export function listaDeItens() {
@@ -53,22 +54,48 @@ function criarLigacoes(svg, itens, modo) {
     return lista;
   }
 
-  function centro(id) {
+  function caixaDe(id) {
     const i = caixas.get(id)?.item || itens.find((x) => x.id === id);
-    return i ? [Number(i.x) + Number(i.l) / 2, Number(i.y) + Number(i.a) / 2] : null;
+    return i ? { x: Number(i.x), y: Number(i.y), l: Number(i.l), a: Number(i.a) } : null;
+  }
+
+  /** Ponto onde a reta que sai do centro da caixa (em direção a "alvo") cruza a borda dela. */
+  function pontoNaBorda(r, alvo) {
+    const cx = r.x + r.l / 2;
+    const cy = r.y + r.a / 2;
+    const dx = alvo[0] - cx;
+    const dy = alvo[1] - cy;
+    if (!dx && !dy) return [cx, cy];
+    const tx = dx ? (r.l / 2) / Math.abs(dx) : Infinity;
+    const ty = dy ? (r.a / 2) / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty, 1);
+    return [cx + dx * t, cy + dy * t];
   }
 
   function linha(par, classe) {
     const [a, b] = par.split('|');
-    const pa = centro(a);
-    const pb = centro(b);
-    if (!pa || !pb) return null;
+    const ra = caixaDe(a);
+    const rb = caixaDe(b);
+    if (!ra || !rb) return null;
+    // Vai de borda a borda (não do centro), com uma bolinha em cada ponta
+    const pa = pontoNaBorda(ra, [rb.x + rb.l / 2, rb.y + rb.a / 2]);
+    const pb = pontoNaBorda(rb, [ra.x + ra.l / 2, ra.y + ra.a / 2]);
+    const g = document.createElementNS(SVG, 'g');
+    g.setAttribute('class', classe);
     const l = document.createElementNS(SVG, 'line');
     l.setAttribute('x1', pa[0]); l.setAttribute('y1', pa[1]);
     l.setAttribute('x2', pb[0]); l.setAttribute('y2', pb[1]);
-    l.setAttribute('class', classe);
     l.setAttribute('vector-effect', 'non-scaling-stroke');
-    return l;
+    g.append(l);
+    for (const [x, y] of [pa, pb]) {
+      // bolinha: uma linha de comprimento zero com ponta redonda (não fica oval no palco 16:9)
+      const ponto = document.createElementNS(SVG, 'line');
+      ponto.setAttribute('x1', x); ponto.setAttribute('y1', y); ponto.setAttribute('x2', x); ponto.setAttribute('y2', y);
+      ponto.setAttribute('class', 'lig-ponta');
+      ponto.setAttribute('vector-effect', 'non-scaling-stroke');
+      g.append(ponto);
+    }
+    return g;
   }
 
   function desenhar() {
@@ -137,6 +164,7 @@ function criarLigacoes(svg, itens, modo) {
  *   opcoes.fase     (editor) 'pergunta' ou 'resposta': o que mostrar
  *   opcoes.textos   { categoria, valor } para os textos com {categoria}/{valor}
  *   opcoes.somenteVer, opcoes.textoCru (editor: mostra {categoria} em vez do nome)
+ *   opcoes.aoPagar(item)  (jogo) caixa de pagamento: escolhe quem paga → { nome } ou null
  * Devolve { elementos (Map id → caixa), revelar(), destruir(), teclaEspaco }.
  */
 export function montarCena(palco, pergunta, opcoes = {}) {
@@ -153,9 +181,26 @@ export function montarCena(palco, pergunta, opcoes = {}) {
   palco.append(svg);
 
   const ligacoes = criarLigacoes(svg, itens, modo);
-  const ctx = { modo, textos, somenteVer, textoCru, grupos: pergunta?.grupos || [], ligacoes };
   const controles = [];
+  const controlesPorId = new Map();
   const elementos = new Map();
+
+  /** Ações das caixas de pagamento: revelar caixa oculta, apagar item, mostrar item invisível. */
+  function executarAcao(acao) {
+    const caixa = elementos.get(acao?.alvo);
+    if (!caixa) return;
+    if (acao.tipo === 'apagar') {
+      caixa.classList.add('apagado-por-acao');
+    } else if (acao.tipo === 'mostrar' || acao.tipo === 'revelar') {
+      if (caixa.classList.contains('invisivel-ate-acao')) {
+        caixa.classList.remove('invisivel-ate-acao');
+        caixa.classList.add('mostrado-por-acao');
+      }
+      if (acao.tipo === 'revelar') controlesPorId.get(acao.alvo)?.abrir?.();
+    }
+  }
+
+  const ctx = { modo, textos, somenteVer, textoCru, grupos: pergunta?.grupos || [], ligacoes, aoPagar: opcoes.aoPagar, executarAcao };
 
   itens.forEach((item, indice) => {
     // No editor, a vista "pergunta" não mostra itens da resposta, e a vista "resposta"
@@ -164,7 +209,7 @@ export function montarCena(palco, pergunta, opcoes = {}) {
     if (modo === 'editor' && fase === 'resposta' && item.fase !== 'resposta' && item.esconderAoRevelar) return;
     const tipo = obterItem(item.tipo);
     const caixa = el('div', {
-      class: `item item-${item.tipo} fase-${item.fase === 'resposta' ? 'resposta' : 'pergunta'}${item.esconderAoRevelar ? ' esconder-ao-revelar' : ''}`,
+      class: `item item-${item.tipo} fase-${item.fase === 'resposta' ? 'resposta' : 'pergunta'}${item.esconderAoRevelar ? ' esconder-ao-revelar' : ''}${item.invisivel ? ' invisivel-ate-acao' : ''}`,
       'data-id': item.id,
       style: {
         left: `${item.x ?? 0}%`, top: `${item.y ?? 0}%`, width: `${item.l ?? 20}%`, height: `${item.a ?? 10}%`,
@@ -178,7 +223,9 @@ export function montarCena(palco, pergunta, opcoes = {}) {
       return;
     }
     try {
-      controles.push(tipo.renderizar(caixa, item, ctx) || {});
+      const controle = tipo.renderizar(caixa, item, ctx) || {};
+      controles.push(controle);
+      controlesPorId.set(item.id, controle);
     } catch (erro) {
       console.error(erro);
       caixa.append(el('div', { class: 'it-vazio' }, 'Erro neste item: ' + erro.message));

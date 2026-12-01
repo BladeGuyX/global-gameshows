@@ -22,7 +22,7 @@ import { el, formatarPontos } from '../app.js';
 import { partidaAtual, registrarPontuacao } from '../estado.js';
 import { criarPalco, montarCena } from '../cena/index.js';
 import { registrarAtalho } from '../atalhos.js';
-import { temModalAberto } from '../componentes/modal.js';
+import { temModalAberto, abrirModal } from '../componentes/modal.js';
 import { criarTimer } from '../componentes/timer.js';
 import { tocarSom } from '../sons.js';
 
@@ -84,10 +84,38 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     efeito(cartao, 'efeito-linhas', 700);
     efeito(cartao, 'efeito-clarao', 400);
 
+    // Caixa de pagamento: escolhe quem paga e desconta do placar (dá para desfazer pelo placar).
+    async function pagar(item) {
+      const valor = Number(item.valor ?? 200);
+      const partida = partidaAtual();
+      const jogadores = modoTeste || !partida ? [{ id: 'teste', nome: 'Jogador teste', cor: '#888', pontos: 0 }] : partida.jogadores;
+      let modal;
+      modal = abrirModal({
+        titulo: `Quem paga ${formatarPontos(valor)}?`,
+        classe: 'modal-pagar',
+        conteudo: el('div', { class: 'pagar-jogadores' }, jogadores.map((j) => el('button', {
+          class: 'aposta-jogador', style: { '--cor-jogador': j.cor }, onclick: () => modal.fechar(j),
+        }, el('strong', {}, j.nome), el('small', {}, formatarPontos(j.pontos) + ' pts')))),
+        botoes: [{ texto: 'Cancelar', valor: null }],
+      });
+      const quem = await modal.resultado;
+      if (!quem) return null;
+      tocarSom('pagar');
+      if (!modoTeste && partida) {
+        registrarPontuacao({
+          tipo: 'pagamento',
+          alteracoes: [{ jogadorId: quem.id, delta: -valor }],
+          descricao: `${quem.nome} pagou ${formatarPontos(valor)} (${item.texto || 'caixa de pagamento'})`,
+        });
+      }
+      return quem;
+    }
+
     const controleTipo = montarCena(palco, pergunta, {
       modo: 'jogo',
       somenteVer,
       textos: { categoria: pergunta.categoria, valor: valorTexto },
+      aoPagar: pagar,
     });
 
     // Timer (opcional): campo "timer" em segundos.
