@@ -11,6 +11,7 @@
 //        return {
 //          revelar() {},             // opcional: chamado quando a resposta é revelada
 //          destruir() {},            // opcional: limpar (parar áudio, timers...)
+//          teclaEspaco() {},         // opcional: o que a barra de espaço faz (ex.: tocar/pausar)
 //        };
 //     },
 //   }
@@ -18,8 +19,12 @@
 // Para criar um tipo novo: crie o arquivo e adicione-o na lista abaixo.
 // =====================================================================
 import texto from './texto.js';
+import imagem from './imagem.js';
+import audio from './audio.js';
+import video from './video.js';
+import multiplaEscolha from './multipla_escolha.js';
 
-const TIPOS = [texto];
+const TIPOS = [texto, imagem, audio, video, multiplaEscolha];
 
 const mapa = new Map(TIPOS.map((t) => [t.nome, t]));
 

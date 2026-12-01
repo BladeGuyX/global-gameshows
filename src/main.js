@@ -14,6 +14,8 @@ import '../styles/inicio.css';
 import '../styles/tabuleiro.css';
 import '../styles/pergunta.css';
 import '../styles/placar.css';
+import '../styles/tipos.css';
+import '../styles/especiais.css';
 
 import { irPara, app } from './app.js';
 import { iniciarAtalhos, registrarAtalho } from './atalhos.js';

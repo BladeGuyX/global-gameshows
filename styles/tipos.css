@@ -1,0 +1,191 @@
+/* =====================================================================
+   Estilos dos tipos de pergunta (imagem, áudio, vídeo, múltipla escolha)
+   e do timer.
+   ===================================================================== */
+
+/* Altura máxima das mídias dentro da pergunta (diminui ao revelar a resposta) */
+:root {
+  --altura-midia: 50vh;
+  --altura-midia-revelada: 34vh;
+}
+
+.erro-tipo {
+  padding: 0.8em 1.2em;
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-erro) 20%, transparent);
+  border: 1px solid var(--cor-erro);
+  font-weight: 700;
+}
+
+/* ---------- Imagem ---------- */
+.imagem-moldura {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--raio);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 40px var(--cor-sombra), 0 0 0 6px color-mix(in srgb, var(--cor-primaria) 35%, transparent);
+  line-height: 0;
+  background: #000;
+  transition: box-shadow var(--duracao-media);
+}
+.imagem-pergunta {
+  display: block;
+  max-width: min(80vw, calc(var(--u) * 80));
+  max-height: var(--altura-midia);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: max-height var(--duracao-media);
+  user-select: none;
+}
+canvas.imagem-pergunta { image-rendering: pixelated; }
+.revelada .imagem-pergunta { max-height: var(--altura-midia-revelada); }
+.imagem-moldura.nitida { box-shadow: 0 12px 40px var(--cor-sombra), 0 0 0 6px var(--cor-secundaria), 0 0 50px color-mix(in srgb, var(--cor-secundaria) 50%, transparent); }
+.imagem-botoes { display: flex; gap: 0.5em; justify-content: center; margin-top: 0.7em; font-size: max(12px, calc(var(--u) * 1.2)); }
+
+/* ---------- Player de áudio/vídeo ---------- */
+.audio-caixa, .video-caixa { display: flex; flex-direction: column; align-items: center; gap: var(--espaco); }
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  width: min(80vw, calc(var(--u) * 60));
+  padding: 0.5em 1em 0.5em 0.5em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--cor-borda);
+  font-size: max(13px, calc(var(--u) * 1.4));
+}
+.player-tocar {
+  flex: none;
+  width: 2.8em; height: 2.8em;
+  border-radius: 50%;
+  border: none;
+  background: var(--cor-primaria);
+  font-size: 1.1em;
+  box-shadow: 0 0 0 0 var(--cor-primaria);
+  transition: transform var(--duracao-rapida) var(--curva-mola);
+}
+.player-tocar:hover { transform: scale(1.1); }
+.player.tocando .player-tocar { animation: pulso-player 1.2s ease-out infinite; }
+@keyframes pulso-player { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-primaria) 70%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.player-botao { flex: none; border: none; background: transparent; font-size: 1.4em; opacity: 0.7; }
+.player-botao:hover { opacity: 1; }
+.player-barra { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); cursor: pointer; overflow: hidden; }
+.player-preenchido { height: 100%; width: 0; background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria)); border-radius: inherit; }
+.player-tempo { flex: none; font-variant-numeric: tabular-nums; color: var(--cor-texto-suave); }
+
+/* Equalizador (enfeite do áudio) */
+.equalizador { display: flex; align-items: flex-end; gap: calc(var(--u) * 0.5); height: calc(var(--u) * 12); }
+.equalizador span {
+  width: calc(var(--u) * 1.4);
+  height: 15%;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(0deg, var(--cor-primaria), var(--cor-secundaria));
+  opacity: 0.5;
+  transition: height 300ms;
+}
+.audio-caixa:has(.tocando) .equalizador span {
+  opacity: 1;
+  animation: equalizar calc(500ms + var(--i) * 37ms) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -71ms);
+}
+@keyframes equalizar { from { height: 12%; } to { height: 100%; } }
+
+.video-pergunta {
+  display: block;
+  max-width: min(85vw, calc(var(--u) * 85));
+  max-height: calc(var(--altura-midia) - 4vh);
+  border-radius: var(--raio);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  background: #000;
+  box-shadow: 0 12px 40px var(--cor-sombra);
+  cursor: pointer;
+}
+.revelada .video-pergunta { max-height: var(--altura-midia-revelada); }
+
+/* ---------- Múltipla escolha ---------- */
+.multipla-midia { margin-bottom: var(--espaco); }
+.multipla-midia .imagem-pergunta { max-height: 26vh; border-radius: var(--raio); border: 3px solid rgba(255, 255, 255, 0.85); }
+.revelada .multipla-midia .imagem-pergunta { max-height: 18vh; }
+.alternativas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco);
+  width: min(88vw, calc(var(--u) * 85));
+}
+.alternativas.muitas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.alternativa {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.55em 1em 0.55em 0.55em;
+  border-radius: var(--raio);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  text-align: left;
+  font-size: calc(var(--u) * 2.1);
+  font-weight: 700;
+  animation: texto-entrar 500ms var(--curva-suave) both;
+  animation-delay: calc(400ms + var(--i) * 110ms);
+  transition: transform var(--duracao-rapida) var(--curva-mola), background var(--duracao-media), opacity var(--duracao-media), border-color var(--duracao-media);
+}
+.alternativa:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.4); }
+.alternativa-letra {
+  flex: none;
+  display: grid; place-items: center;
+  width: 1.7em; height: 1.7em;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 1.1em;
+}
+.alternativa.escolhida { border-color: var(--cor-terciaria); background: color-mix(in srgb, var(--cor-terciaria) 25%, transparent); }
+.alternativa.escolhida .alternativa-letra { background: var(--cor-terciaria); }
+.alternativa.correta {
+  border-color: var(--cor-acerto);
+  background: color-mix(in srgb, var(--cor-acerto) 30%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--cor-acerto) 50%, transparent);
+  animation: resposta-pop 600ms var(--curva-mola) both;
+}
+.alternativa.correta .alternativa-letra { background: var(--cor-acerto); color: #062b14; }
+.alternativa.errada { border-color: var(--cor-erro); background: color-mix(in srgb, var(--cor-erro) 25%, transparent); animation: tremer 450ms ease-in-out both; }
+.alternativa.errada .alternativa-letra { background: var(--cor-erro); }
+.alternativa.apagada { opacity: 0.35; }
+.revelado .alternativa { cursor: default; }
+
+/* ---------- Timer ---------- */
+.pergunta-extras { position: relative; z-index: 3; display: flex; justify-content: center; }
+.pergunta-extras:empty { display: none; }
+.timer { display: flex; align-items: center; gap: 0.3em; margin-top: calc(var(--espaco) * -2.6); font-size: max(13px, calc(var(--u) * 1.5)); }
+.timer-corpo {
+  --p: var(--progresso, 1);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.25em 0.9em 0.25em 0.4em;
+  border-radius: 999px;
+  border: 1px solid var(--cor-borda);
+  background: rgba(0, 0, 0, 0.4);
+}
+.timer-numero {
+  display: grid; place-items: center;
+  min-width: 2.2em; height: 2.2em;
+  border-radius: 50%;
+  font-family: var(--fonte-numero);
+  font-size: 1.3em;
+  /* anel que esvazia: miolo escuro por cima de um degradê cônico */
+  background:
+    radial-gradient(circle, #160d33 0 58%, transparent 60%),
+    conic-gradient(var(--cor-anel, var(--cor-secundaria)) calc(var(--p) * 360deg), rgba(255, 255, 255, 0.12) 0);
+  color: var(--cor-texto);
+}
+.timer-barra { width: calc(var(--u) * 22); height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.timer-preenchimento { height: 100%; width: calc(var(--p) * 100%); background: var(--cor-secundaria); border-radius: inherit; }
+.timer.urgente .timer-numero { --cor-anel: var(--cor-erro); color: var(--cor-erro); animation: pulso-ganhou 1s ease-out infinite; }
+.timer.urgente .timer-preenchimento { background: var(--cor-erro); }
+.timer.esgotado .timer-corpo { border-color: var(--cor-erro); animation: tremer 450ms ease-in-out; }
+.timer.esgotado .timer-numero { background: var(--cor-erro); color: #fff; animation: none; }
+.timer.pausado .timer-numero { opacity: 0.6; }
+.timer-reiniciar { font-size: 1.2em; }

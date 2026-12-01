@@ -9,6 +9,7 @@ import { mostrarPlacar } from '../componentes/placar.js';
 import { abrirPergunta, perguntaAberta } from './pergunta.js';
 import { todasPerguntas } from '../carregador.js';
 import { tocarSom } from '../sons.js';
+import { prepararEspecial } from '../especiais/index.js';
 
 const tela = document.getElementById('tela');
 let pararDeOuvir = null;
@@ -59,7 +60,9 @@ function renderizar(entrada) {
   const completo = tabuleiroCompleto();
   const partida = partidaAtual();
   let rodape = null;
-  if (completo) {
+  if (partida.terminada) {
+    rodape = el('button', { class: 'botao-final', onclick: () => irPara('resultado') }, '🏆 VER RESULTADO');
+  } else if (completo) {
     rodape = gs.final && !partida.terminada
       ? el('button', { class: 'botao-final', onclick: () => { tocarSom('especial'); irPara('final'); } }, '★ PERGUNTA FINAL ★')
       : el('button', { class: 'botao-final', onclick: () => irPara('resultado') }, '🏆 VER RESULTADO');
@@ -72,11 +75,25 @@ function renderizar(entrada) {
   ));
 }
 
+let abrindo = false;
+
 async function abrirQuadrado(pergunta, elemento) {
-  if (perguntaAberta()) return;
-  tocarSom('abrir');
+  if (perguntaAberta() || abrindo) return;
   const jaUsado = quadradoUsado(pergunta.chave);
+  abrindo = true;
+  let extras = {};
+  try {
+    // Quadrado especial (dobro, aposta...): animação + regra antes da pergunta.
+    if (pergunta.especial && !jaUsado) {
+      extras = await prepararEspecial(pergunta, { gameshow: app.gameshow });
+      if (!extras) return;   // apresentador cancelou
+    }
+  } finally {
+    abrindo = false;
+  }
+  tocarSom('abrir');
   await abrirPergunta(pergunta, {
+    ...extras,
     origem: elemento,
     // Quadrado já usado: abre só para ver (sem pontuar de novo).
     somenteVer: jaUsado,

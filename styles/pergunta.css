@@ -108,6 +108,7 @@
   animation: texto-entrar 600ms var(--curva-suave) 220ms both;
 }
 .pergunta-area { animation: texto-entrar 600ms var(--curva-suave) 350ms both; }
+.pergunta-area { display: flex; flex-direction: column; align-items: center; }
 .pergunta-area:empty { display: none; }
 .revelada .pergunta-texto { font-size: calc(var(--tam-pergunta) * 0.75); opacity: 0.85; transition: font-size var(--duracao-media), opacity var(--duracao-media); }
 
@@ -156,13 +157,15 @@
   font-size: max(13px, calc(var(--u) * 1.3));
 }
 
-.botao-revelar {
+.botao-revelar,
+.botao-discreto {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.18);
   color: var(--cor-texto-suave);
   font-weight: 600;
 }
-.botao-revelar:hover:not(:disabled) { color: var(--cor-texto); border-color: var(--cor-primaria); }
+.botao-revelar:hover:not(:disabled),
+.botao-discreto:hover:not(:disabled) { color: var(--cor-texto); border-color: var(--cor-primaria); }
 
 .painel-pontuacao { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--espaco); }
 .painel-pontuacao-jogadores { display: flex; flex-wrap: wrap; gap: calc(var(--espaco) * 0.7); justify-content: center; }

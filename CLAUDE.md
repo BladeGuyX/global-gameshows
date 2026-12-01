@@ -18,13 +18,21 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 - `src/carregador.js` — lê e normaliza o JSON (preenche pontos padrão, URLs de mídia).
 - `src/telas/*.js` — telas (inicio, tabuleiro, pergunta [overlay], final, resultado). Cada uma se registra com `registrarTela`.
 - `src/tipos/*.js` — um arquivo por tipo de pergunta, registrados em `src/tipos/index.js`.
-- `src/componentes/*.js` — placar, modal, ajuste de pontos.
+- `src/componentes/*.js` — placar, modal, ajuste de pontos, timer.
+- `src/especiais/*.js` — quadrados especiais (dobro, aposta), registrados em `src/especiais/index.js`;
+  `anuncio.js` é a animação em tela cheia (também usada na pergunta final).
+- `ferramentas/gerar-midia-exemplo.js` — gera as mídias placeholder do exemplo (`npm run midia-exemplo`).
 - `src/atalhos.js` — atalhos de teclado (`registrarAtalho`).
 
 ## Convenções
 - Nomes de arquivos, funções e campos do JSON em português, sem acento.
 - Chave de quadrado: `"<indiceCategoria>-<indiceLinha>"`; a final usa `"final"`.
 - `pontosErro` é o delta aplicado ao errar (negativo para tirar pontos; padrão 0).
+- `abrirPergunta(pergunta, opcoes)` aceita `regrasPontuacao: [{jogadorId, acerto, erro}]` para regras
+  especiais (aposta, final) — use isso em vez de criar outro painel de pontuação.
+- Apostas (especial e final): teto = maior entre o placar do jogador e o maior valor do tabuleiro,
+  a menos que o JSON defina `apostaMaxima`.
+- Múltipla escolha: `correta` aceita letra ("B"), número (2 = segunda) ou o texto da alternativa.
 - Rodar: `npm run dev`. Checagem rápida de sintaxe: `npm run build`.
 
 ## Publicação (site)

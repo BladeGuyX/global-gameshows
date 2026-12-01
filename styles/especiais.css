@@ -1,0 +1,130 @@
+/* =====================================================================
+   Quadrados especiais (anúncio em tela cheia), aposta e pergunta final.
+   ===================================================================== */
+
+/* ---------- Anúncio em tela cheia ---------- */
+.anuncio {
+  --cor-anuncio: var(--cor-primaria);
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor-anuncio) 55%, #000), #000 75%);
+  animation: anuncio-entrar 300ms ease-out both;
+}
+.anuncio.saindo { animation: anuncio-sair 350ms ease-in both; }
+@keyframes anuncio-entrar { from { opacity: 0; } to { opacity: 1; } }
+@keyframes anuncio-sair { to { opacity: 0; transform: scale(1.15); } }
+
+.anuncio-raios {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 250vmax; height: 250vmax;
+  margin: -125vmax 0 0 -125vmax;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--cor-anuncio) 60%, #fff 10%) 0deg 7deg, transparent 7deg 18deg);
+  opacity: 0.45;
+  animation: girar 8s linear infinite;
+  mask-image: radial-gradient(circle, transparent 5%, #000 30%, transparent 60%);
+}
+.anuncio-faixa {
+  position: absolute;
+  left: -10%; right: -10%;
+  top: 50%;
+  height: calc(var(--u) * 20);
+  margin-top: calc(var(--u) * -10);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.75) 15%, rgba(0, 0, 0, 0.75) 85%, transparent);
+  border-top: 4px solid var(--cor-anuncio);
+  border-bottom: 4px solid var(--cor-anuncio);
+  transform: rotate(-4deg) scaleX(0);
+  animation: faixa-abrir 450ms var(--curva-suave) 150ms forwards;
+}
+@keyframes faixa-abrir { to { transform: rotate(-4deg) scaleX(1); } }
+
+.anuncio-conteudo { position: relative; text-align: center; transform: rotate(-4deg); }
+.anuncio-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 11);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0.05em 0.05em 0 var(--cor-anuncio), 0.1em 0.1em 0 #000, 0 0 0.5em var(--cor-anuncio);
+}
+.anuncio-letra {
+  display: inline-block;
+  animation: letra-cair 500ms var(--curva-mola) both;
+  animation-delay: calc(300ms + var(--i) * 45ms);
+}
+@keyframes letra-cair {
+  0% { opacity: 0; transform: translateY(-120%) scale(2.5) rotate(-20deg); }
+  100% { opacity: 1; transform: none; }
+}
+.anuncio-subtitulo {
+  margin-top: 0.4em;
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 800;
+  color: var(--cor-secundaria);
+  animation: texto-entrar 500ms ease-out 900ms both;
+}
+.anuncio-dica {
+  margin-top: 2em;
+  font-size: max(12px, calc(var(--u) * 1.1));
+  color: rgba(255, 255, 255, 0.4);
+  animation: texto-entrar 500ms ease-out 1500ms both;
+}
+
+/* Etiqueta no cabeçalho da pergunta (ex.: "×2", nome do apostador) */
+.pergunta-etiqueta {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 2.2);
+  padding: 0.05em 0.7em;
+  border-radius: 999px;
+  background: var(--cor-secundaria);
+  color: #2a1400;
+  animation: resposta-pop 500ms var(--curva-mola) 400ms both;
+}
+
+/* ---------- Modal de aposta ---------- */
+.aposta-jogadores { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.aposta-jogador {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 0.4em 0.9em;
+  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--cor-jogador) 50%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+}
+.aposta-jogador strong { color: var(--cor-jogador); }
+.aposta-jogador small { color: var(--cor-texto-suave); }
+.aposta-jogador.escolhido { background: color-mix(in srgb, var(--cor-jogador) 30%, transparent); border-color: var(--cor-jogador); }
+.aposta-campo { font-family: var(--fonte-numero); font-size: 1.8em; text-align: center; }
+.aposta-info { margin-top: 0.6em; font-size: 0.85em; color: var(--cor-texto-suave); }
+
+/* ---------- Tela da pergunta final ---------- */
+.final-categoria {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 3.4);
+  letter-spacing: 0.05em;
+  padding: 0.05em 1em;
+  background: var(--cor-primaria);
+  transform: skewX(-12deg);
+  box-shadow: 6px 6px 0 #000;
+}
+.final-explicacao { color: var(--cor-texto-suave); text-align: center; max-width: 60ch; margin: 0; }
+.final-apostas { display: flex; flex-direction: column; align-items: center; gap: var(--espaco); }
+.final-apostas-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--espaco) * 1.5); }
+.final-aposta {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3em;
+  padding: 0.8em 1.2em;
+  border-radius: var(--raio);
+  background: var(--cor-painel);
+  border-top: 4px solid var(--cor-jogador);
+  min-width: calc(var(--u) * 16);
+}
+.final-aposta-nome { font-weight: 800; color: var(--cor-jogador); font-size: 1.2em; }
+.final-aposta-max { font-size: 0.8em; color: var(--cor-texto-suave); }
+.aposta-final-campo { font-family: var(--fonte-numero); font-size: 1.8em; text-align: center; width: 6em; }
+.aposta-final-campo.oculto { -webkit-text-security: disc; text-security: disc; }
+.final-acoes { display: flex; gap: 1em; align-items: center; }

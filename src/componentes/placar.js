@@ -9,6 +9,7 @@ import { abrirAjustePontos } from './ajuste-pontos.js';
 import { confirmar } from './modal.js';
 import { alternarTelaCheia } from '../atalhos.js';
 import { tocarSom, alternarMudo, estaMudo } from '../sons.js';
+import { fecharPerguntaAberta } from '../telas/pergunta.js';
 
 let raiz = null;
 
@@ -87,8 +88,18 @@ function contarAte(elemento, de, ate, duracao = 900) {
 async function abrirMenu(evento) {
   const existente = document.querySelector('.menu-partida');
   if (existente) { existente.remove(); return; }
+  const partida = partidaAtual();
+  const podeLiberarFinal = app.gameshow?.final && partida && !partida.terminada && app.telaAtual !== 'final';
   const menu = el('div', { class: 'menu-partida' },
     el('button', { onclick: () => { fecharMenu(); alternarTelaCheia(); } }, '⛶ Tela cheia (F)'),
+    podeLiberarFinal ? el('button', { onclick: async () => {
+      fecharMenu();
+      const ok = await confirmar('A pergunta final será aberta agora, mesmo com quadrados ainda não respondidos. Depois dela a partida termina.', { titulo: 'Liberar pergunta final?', sim: '★ Liberar agora' });
+      if (ok) {
+        fecharPerguntaAberta();
+        irPara('final');
+      }
+    } }, '★ Liberar pergunta final') : null,
     el('button', { onclick: async () => {
       fecharMenu();
       if (await confirmar('Todos os pontos e quadrados usados serão zerados. Os jogadores continuam os mesmos.', { titulo: 'Reiniciar partida?', sim: 'Reiniciar', perigo: true })) {

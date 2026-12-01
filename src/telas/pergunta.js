@@ -1,36 +1,47 @@
 // =====================================================================
-// Tela de pergunta (abre por cima do tabuleiro).
+// Tela de pergunta (abre por cima do tabuleiro, cobrindo-o inteiro).
 //
-// Fluxo: mostra categoria + valor + pergunta + conteúdo do tipo
+// Fluxo: mostra categoria + valor + pergunta + conteúdo do tipo (imagem,
+//        áudio, vídeo, alternativas...) e o timer (se tiver)
 //        → botão "Revelar resposta"
 //        → apresentador marca quem acertou ✔ (ou errou ✘, se a pergunta tira pontos)
 //        → confirma (sem marcar ninguém = ninguém pontua) → pontos aplicados → volta ao tabuleiro.
 //
-// Uso: await abrirPergunta(pergunta, opcoes)
-//   opcoes.origem       elemento do quadrado (para a animação sair dele)
-//   opcoes.somenteVer   true = só visualizar, sem pontuar
-//   opcoes.modoTeste    true = teste do editor (não mexe na partida)
-//   opcoes.multiplicador  multiplica os pontos (ex.: quadrado especial "dobro")
-//   opcoes.pontuacaoPersonalizada(painel, pergunta, concluir)  substitui o painel padrão
+// Uso: await abrirPergunta(pergunta, opcoes)  → devolve { pontuou }
+//   opcoes.origem           elemento do quadrado (a animação sai dele)
+//   opcoes.somenteVer       true = só visualizar, sem pontuar
+//   opcoes.modoTeste        true = teste do editor (não mexe na partida)
+//   opcoes.multiplicador    multiplica os pontos (ex.: especial "dobro")
+//   opcoes.etiqueta         texto extra no cabeçalho (ex.: "DOBRO ×2")
+//   opcoes.valorExibido     texto do valor no cabeçalho (ex.: "APOSTA 800")
+//   opcoes.regrasPontuacao  [{ jogadorId, acerto, erro }] — quem pode pontuar e quanto
+//                           (se não vier: todos os jogadores, com pontos/pontosErro da pergunta)
+//   opcoes.descricao        texto do histórico (para o botão desfazer)
 // =====================================================================
 import { el, formatarPontos } from '../app.js';
 import { partidaAtual, registrarPontuacao } from '../estado.js';
 import { obterTipo } from '../tipos/index.js';
 import { registrarAtalho } from '../atalhos.js';
 import { temModalAberto } from '../componentes/modal.js';
+import { criarTimer } from '../componentes/timer.js';
 import { tocarSom } from '../sons.js';
 
-let aberta = null;   // { fechar } da pergunta aberta
+let aberta = null;   // { fechar, overlay, revelar } da pergunta aberta
 
 export function perguntaAberta() {
   return !!aberta;
 }
 
-/** Desenha a mídia da resposta (imagem, áudio ou vídeo, conforme a extensão). */
+/** Fecha a pergunta aberta (se houver) sem pontuar. */
+export function fecharPerguntaAberta() {
+  aberta?.fechar(false);
+}
+
+/** Desenha uma mídia (imagem, áudio ou vídeo, conforme a extensão do arquivo). */
 export function elementoMidia(url, classe = '') {
   if (!url) return null;
   const ext = url.split('?')[0].split('.').pop().toLowerCase();
-  if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac'].includes(ext)) return el('audio', { class: classe, src: url, controls: true });
+  if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus'].includes(ext)) return el('audio', { class: classe, src: url, controls: true });
   if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) return el('video', { class: classe, src: url, controls: true, playsInline: true });
   return el('img', { class: classe, src: url, alt: '' });
 }
@@ -43,7 +54,7 @@ export function efeito(dentro, classe, duracaoMs) {
 }
 
 export function abrirPergunta(pergunta, opcoes = {}) {
-  if (aberta) aberta.fechar();
+  if (aberta) aberta.fechar(false);
   const { origem = null, somenteVer = false, modoTeste = false, multiplicador = 1 } = opcoes;
 
   return new Promise((resolverPromessa) => {
@@ -61,12 +72,14 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       elementoMidia(pergunta.respostaMidiaUrl, 'resposta-midia'),
     );
     const controles = el('div', { class: 'pergunta-controles' });
-    const extras = el('div', { class: 'pergunta-extras' });   // timer, avisos etc.
+    const extras = el('div', { class: 'pergunta-extras' });   // timer etc.
 
+    const valorTexto = opcoes.valorExibido ?? (pergunta.chave === 'final' && !pontos ? '★' : formatarPontos(pontos));
     const cartao = el('div', { class: 'pergunta-cartao' },
       el('header', { class: 'pergunta-cabecalho' },
         el('span', { class: 'pergunta-categoria' }, el('span', {}, pergunta.categoria)),
-        el('span', { class: 'pergunta-valor' }, pergunta.chave === 'final' && !pontos ? '★' : formatarPontos(pontos)),
+        opcoes.etiqueta ? el('span', { class: 'pergunta-etiqueta' }, opcoes.etiqueta) : null,
+        el('span', { class: 'pergunta-valor' }, valorTexto),
         el('button', { class: 'botao-icone pergunta-fechar', title: 'Voltar ao tabuleiro (Esc)', onclick: () => fechar(false) }, '✕'),
       ),
       extras,
@@ -94,8 +107,17 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     efeito(cartao, 'efeito-clarao', 400);
 
     // Conteúdo específico do tipo (imagem, áudio, alternativas...)
-    const ctx = { pergunta, overlay, cartao, extras, controles, modoTeste };
-    const controleTipo = tipo.renderizar(areaTipo, pergunta, ctx) || {};
+    const ctx = { pergunta, overlay, cartao, extras, controles, modoTeste, somenteVer };
+    let controleTipo = {};
+    try {
+      controleTipo = tipo.renderizar(areaTipo, pergunta, ctx) || {};
+    } catch (erro) {
+      console.error(erro);
+      areaTipo.append(el('div', { class: 'erro-tipo' }, 'Erro ao mostrar esta pergunta: ' + erro.message));
+    }
+
+    // Timer (opcional): campo "timer" em segundos.
+    const timer = pergunta.timer > 0 && !somenteVer ? criarTimer(extras, pergunta.timer) : null;
 
     // ---------- Controles ----------
     function mostrarBotaoRevelar() {
@@ -107,6 +129,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     function revelar() {
       if (revelada) return;
       revelada = true;
+      timer?.parar();
       tocarSom('revelar');
       efeito(cartao, 'efeito-clarao cor', 400);
       controleTipo.revelar?.();
@@ -114,34 +137,35 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       resposta.classList.add('visivel');
       if (somenteVer) {
         controles.replaceChildren(el('button', { class: 'botao botao-revelar', onclick: () => fechar(false) }, 'Voltar ao tabuleiro'));
-      } else if (opcoes.pontuacaoPersonalizada) {
-        opcoes.pontuacaoPersonalizada(controles, pergunta, concluir);
       } else {
         mostrarPainelPontuacao();
       }
     }
 
-    // Painel: cada jogador tem ✔ (acertou). Se a pergunta tira pontos ao errar
-    // (pontosErro diferente de 0), aparece também o ✘.
+    // Quem pode pontuar e quanto vale acertar/errar para cada um.
+    function regras() {
+      if (opcoes.regrasPontuacao) return opcoes.regrasPontuacao;
+      const partida = partidaAtual();
+      if (modoTeste || !partida) return [{ jogadorId: 'teste', nome: 'Jogador teste', cor: '#888', acerto: pontos, erro: pontosErro }];
+      return partida.jogadores.map((j) => ({ jogadorId: j.id, acerto: pontos, erro: pontosErro }));
+    }
+
+    // Painel: cada jogador tem ✔ (acertou). O ✘ só aparece se errar mudar os pontos.
     // Para não dar pontos a ninguém, basta confirmar sem marcar nada.
     function mostrarPainelPontuacao() {
-      const partida = partidaAtual();
-      const jogadores = modoTeste || !partida ? [{ id: 'teste', nome: 'Jogador teste', cor: '#888' }] : partida.jogadores;
       const marcacoes = {};   // jogadorId → 'acertou' | 'errou'
-      const temErro = pontosErro !== 0;
+      const lista = regras();
+      const sinal = (n) => (n > 0 ? '+' : '') + formatarPontos(n);
 
-      const botaoConfirmar = el('button', { class: 'botao principal botao-confirmar', onclick: () => concluir(marcacoes) }, 'Confirmar pontos');
-
-      const linhas = jogadores.map((j) => {
-        const certo = el('button', { class: 'botao-marcar certo', title: 'Acertou' }, '✔ ', (pontos >= 0 ? '+' : '') + formatarPontos(pontos));
-        const errado = temErro
-          ? el('button', { class: 'botao-marcar errado', title: 'Errou' }, '✘ ', (pontosErro > 0 ? '+' : '') + formatarPontos(pontosErro))
-          : null;
+      const linhas = lista.map((r) => {
+        const j = partidaAtual()?.jogadores.find((x) => x.id === r.jogadorId) || r;
+        const certo = el('button', { class: 'botao-marcar certo', title: 'Acertou' }, '✔ ', sinal(r.acerto));
+        const errado = r.erro ? el('button', { class: 'botao-marcar errado', title: 'Errou' }, '✘ ', sinal(r.erro)) : null;
         const marcar = (valor) => {
-          if (marcacoes[j.id] === valor) delete marcacoes[j.id];
-          else marcacoes[j.id] = valor;
-          certo.classList.toggle('ativo', marcacoes[j.id] === 'acertou');
-          errado?.classList.toggle('ativo', marcacoes[j.id] === 'errou');
+          if (marcacoes[r.jogadorId] === valor) delete marcacoes[r.jogadorId];
+          else marcacoes[r.jogadorId] = valor;
+          certo.classList.toggle('ativo', marcacoes[r.jogadorId] === 'acertou');
+          errado?.classList.toggle('ativo', marcacoes[r.jogadorId] === 'errou');
           tocarSom('clique');
         };
         certo.onclick = () => marcar('acertou');
@@ -152,16 +176,18 @@ export function abrirPergunta(pergunta, opcoes = {}) {
 
       controles.replaceChildren(el('div', { class: 'painel-pontuacao' },
         el('div', { class: 'painel-pontuacao-jogadores' }, linhas),
-        botaoConfirmar,
+        el('button', { class: 'botao principal botao-confirmar', onclick: () => concluir(marcacoes, lista) }, 'Confirmar pontos'),
       ));
     }
 
-    /** Aplica os pontos (marcacoes = { jogadorId: 'acertou' | 'errou' }) e fecha. */
-    function concluir(marcacoes, { alteracoes: alteracoesProntas, descricaoExtra = '' } = {}) {
+    /** Aplica os pontos e fecha. */
+    function concluir(marcacoes, lista) {
       if (finalizado) return;
-      const alteracoes = alteracoesProntas || Object.entries(marcacoes).map(([jogadorId, r]) => ({
-        jogadorId, delta: r === 'acertou' ? pontos : pontosErro,
-      }));
+      finalizado = true;
+      const alteracoes = Object.entries(marcacoes).map(([jogadorId, resultado]) => {
+        const r = lista.find((x) => x.jogadorId === jogadorId);
+        return { jogadorId, delta: resultado === 'acertou' ? r.acerto : r.erro };
+      });
       const algumAcerto = Object.values(marcacoes).includes('acertou');
       tocarSom(algumAcerto ? 'acerto' : Object.keys(marcacoes).length ? 'erro' : 'ninguem');
 
@@ -171,7 +197,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
           tipo: pergunta.chave === 'final' ? 'final' : 'pergunta',
           chave: pergunta.chave,
           alteracoes,
-          descricao: `${pergunta.categoria} ${formatarPontos(pergunta.pontos)}: ${nomes.join(', ') || 'ninguém'}${descricaoExtra}`,
+          descricao: `${opcoes.descricao || `${pergunta.categoria} ${formatarPontos(pergunta.pontos)}`}: ${nomes.join(', ') || 'ninguém'}`,
         });
       }
       // Pequena pausa para ver os pontos subirem antes de voltar.
@@ -183,12 +209,19 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       if (temModalAberto()) return false;
       fechar(false);
     });
+    // Espaço: tocar/pausar áudio ou vídeo da pergunta.
+    const tirarEspaco = registrarAtalho(' ', () => {
+      if (temModalAberto() || !controleTipo.teclaEspaco) return false;
+      controleTipo.teclaEspaco();
+    });
 
     function fechar(pontuou) {
       if (!aberta || aberta.overlay !== overlay) return;
       finalizado = true;
       aberta = null;
       tirarEsc();
+      tirarEspaco();
+      timer?.destruir();
       controleTipo.destruir?.();
       overlay.querySelectorAll('audio, video').forEach((m) => m.pause());
       overlay.classList.remove('aberta');
