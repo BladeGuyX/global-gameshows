@@ -1,7 +1,13 @@
 // =====================================================================
-// API local dos gameshows (só funciona com `npm run dev`).
+// Plugin do Vite para os gameshows.
 //
-//   GET  /api/gameshows            → lista os gameshows da pasta /gameshows
+// 1) Lista de gameshows: gameshows/index.json
+//    - no `npm run dev` ela é montada na hora, lendo a pasta /gameshows;
+//    - no `npm run build` (site publicado) ela é gerada como arquivo, e a
+//      pasta /gameshows inteira é copiada para dentro do site (dist/).
+//
+// 2) API local (só no `npm run dev`, usada pelo editor):
+//   GET  /api/gameshows            → lista os gameshows
 //   GET  /api/gameshows/:id        → devolve o gameshow.json daquele gameshow
 //
 // Pastas que começam com "_" (ex.: _modelo) não aparecem na lista.
@@ -64,12 +70,29 @@ const rotas = [
   }],
 ];
 
+// Copia /gameshows para o site gerado, sem os arquivos de backup.
+function copiarGameshows(destino) {
+  fs.cpSync(PASTA_GAMESHOWS, destino, {
+    recursive: true,
+    filter: (origem) => !origem.endsWith('.backup.json'),
+  });
+  fs.writeFileSync(path.join(destino, 'index.json'), JSON.stringify(listarGameshows(), null, 2));
+}
+
 export function apiGameshows() {
+  let pastaSaida = 'dist';
   return {
     name: 'api-gameshows',
+    configResolved(config) {
+      pastaSaida = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (fs.existsSync(PASTA_GAMESHOWS)) copiarGameshows(path.join(pastaSaida, 'gameshows'));
+    },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = decodeURIComponent((req.url || '').split('?')[0]);
+        if (url === '/gameshows/index.json') return responderJson(res, 200, listarGameshows());
         if (!url.startsWith('/api/')) return next();
         for (const [metodo, regex, fn] of rotas) {
           const m = url.match(regex);

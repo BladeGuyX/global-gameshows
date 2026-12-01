@@ -3,8 +3,8 @@
 //
 // Fluxo: mostra categoria + valor + pergunta + conteúdo do tipo
 //        → botão "Revelar resposta"
-//        → apresentador marca quem acertou ✔ / errou ✘ (ou "Ninguém")
-//        → confirma → pontos aplicados → volta ao tabuleiro.
+//        → apresentador marca quem acertou ✔ (ou errou ✘, se a pergunta tira pontos)
+//        → confirma (sem marcar ninguém = ninguém pontua) → pontos aplicados → volta ao tabuleiro.
 //
 // Uso: await abrirPergunta(pergunta, opcoes)
 //   opcoes.origem       elemento do quadrado (para a animação sair dele)
@@ -91,7 +91,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     // ---------- Controles ----------
     function mostrarBotaoRevelar() {
       controles.replaceChildren(
-        el('button', { class: 'botao grande principal botao-revelar', onclick: revelar }, 'Revelar resposta'),
+        el('button', { class: 'botao botao-revelar', onclick: revelar }, 'Revelar resposta'),
       );
     }
 
@@ -103,7 +103,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       cartao.classList.add('revelada');
       resposta.classList.add('visivel');
       if (somenteVer) {
-        controles.replaceChildren(el('button', { class: 'botao grande', onclick: () => fechar(false) }, 'Voltar ao tabuleiro'));
+        controles.replaceChildren(el('button', { class: 'botao botao-revelar', onclick: () => fechar(false) }, 'Voltar ao tabuleiro'));
       } else if (opcoes.pontuacaoPersonalizada) {
         opcoes.pontuacaoPersonalizada(controles, pergunta, concluir);
       } else {
@@ -111,37 +111,38 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       }
     }
 
-    // Painel: cada jogador tem ✔ e ✘. Pode marcar vários (ex.: um errou, outro acertou).
+    // Painel: cada jogador tem ✔ (acertou). Se a pergunta tira pontos ao errar
+    // (pontosErro diferente de 0), aparece também o ✘.
+    // Para não dar pontos a ninguém, basta confirmar sem marcar nada.
     function mostrarPainelPontuacao() {
       const partida = partidaAtual();
       const jogadores = modoTeste || !partida ? [{ id: 'teste', nome: 'Jogador teste', cor: '#888' }] : partida.jogadores;
       const marcacoes = {};   // jogadorId → 'acertou' | 'errou'
+      const temErro = pontosErro !== 0;
 
-      const botaoConfirmar = el('button', { class: 'botao grande principal', disabled: true, onclick: () => concluir(marcacoes) }, 'Confirmar pontos');
+      const botaoConfirmar = el('button', { class: 'botao principal botao-confirmar', onclick: () => concluir(marcacoes) }, 'Confirmar pontos');
 
       const linhas = jogadores.map((j) => {
-        const certo = el('button', { class: 'botao-marcar certo', title: 'Acertou' }, '✔ ', el('small', {}, (pontos >= 0 ? '+' : '') + formatarPontos(pontos)));
-        const errado = el('button', { class: 'botao-marcar errado', title: 'Errou' }, '✘ ', el('small', {}, pontosErro ? (pontosErro > 0 ? '+' : '') + formatarPontos(pontosErro) : '0'));
+        const certo = el('button', { class: 'botao-marcar certo', title: 'Acertou' }, '✔ ', (pontos >= 0 ? '+' : '') + formatarPontos(pontos));
+        const errado = temErro
+          ? el('button', { class: 'botao-marcar errado', title: 'Errou' }, '✘ ', (pontosErro > 0 ? '+' : '') + formatarPontos(pontosErro))
+          : null;
         const marcar = (valor) => {
-          marcacoes[j.id] = marcacoes[j.id] === valor ? undefined : valor;
-          if (!marcacoes[j.id]) delete marcacoes[j.id];
+          if (marcacoes[j.id] === valor) delete marcacoes[j.id];
+          else marcacoes[j.id] = valor;
           certo.classList.toggle('ativo', marcacoes[j.id] === 'acertou');
-          errado.classList.toggle('ativo', marcacoes[j.id] === 'errou');
-          botaoConfirmar.disabled = Object.keys(marcacoes).length === 0;
+          errado?.classList.toggle('ativo', marcacoes[j.id] === 'errou');
           tocarSom('clique');
         };
         certo.onclick = () => marcar('acertou');
-        errado.onclick = () => marcar('errou');
+        if (errado) errado.onclick = () => marcar('errou');
         return el('div', { class: 'linha-pontuacao', style: { '--cor-jogador': j.cor } },
           el('span', { class: 'linha-pontuacao-nome' }, j.nome), certo, errado);
       });
 
       controles.replaceChildren(el('div', { class: 'painel-pontuacao' },
         el('div', { class: 'painel-pontuacao-jogadores' }, linhas),
-        el('div', { class: 'painel-pontuacao-acoes' },
-          el('button', { class: 'botao grande', onclick: () => concluir({}) }, 'Ninguém'),
-          botaoConfirmar,
-        ),
+        botaoConfirmar,
       ));
     }
 

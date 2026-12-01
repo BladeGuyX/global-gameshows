@@ -6,17 +6,24 @@
 // gameshow.bruto (usado pelo editor para salvar sem perder nada).
 // =====================================================================
 
+// Os caminhos são RELATIVOS (sem "/" no começo) para funcionar tanto em
+// localhost quanto no site publicado (ex.: bladeguyx.github.io/anime-gameshow/).
+// gameshows/index.json é gerado automaticamente (servidor/api-gameshows.js).
+
 export async function listarGameshows() {
-  const resp = await fetch('/api/gameshows');
-  if (!resp.ok) throw new Error('Não consegui listar os gameshows. O servidor (npm run dev) está rodando?');
+  const resp = await fetch('gameshows/index.json', { cache: 'no-store' });
+  if (!resp.ok) throw new Error('Não consegui carregar a lista de gameshows (gameshows/index.json).');
   return resp.json();
 }
 
 export async function buscarGameshowBruto(id) {
-  const resp = await fetch('/api/gameshows/' + encodeURIComponent(id));
-  const dados = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(dados.erro || 'Erro ao carregar o gameshow ' + id);
-  return dados;
+  const resp = await fetch(`gameshows/${encodeURIComponent(id)}/gameshow.json`, { cache: 'no-store' });
+  if (!resp.ok) throw new Error('Gameshow não encontrado: ' + id);
+  try {
+    return await resp.json();
+  } catch (erro) {
+    throw new Error(`O arquivo gameshows/${id}/gameshow.json tem um erro de formatação (JSON inválido): ${erro.message}`);
+  }
 }
 
 export async function carregarGameshow(id) {
@@ -25,8 +32,8 @@ export async function carregarGameshow(id) {
 
 /**
  * Transforma um caminho de mídia do JSON em uma URL.
- *  "media/foto.png"  → "/gameshows/<id>/media/foto.png"
- *  "foto.png"        → "/gameshows/<id>/media/foto.png"
+ *  "media/foto.png"  → "gameshows/<id>/media/foto.png"
+ *  "foto.png"        → "gameshows/<id>/media/foto.png"
  *  "https://..."     → fica igual
  */
 export function urlMidia(gameshowId, caminho) {
@@ -34,7 +41,7 @@ export function urlMidia(gameshowId, caminho) {
   if (/^(https?:|data:|blob:|\/)/.test(caminho)) return caminho;
   const limpo = caminho.replace(/^\.?\//, '');
   const rel = limpo.startsWith('media/') ? limpo : 'media/' + limpo;
-  return `/gameshows/${encodeURIComponent(gameshowId)}/${rel.split('/').map(encodeURIComponent).join('/')}`;
+  return `gameshows/${encodeURIComponent(gameshowId)}/${rel.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 // Campos de cada pergunta que contêm caminhos de mídia.

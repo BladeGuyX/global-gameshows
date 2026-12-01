@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 import { apiGameshows } from './servidor/api-gameshows.js';
 
 export default defineConfig({
+  // Caminhos relativos: o site funciona em qualquer endereço (ex.: GitHub Pages).
+  base: './',
   plugins: [apiGameshows()],
   server: {
     port: 5173,

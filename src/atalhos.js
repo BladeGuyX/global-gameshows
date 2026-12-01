@@ -20,6 +20,15 @@ export function alternarTelaCheia() {
   else document.documentElement.requestFullscreen?.().catch(() => {});
 }
 
+// Em tela cheia o navegador usa o Esc para SAIR da tela cheia, e o app não
+// recebe a tecla. A "Keyboard Lock API" (Chrome/Edge) faz o Esc chegar ao app.
+// Para sair da tela cheia: tecla F (ou segurar Esc por ~2 segundos).
+document.addEventListener('fullscreenchange', () => {
+  if (!navigator.keyboard?.lock) return;
+  if (document.fullscreenElement) navigator.keyboard.lock(['Escape']).catch(() => {});
+  else navigator.keyboard.unlock();
+});
+
 function digitandoEmCampo(evento) {
   const alvo = evento.target;
   return alvo && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
