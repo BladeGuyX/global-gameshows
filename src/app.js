@@ -45,6 +45,8 @@ export function el(tag, atributos = {}, ...filhos) {
       }
     }
     else if (k === 'html') elemento.innerHTML = v;
+    // "value" e "checked" precisam ir na propriedade (textarea/select ignoram o atributo)
+    else if (k === 'value' || k === 'checked') elemento[k] = v;
     else if (k in elemento && typeof v !== 'string') elemento[k] = v;
     else elemento.setAttribute(k, v === true ? '' : v);
   }

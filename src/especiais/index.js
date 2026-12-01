@@ -13,6 +13,7 @@
 //     nome: 'dobro',               // valor de "especial.tipo" no JSON
 //     rotulo: 'Pontos em dobro',   // nome bonito (aparece no editor)
 //     tituloPadrao: 'DOBRO!',      // texto grande da animação
+//     campos: [...],               // campos extras do editor (veja src/editor/campos.js)
 //     async preparar(pergunta, config, contexto) {
 //        // roda depois da animação. Devolve opções extras para abrirPergunta
 //        // (multiplicador, regrasPontuacao, etiqueta...) ou null para cancelar.

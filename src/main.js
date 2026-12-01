@@ -16,6 +16,7 @@ import '../styles/pergunta.css';
 import '../styles/placar.css';
 import '../styles/tipos.css';
 import '../styles/especiais.css';
+import '../styles/editor.css';
 
 import { irPara, app } from './app.js';
 import { iniciarAtalhos, registrarAtalho } from './atalhos.js';

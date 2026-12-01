@@ -18,6 +18,15 @@ import { tocarSom } from '../sons.js';
 export default {
   nome: 'imagem',
   rotulo: 'Imagem',
+  icone: '🖼️',
+  // Campos mostrados no editor (veja src/editor/campos.js)
+  campos: [
+    { nome: 'midia', rotulo: 'Imagem', tipo: 'midia', aceita: 'image/*', obrigatorio: true },
+    { nome: 'efeito', rotulo: 'Efeito', tipo: 'select', padrao: 'nenhum', opcoes: [['nenhum', 'Nenhum (mostra direto)'], ['borrado', 'Borrado'], ['pixelado', 'Pixelado'], ['zoom', 'Zoom']] },
+    { nome: 'duracaoEfeito', rotulo: 'Segundos até ficar nítida', tipo: 'numero', padrao: 20, ajuda: '0 = só revela com o botão "Revelar mais"', mostrarSe: (p) => p.efeito && p.efeito !== 'nenhum' },
+    { nome: 'zoomInicial', rotulo: 'Zoom inicial (×)', tipo: 'numero', padrao: 6, mostrarSe: (p) => p.efeito === 'zoom' },
+    { nome: 'zoomFoco', rotulo: 'Ponto do zoom (x% y%)', tipo: 'texto', padrao: '50% 50%', ajuda: 'Ex.: "50% 80%" = centro, perto de baixo', mostrarSe: (p) => p.efeito === 'zoom' },
+  ],
   renderizar(area, pergunta, ctx) {
     const efeito = ['borrado', 'pixelado', 'zoom'].includes(pergunta.efeito) ? pergunta.efeito : 'nenhum';
     const duracao = Number(pergunta.duracaoEfeito ?? 20);

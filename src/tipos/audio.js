@@ -66,6 +66,13 @@ export function criarControlesMidia(midia, pergunta) {
 export default {
   nome: 'audio',
   rotulo: 'Áudio',
+  icone: '🎵',
+  campos: [
+    { nome: 'midia', rotulo: 'Arquivo de áudio', tipo: 'midia', aceita: 'audio/*', obrigatorio: true },
+    { nome: 'inicio', rotulo: 'Começar em (segundos)', tipo: 'numero', padrao: 0 },
+    { nome: 'fim', rotulo: 'Parar em (segundos)', tipo: 'numero', ajuda: 'Vazio = até o final' },
+    { nome: 'autoplay', rotulo: 'Tocar sozinho ao abrir', tipo: 'booleano' },
+  ],
   renderizar(area, pergunta) {
     if (!pergunta.midiaUrl) {
       area.append(el('div', { class: 'erro-tipo' }, 'Pergunta do tipo áudio sem o campo "midia".'));

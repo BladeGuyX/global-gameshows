@@ -5,6 +5,8 @@
 //   {
 //     nome: 'texto',                 // valor do campo "tipo" no JSON
 //     rotulo: 'Texto',               // nome bonito (aparece no editor)
+//     icone: '📝',                   // ícone no editor
+//     campos: [...],                 // campos extras do editor (veja src/editor/campos.js)
 //     renderizar(area, pergunta, ctx) {
 //        // desenha o conteúdo extra da pergunta dentro de "area"
 //        // (o texto da pergunta e a resposta já são desenhados pela tela de pergunta)

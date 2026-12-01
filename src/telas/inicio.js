@@ -48,7 +48,9 @@ function renderizar() {
         el('span', { class: 'cartao-titulo' }, g.titulo),
         g.descricao ? el('span', { class: 'cartao-descricao' }, g.descricao) : null,
         g.erro ? el('span', { class: 'cartao-erro' }, g.erro) : null,
-        el('span', { class: 'cartao-pasta' }, 'gameshows/' + g.id),
+        el('span', { class: 'cartao-pasta' }, g.origem === 'navegador'
+          ? (g.temNaPasta ? '💾 editado neste navegador · gameshows/' + g.id : '💾 salvo neste navegador')
+          : 'gameshows/' + g.id),
       ))
     : [el('p', { class: 'vazio' }, 'Nenhum gameshow encontrado na pasta /gameshows. Crie um pelo Editor!')];
 

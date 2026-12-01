@@ -1,0 +1,38 @@
+{
+  "titulo": "Meu gameshow",
+  "descricao": "Copie esta pasta (_modelo) com outro nome para criar um gameshow à mão.",
+  "valores": [100, 300, 500, 700, 1000],
+  "configuracoes": {
+    "timerPadrao": 0,
+    "pontosErroPadrao": 0
+  },
+  "categorias": [
+    {
+      "nome": "Categoria 1",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Pergunta de 100 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 300 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 500 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 700 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 1000 pontos?", "resposta": "Resposta" }
+      ]
+    },
+    {
+      "nome": "Categoria 2",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Pergunta de 100 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 300 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 500 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 700 pontos?", "resposta": "Resposta" },
+        { "tipo": "texto", "pergunta": "Pergunta de 1000 pontos?", "resposta": "Resposta" }
+      ]
+    }
+  ],
+  "final": {
+    "tipo": "texto",
+    "regra": "aposta",
+    "categoria": "Pergunta Final",
+    "pergunta": "Pergunta final?",
+    "resposta": "Resposta"
+  }
+}

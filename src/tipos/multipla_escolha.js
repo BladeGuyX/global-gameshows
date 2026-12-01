@@ -35,6 +35,11 @@ export function indiceCorreta(pergunta) {
 export default {
   nome: 'multipla_escolha',
   rotulo: 'Múltipla escolha',
+  icone: '🔠',
+  campos: [
+    { nome: 'alternativas', rotulo: 'Alternativas', tipo: 'alternativas' },
+    { nome: 'midia', rotulo: 'Imagem acima das alternativas (opcional)', tipo: 'midia', aceita: 'image/*' },
+  ],
   renderizar(area, pergunta, ctx) {
     const alts = pergunta.alternativas || [];
     if (alts.length < 2) {

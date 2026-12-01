@@ -12,7 +12,15 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 - Commit git ao final de cada fase/mudança grande.
 
 ## Estrutura
-- `servidor/api-gameshows.js` — API local (plugin do Vite): listar/ler gameshows.
+- `servidor/api-gameshows.js` — plugin do Vite: gera `gameshows/index.json` (com lista de mídias) e, só no
+  `npm run dev`, a API de escrita usada pelo editor (salvar JSON, criar gameshow, enviar/apagar mídia).
+- `src/armazem-gameshows.js` — junta as duas origens: "pasta" (arquivos) e "navegador" (IndexedDB, em
+  `src/banco-navegador.js`). A versão do navegador tem prioridade. Use SEMPRE esse módulo para ler/gravar.
+- `src/zip.js` — criar/ler .zip (exportar/importar gameshow com mídias).
+- `src/editor/` — editor: `editor.js` (lista + abas), `editor-tabuleiro.js`, `editor-pergunta.js` (gaveta +
+  testar pergunta), `editor-tema.js`, `editor-midia.js`, `campos.js` (formulários a partir de descrições).
+  Tipos e especiais declaram seus campos do editor em `campos: [...]` no próprio arquivo.
+- `gameshows/_modelo/` — modelo para criar gameshow à mão (pastas com "_" não aparecem na lista).
 - `src/app.js` — contexto global, navegação (`irPara`), helper `el()` para criar HTML.
 - `src/estado.js` — partida (jogadores, pontos, usados, histórico/desfazer). Salva em localStorage via `src/armazenamento.js`.
 - `src/carregador.js` — lê e normaliza o JSON (preenche pontos padrão, URLs de mídia).

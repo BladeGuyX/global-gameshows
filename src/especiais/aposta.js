@@ -19,6 +19,10 @@ export default {
   rotulo: 'Aposta (um jogador)',
   tituloPadrao: 'APOSTA!',
   subtituloPadrao: 'Quanto você arrisca?',
+  campos: [
+    { nome: 'apostaMinima', rotulo: 'Aposta mínima', tipo: 'numero', padrao: 0 },
+    { nome: 'apostaMaxima', rotulo: 'Aposta máxima', tipo: 'numero', ajuda: 'Vazio = placar do jogador ou o maior valor do tabuleiro' },
+  ],
   async preparar(pergunta, config, contexto = {}) {
     const partida = partidaAtual();
     const jogadores = contexto.modoTeste || !partida

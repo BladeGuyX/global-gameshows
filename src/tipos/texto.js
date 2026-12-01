@@ -2,6 +2,8 @@
 export default {
   nome: 'texto',
   rotulo: 'Texto',
+  icone: '📝',
+  campos: [],
   renderizar() {
     return {};
   },

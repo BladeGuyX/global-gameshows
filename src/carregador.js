@@ -1,5 +1,5 @@
 // =====================================================================
-// Carregador: busca o gameshow.json pela API local, confere se está ok
+// Carregador: busca o gameshow.json (pasta ou navegador), confere se está ok
 // e preenche os valores padrão (pontos, caminhos de mídia, etc.).
 //
 // O resultado "normalizado" é o que o jogo usa. O JSON original fica em
@@ -8,26 +8,26 @@
 
 // Os caminhos são RELATIVOS (sem "/" no começo) para funcionar tanto em
 // localhost quanto no site publicado (ex.: bladeguyx.github.io/global-gameshows/).
-// gameshows/index.json é gerado automaticamente (servidor/api-gameshows.js).
+// A lista vem do armazém (pasta /gameshows + gameshows salvos no navegador).
+import { listarTodos, lerBruto, prepararMidiasLocais } from './armazem-gameshows.js';
 
 export async function listarGameshows() {
-  const resp = await fetch('gameshows/index.json', { cache: 'no-store' });
-  if (!resp.ok) throw new Error('Não consegui carregar a lista de gameshows (gameshows/index.json).');
-  return resp.json();
+  return listarTodos();
 }
 
 export async function buscarGameshowBruto(id) {
-  const resp = await fetch(`gameshows/${encodeURIComponent(id)}/gameshow.json`, { cache: 'no-store' });
-  if (!resp.ok) throw new Error('Gameshow não encontrado: ' + id);
-  try {
-    return await resp.json();
-  } catch (erro) {
-    throw new Error(`O arquivo gameshows/${id}/gameshow.json tem um erro de formatação (JSON inválido): ${erro.message}`);
-  }
+  return (await lerBruto(id)).dados;
 }
 
 export async function carregarGameshow(id) {
+  await prepararMidiasLocais(id);
   return normalizarGameshow(id, await buscarGameshowBruto(id));
+}
+
+// Mídias guardadas no navegador: gameshowId → Map(nomeDoArquivo → URL temporária)
+const midiasLocais = new Map();
+export function registrarMidiasLocais(gameshowId, pares) {
+  midiasLocais.set(gameshowId, new Map(pares));
 }
 
 /**
@@ -41,6 +41,9 @@ export function urlMidia(gameshowId, caminho) {
   if (/^(https?:|data:|blob:|\/)/.test(caminho)) return caminho;
   const limpo = caminho.replace(/^\.?\//, '');
   const rel = limpo.startsWith('media/') ? limpo : 'media/' + limpo;
+  // Arquivo enviado pelo editor do site (guardado no navegador)?
+  const local = midiasLocais.get(gameshowId)?.get(rel.slice('media/'.length));
+  if (local) return local;
   return `gameshows/${encodeURIComponent(gameshowId)}/${rel.split('/').map(encodeURIComponent).join('/')}`;
 }
 
