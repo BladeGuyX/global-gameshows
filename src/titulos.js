@@ -30,7 +30,7 @@ export const EFEITOS = [
 export const TITULOS_PADRAO = [
   { nome: 'Escória', minimo: 0, cor: '#8a5a2b', efeito: 'apagado' },
   { nome: 'NPC', minimo: 16, cor: '#9a9aa5', efeito: 'simples' },
-  { nome: 'Guerreiro', minimo: 36, cor: '#c9d3e0', efeito: 'metalico' },
+  { nome: 'Guerreiro', minimo: 41, cor: '#c9d3e0', efeito: 'metalico' },
   { nome: 'Monarca', minimo: 61, cor: '#ffc83d', efeito: 'dourado' },
   { nome: 'Deus', minimo: 76, cor: '#ffffff', efeito: 'divino' },
   { nome: 'Imperador Absoluto', minimo: 91, cor: '#ff1a1a', efeito: 'supremo' },

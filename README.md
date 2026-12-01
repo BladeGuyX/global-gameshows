@@ -278,9 +278,9 @@ Quando **só uma pessoa joga**, no fim ela recebe um **título** conforme a porc
 
 | Título | Faixa | Efeito |
 |---|---|---|
-| Escória | 0–15% | apagado (cai e murcha) |
-| NPC | 16–35% | simples |
-| Guerreiro | 36–60% | metálico com brilho |
+| Escória | 0–15% | apagado (texto simples, cor desbotada) |
+| NPC | 16–40% | simples |
+| Guerreiro | 41–60% | metálico com brilho |
 | Monarca | 61–75% | dourado, coroa, raios e estrelas |
 | Deus | 76–90% | divino: clarão, halo, luz e partículas |
 | Imperador Absoluto | 91% ou mais | supremo: apagão, relâmpagos, impacto, tremor, chamas e brasas |

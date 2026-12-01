@@ -75,7 +75,6 @@ function camadasDoEfeito(efeito) {
       el('div', { class: 'tt-clarao' }),
       el('div', { class: 'tt-raios' }),
       el('div', { class: 'tt-raios lentos' }),
-      el('div', { class: 'tt-onda' }), el('div', { class: 'tt-onda atrasada' }),
       el('div', { class: 'tt-particulas luz' }, particulas('tt-p', 70)),
     ];
     case 'supremo': return [
@@ -83,7 +82,6 @@ function camadasDoEfeito(efeito) {
       el('div', { class: 'tt-raios' }),
       el('div', { class: 'tt-raios contrarios' }),
       el('div', { class: 'tt-chamas' }, Array.from({ length: 9 }, (_, i) => el('span', { style: { '--i': i } }))),
-      el('div', { class: 'tt-onda' }), el('div', { class: 'tt-onda atrasada' }), el('div', { class: 'tt-onda mais-atrasada' }),
       el('div', { class: 'tt-particulas brasas' }, particulas('tt-p', 80)),
       el('div', { class: 'tt-relampagos' }, raioEletrico(), raioEletrico(), raioEletrico()),
       el('div', { class: 'tt-clarao vermelho' }),
@@ -134,10 +132,7 @@ export function revelarTitulo({ nomeJogador = 'Jogador', pontos = 0, maximo = 0,
     // 2) Revelação
     const extraSupremo = titulo.efeito === 'supremo' ? 1100 : 0;   // o Imperador tem um "apagão" antes
     const timers = [];
-    timers.push(setTimeout(() => {
-      overlay.classList.add('revelando');
-      if (titulo.efeito === 'supremo') tocarSom('titulo_supremo');
-    }, duracaoSuspense));
+    timers.push(setTimeout(() => overlay.classList.add('revelando'), duracaoSuspense));
     timers.push(setTimeout(() => {
       palco.append(...camadasDoEfeito(titulo.efeito),
         el('div', { class: 'tt-centro' },
@@ -147,7 +142,7 @@ export function revelarTitulo({ nomeJogador = 'Jogador', pontos = 0, maximo = 0,
           el('div', { class: 'tt-info' }, `${pct}% · ${formatarPontos(pontos)} pontos`),
         ));
       overlay.classList.add('revelado');
-      if (titulo.efeito !== 'supremo') tocarSom('titulo_' + titulo.efeito);
+      tocarSom('titulo_' + titulo.efeito);   // o som toca junto com o título aparecendo
     }, duracaoSuspense + extraSupremo));
     timers.push(setTimeout(() => botao.classList.add('visivel'), duracaoSuspense + extraSupremo + 2200));
 

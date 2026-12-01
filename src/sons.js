@@ -195,16 +195,16 @@ const RECEITAS = {
     arpejo([2637, 2093, N.G6, N.E6], { inicio: 1.6, passo: 0.15, duracao: 1.4, tipo: 'sine', ganho: 0.04 });
   },
   titulo_supremo: () => {
-    // estrondo grave + trovão + acorde épico de metais subindo + impacto final
-    tom({ freq: 70, freqFinal: 28, duracao: 1.8, tipo: 'sine', ganho: 0.5, ataque: 0.01 });
-    ruido({ duracao: 1.6, ganho: 0.35, freqDe: 1800, freqPara: 80, tipoFiltro: 'lowpass' });
-    ruido({ inicio: 0.05, duracao: 0.5, ganho: 0.25, freqDe: 3000, freqPara: 9000, tipoFiltro: 'highpass' });
+    // impacto (junto com o título caindo) + trovão + acorde épico de metais + estrondo final
+    tom({ freq: 80, freqFinal: 28, duracao: 1.6, tipo: 'sine', ganho: 0.55, ataque: 0.005 });
+    ruido({ duracao: 1.4, ganho: 0.4, freqDe: 2500, freqPara: 80, tipoFiltro: 'lowpass' });
+    ruido({ duracao: 0.4, ganho: 0.25, freqDe: 3000, freqPara: 9000, tipoFiltro: 'highpass' });
     for (const f of [65.4, 98, 130.8, 155.6, 196, 261.6]) {
-      notaLonga({ freq: f, inicio: 0.2, duracao: 3.2, tipo: 'sawtooth', ganho: 0.05, ataque: 0.3, vibrato: 3, profundidade: 1.5, freqFinal: f * 1.06 });
+      notaLonga({ freq: f, inicio: 0.05, duracao: 3.4, tipo: 'sawtooth', ganho: 0.05, ataque: 0.15, vibrato: 3, profundidade: 1.5, freqFinal: f * 1.06 });
     }
-    tom({ freq: 55, inicio: 2.2, freqFinal: 30, duracao: 1.4, tipo: 'sine', ganho: 0.45 });
-    ruido({ inicio: 2.2, duracao: 1.2, ganho: 0.3, freqDe: 2500, freqPara: 100, tipoFiltro: 'lowpass' });
-    arpejo([261.6, 311.1, 392, 523.3], { inicio: 2.2, passo: 0.05, duracao: 1.6, tipo: 'sawtooth', ganho: 0.06 });
+    arpejo([261.6, 311.1, 392, 523.3], { inicio: 0.1, passo: 0.06, duracao: 1.8, tipo: 'sawtooth', ganho: 0.05 });
+    tom({ freq: 55, inicio: 2.0, freqFinal: 30, duracao: 1.4, tipo: 'sine', ganho: 0.35 });
+    ruido({ inicio: 2.0, duracao: 1.2, ganho: 0.2, freqDe: 2000, freqPara: 100, tipoFiltro: 'lowpass' });
   },
   comecar: () => {
     ruido({ duracao: 0.5, ganho: 0.15, freqDe: 200, freqPara: 6000 });

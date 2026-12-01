@@ -103,6 +103,24 @@ function listarGameshows() {
     });
 }
 
+// Move uma pasta para a lixeira. No Windows, renomear falha (EPERM/EBUSY) se algum
+// programa estiver com a pasta aberta (Explorador, VS Code, antivírus...). Nesse caso,
+// copia para a lixeira e apaga a original, tentando de novo algumas vezes.
+function moverParaLixeira(origem, destino) {
+  try {
+    fs.renameSync(origem, destino);
+    return;
+  } catch (erro) {
+    if (!['EPERM', 'EBUSY', 'EACCES', 'EXDEV'].includes(erro.code)) throw erro;
+  }
+  fs.cpSync(origem, destino, { recursive: true });
+  try {
+    fs.rmSync(origem, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (erro) {
+    throw new Error(`Copiei para a lixeira, mas não consegui apagar a pasta original (algum programa está usando ela?). Feche-a no Explorador/VS Code e tente de novo. Detalhe: ${erro.message}`);
+  }
+}
+
 // Rotas da API. Cada rota: [método, regex, função(req, res, ...partesDaUrl, query)]
 const rotas = [
   ['GET', /^\/api\/ping\/?$/, (req, res) => responderJson(res, 200, { ok: true })],
@@ -149,7 +167,7 @@ const rotas = [
     const lixeira = path.join(PASTA_GAMESHOWS, '_lixeira');
     fs.mkdirSync(lixeira, { recursive: true });
     const destino = path.join(lixeira, `${id}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
-    fs.renameSync(pastaDo(id), destino);
+    moverParaLixeira(pastaDo(id), destino);
     responderJson(res, 200, { ok: true, lixeira: path.relative(process.cwd(), destino) });
   }],
 
