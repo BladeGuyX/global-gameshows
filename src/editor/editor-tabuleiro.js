@@ -1,6 +1,8 @@
 // =====================================================================
 // Aba "Tabuleiro" do editor: editar categorias (colunas), valores
 // (linhas) e clicar num quadrado para editar a pergunta.
+// Mover/duplicar perguntas: arrastar um quadrado para outro (Ctrl = duplicar)
+// ou pelos botões ⇄ / ⧉ da gaveta (depois clica no quadrado de destino).
 // =====================================================================
 import { el, formatarPontos } from '../app.js';
 import { obterItem } from '../cena/index.js';
@@ -44,6 +46,8 @@ export function painelTabuleiro(estado) {
   dados.valores ||= [];
   const raiz = el('div', { class: 'editor-tabuleiro-caixa' });
   let selecionado = null;   // "ci-li" do quadrado aberto na gaveta
+  let escolhendo = null;    // { modo: 'mover'|'duplicar', ci, li } enquanto escolhe o destino
+  let arrastando = null;    // { ci, li } do quadrado sendo arrastado
 
   function mudou() { estado.marcarAlterado(); }
 
@@ -85,16 +89,57 @@ export function painelTabuleiro(estado) {
     }
 
     raiz.replaceChildren(
-      el('div', { class: 'editor-tabuleiro', style: { '--colunas': colunas } }, cabecalho, corpo),
+      escolhendo ? el('div', { class: 'et-escolhendo' },
+        el('span', {}, escolhendo.modo === 'mover'
+          ? '⇄ Clique no quadrado para onde a pergunta vai (se tiver outra lá, elas trocam de lugar).'
+          : '⧉ Clique no quadrado onde a cópia vai ficar.'),
+        el('button', { class: 'botao pequeno', onclick: cancelarEscolha }, 'Cancelar (Esc)')) : null,
+      el('div', { class: 'editor-tabuleiro' + (escolhendo ? ' escolhendo' : ''), style: { '--colunas': colunas } }, cabecalho, corpo),
       el('div', { class: 'et-rodape' },
         el('button', { class: 'botao pequeno', onclick: adicionarLinha }, '+ Linha (valor)'),
         el('button', { class: 'botao pequeno', onclick: adicionarCategoria }, '+ Categoria'),
-        el('span', { class: 'campo-ajuda' }, 'Clique num quadrado para editar. Quadrados vazios não aparecem no jogo.'),
+        el('span', { class: 'campo-ajuda' }, 'Clique num quadrado para editar. Arraste para mover (segure Ctrl ao soltar para duplicar). Quadrados vazios não aparecem no jogo.'),
       ),
     );
   }
 
   function quadrado(cat, ci, li) {
+    const b = quadradoBotao(cat, ci, li);
+    // Arrastar e soltar: quadrados com pergunta podem ser arrastados; qualquer quadrado recebe
+    b.draggable = !!(cat.perguntas || [])[li] && !escolhendo;
+    b.addEventListener('dragstart', (e) => { arrastando = { ci, li }; e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('text/plain', `${ci}-${li}`); });
+    b.addEventListener('dragend', () => { arrastando = null; raiz.querySelectorAll('.alvo-soltar').forEach((x) => x.classList.remove('alvo-soltar')); });
+    b.addEventListener('dragover', (e) => {
+      if (!arrastando || (arrastando.ci === ci && arrastando.li === li)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = e.ctrlKey ? 'copy' : 'move';
+      b.classList.add('alvo-soltar');
+    });
+    b.addEventListener('dragleave', () => b.classList.remove('alvo-soltar'));
+    b.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (!arrastando) return;
+      const origem = arrastando;
+      arrastando = null;
+      levarPergunta(e.ctrlKey ? 'duplicar' : 'mover', origem, { ci, li });
+    });
+    // Modo "escolher destino" (botões ⇄ / ⧉ da gaveta): o clique escolhe o quadrado
+    if (escolhendo) {
+      const ehOrigem = escolhendo.ci === ci && escolhendo.li === li;
+      b.classList.toggle('origem', ehOrigem);
+      // (na fase de captura + stopImmediatePropagation: o clique normal do quadrado não roda)
+      b.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        if (ehOrigem) return cancelarEscolha();
+        const o = escolhendo;
+        escolhendo = null;
+        levarPergunta(o.modo, o, { ci, li });
+      }, true);
+    }
+    return b;
+  }
+
+  function quadradoBotao(cat, ci, li) {
     const p = (cat.perguntas || [])[li];
     const chave = `${ci}-${li}`;
     if (!p) {
@@ -162,8 +207,53 @@ export function painelTabuleiro(estado) {
       pontosPadrao: valorDaLinha(dados, li),
       aoMudar: () => { mudou(); atualizarQuadrado(); },
       aoApagar: () => { cat.perguntas[li] = null; limparPerguntas(cat); mudou(); },
+      aoMover: () => escolherDestino('mover', ci, li),
+      aoDuplicar: () => escolherDestino('duplicar', ci, li),
       aoFechar: () => { selecionado = null; desenhar(); },
     });
+  }
+
+  // ---------- Mover / duplicar perguntas ----------
+  function escolherDestino(modo, ci, li) {
+    escolhendo = { modo, ci, li };
+    selecionado = null;
+    desenhar();
+  }
+  function cancelarEscolha() {
+    escolhendo = null;
+    desenhar();
+  }
+  // Esc cancela a escolha do destino (o listener se desliga sozinho quando a aba some)
+  const aoTeclar = (e) => {
+    if (!raiz.isConnected && !escolhendo) { document.removeEventListener('keydown', aoTeclar, true); return; }
+    if (e.key === 'Escape' && escolhendo) { e.preventDefault(); e.stopPropagation(); cancelarEscolha(); }
+  };
+  document.addEventListener('keydown', aoTeclar, true);
+
+  /** Coloca uma pergunta num quadrado (completa a lista da categoria se precisar). */
+  function colocar(ci, li, p) {
+    const cat = dados.categorias[ci];
+    cat.perguntas ||= [];
+    while (cat.perguntas.length <= li) cat.perguntas.push(null);
+    cat.perguntas[li] = p || null;
+  }
+
+  /** Move (troca de lugar se o destino tiver pergunta) ou duplica a pergunta de "de" para "para". */
+  async function levarPergunta(modo, de, para) {
+    if (de.ci === para.ci && de.li === para.li) return desenhar();
+    const origem = dados.categorias[de.ci]?.perguntas?.[de.li];
+    if (!origem) return desenhar();
+    const destino = dados.categorias[para.ci]?.perguntas?.[para.li] || null;
+    if (modo === 'duplicar') {
+      if (destino && !(await confirmar('Já existe uma pergunta nesse quadrado. Trocar pela cópia?', { titulo: 'Substituir pergunta?', sim: 'Substituir', perigo: true }))) return desenhar();
+      colocar(para.ci, para.li, structuredClone(origem));
+    } else {
+      colocar(para.ci, para.li, origem);
+      colocar(de.ci, de.li, destino);   // troca (ou deixa vazio)
+    }
+    for (const c of dados.categorias) limparPerguntas(c);
+    mudou();
+    desenhar();
   }
 
   // Redesenha só a grade (sem recriar a gaveta), com um pequeno atraso para não pesar ao digitar.

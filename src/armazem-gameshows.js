@@ -97,6 +97,39 @@ export async function apagarGameshow(id) {
   return 'oculto';
 }
 
+/**
+ * Renomeia um gameshow: muda o título e, quando dá, também o nome da pasta (id).
+ *   • só no navegador        → muda o id no navegador (com as mídias);
+ *   • na pasta + npm run dev → renomeia a pasta gameshows/<id>;
+ *   • publicado, no site     → a pasta não pode mudar: só o título (salvo neste navegador).
+ * Devolve o id final.
+ */
+export async function renomear(id, novoTitulo, novoId) {
+  const g = (await listarTodos({ incluirOcultos: true })).find((x) => x.id === id);
+  if (!g) throw new Error('Gameshow não encontrado: ' + id);
+  const temPasta = g.origem === 'pasta' || g.temNaPasta;
+  const local = await servidorLocalDisponivel();
+  const mudaId = !!novoId && novoId !== id && (!temPasta || local);
+  const { dados } = await lerBruto(id);
+  dados.titulo = novoTitulo;
+  if (!mudaId) {
+    await salvar(id, dados);
+    return id;
+  }
+  if (temPasta) await chamarApi('POST', `api/gameshows/${encodeURIComponent(id)}/renomear`, { novoId });
+  const doNavegador = await banco.lerGameshowNavegador(id);
+  if (doNavegador) {
+    // leva a versão do navegador (e as mídias dela) para o id novo
+    await banco.salvarGameshowNavegador(novoId, dados);
+    for (const m of await banco.listarMidiasNavegador(id)) await banco.salvarMidiaNavegador(novoId, m.nome, m.blob);
+    await banco.apagarGameshowNavegador(id);
+  } else {
+    await salvar(novoId, dados, 'pasta');
+  }
+  if (listaOcultos().includes(id)) mostrarDeNovo(id);
+  return novoId;
+}
+
 /** Lê o JSON "cru" de um gameshow (o do navegador tem prioridade). */
 export async function lerBruto(id) {
   const doNavegador = await banco.lerGameshowNavegador(id);

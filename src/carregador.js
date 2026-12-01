@@ -63,7 +63,9 @@ export function normalizarPergunta(gameshowId, p, { pontosPadrao = 0, rotulo = n
   q.itens = (q.itens || []).map((item) => (item.midia ? { ...item, midiaUrl: urlMidia(gameshowId, item.midia) } : item));
   q.grupos = q.grupos || [];
   q.pontos = numeroOu(q.pontos, pontosPadrao);
-  q.pontosErro = numeroOu(q.pontosErro, config.pontosErroPadrao ?? 0);
+  // Pontos ao errar: o da pergunta; senão o padrão do gameshow. Com "errarTiraPontos",
+  // o padrão passa a ser perder o mesmo tanto que ganharia acertando.
+  q.pontosErro = numeroOu(q.pontosErro, config.errarTiraPontos ? -q.pontos : config.pontosErroPadrao ?? 0);
   q.timer = numeroOu(q.timer, config.timerPadrao ?? 0);
   q.categoria = q.categoria || categoria;
   q.chave = chave;

@@ -165,6 +165,7 @@ function criarLigacoes(svg, itens, modo) {
  *   opcoes.textos   { categoria, valor } para os textos com {categoria}/{valor}
  *   opcoes.somenteVer, opcoes.textoCru (editor: mostra {categoria} em vez do nome)
  *   opcoes.aoPagar(item)  (jogo) caixa de pagamento: escolhe quem paga → { nome } ou null
+ *   opcoes.aoAlterarItem(id, mudancas)  (editor) mudança feita direto no palco (ex.: mira do zoom)
  * Devolve { elementos (Map id → caixa), revelar(), destruir(), teclaEspaco }.
  */
 export function montarCena(palco, pergunta, opcoes = {}) {
@@ -197,10 +198,20 @@ export function montarCena(palco, pergunta, opcoes = {}) {
         caixa.classList.add('mostrado-por-acao');
       }
       if (acao.tipo === 'revelar') controlesPorId.get(acao.alvo)?.abrir?.();
+    } else if (acao.tipo === 'revelarMais') {
+      controlesPorId.get(acao.alvo)?.revelarMais?.();
     }
   }
 
-  const ctx = { modo, textos, somenteVer, textoCru, grupos: pergunta?.grupos || [], ligacoes, aoPagar: opcoes.aoPagar, executarAcao };
+  // Imagens controladas por uma caixa de pagamento ("Revelar mais da imagem"): ficam sem botões.
+  const revelaPorPagamento = new Set(itens.filter((i) => i.tipo === 'pagar')
+    .flatMap((i) => (i.acoes || []).filter((a) => a.tipo === 'revelarMais' && a.alvo).map((a) => a.alvo)));
+
+  const ctx = {
+    modo, fase, textos, somenteVer, textoCru, grupos: pergunta?.grupos || [], ligacoes,
+    aoPagar: opcoes.aoPagar, executarAcao, revelaPorPagamento,
+    aoAlterarItem: opcoes.aoAlterarItem,   // (editor) um item muda algo direto no palco, ex.: a mira do zoom
+  };
 
   itens.forEach((item, indice) => {
     // No editor, a vista "pergunta" não mostra itens da resposta, e a vista "resposta"

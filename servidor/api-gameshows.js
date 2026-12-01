@@ -16,6 +16,7 @@
 //   POST   /api/gameshows/:id/media?nome=x    → envia um arquivo de mídia (corpo = o arquivo)
 //   DELETE /api/gameshows/:id/media/:nome     → apaga um arquivo de mídia
 //   DELETE /api/gameshows/:id                 → move a pasta para gameshows/_lixeira/ (dá para recuperar)
+//   POST   /api/gameshows/:id/renomear        → muda o nome da pasta  { novoId }
 //
 // Pastas que começam com "_" (ex.: _modelo) não aparecem na lista.
 // =====================================================================
@@ -103,10 +104,10 @@ function listarGameshows() {
     });
 }
 
-// Move uma pasta para a lixeira. No Windows, renomear falha (EPERM/EBUSY) se algum
+// Move (renomeia) uma pasta. No Windows, renomear falha (EPERM/EBUSY) se algum
 // programa estiver com a pasta aberta (Explorador, VS Code, antivírus...). Nesse caso,
-// copia para a lixeira e apaga a original, tentando de novo algumas vezes.
-function moverParaLixeira(origem, destino) {
+// copia para o destino e apaga a original, tentando de novo algumas vezes.
+function moverPasta(origem, destino) {
   try {
     fs.renameSync(origem, destino);
     return;
@@ -117,7 +118,7 @@ function moverParaLixeira(origem, destino) {
   try {
     fs.rmSync(origem, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   } catch (erro) {
-    throw new Error(`Copiei para a lixeira, mas não consegui apagar a pasta original (algum programa está usando ela?). Feche-a no Explorador/VS Code e tente de novo. Detalhe: ${erro.message}`);
+    throw new Error(`Copiei a pasta, mas não consegui apagar a original (algum programa está usando ela?). Feche-a no Explorador/VS Code e tente de novo. Detalhe: ${erro.message}`);
   }
 }
 
@@ -167,8 +168,17 @@ const rotas = [
     const lixeira = path.join(PASTA_GAMESHOWS, '_lixeira');
     fs.mkdirSync(lixeira, { recursive: true });
     const destino = path.join(lixeira, `${id}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
-    moverParaLixeira(pastaDo(id), destino);
+    moverPasta(pastaDo(id), destino);
     responderJson(res, 200, { ok: true, lixeira: path.relative(process.cwd(), destino) });
+  }],
+
+  ['POST', /^\/api\/gameshows\/([^/]+)\/renomear\/?$/, async (req, res, id) => {
+    const { novoId } = await lerJson(req);
+    if (!existe(id)) return responderJson(res, 404, { erro: 'Gameshow não encontrado: ' + id });
+    if (!idValido(novoId) || novoId.startsWith('_')) return responderJson(res, 400, { erro: 'Nome de pasta inválido: use só letras, números, - e _.' });
+    if (fs.existsSync(pastaDo(novoId))) return responderJson(res, 409, { erro: 'Já existe uma pasta gameshows/' + novoId });
+    moverPasta(pastaDo(id), pastaDo(novoId));
+    responderJson(res, 200, { ok: true, id: novoId });
   }],
 
   ['DELETE', /^\/api\/gameshows\/([^/]+)\/media\/([^/]+)$/, (req, res, id, nome) => {

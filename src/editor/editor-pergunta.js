@@ -32,7 +32,8 @@ export function previaPergunta(gameshowId, pergunta, textos) {
 /**
  * Abre o painel.
  *   ctx: { gameshowId, dados, pergunta (objeto do JSON, já com "itens"), titulo, categoria,
- *          rotulo (texto do valor), pontosPadrao, ehFinal, aoMudar(), aoApagar(), aoFechar() }
+ *          rotulo (texto do valor), pontosPadrao, ehFinal, aoMudar(), aoApagar(), aoFechar(),
+ *          aoMover(), aoDuplicar() (opcionais: botões para levar a pergunta a outro quadrado) }
  */
 export function abrirGaveta(ctx) {
   fecharGaveta();
@@ -47,6 +48,8 @@ export function abrirGaveta(ctx) {
     el('footer', { class: 'gaveta-rodape' },
       el('button', { class: 'botao principal', onclick: modificar }, '✎ Modificar pergunta'),
       el('button', { class: 'botao', onclick: () => testarPergunta(ctx) }, '▶ Testar esta pergunta'),
+      ctx.aoMover ? el('button', { class: 'botao', title: 'Mover para outro quadrado', onclick: () => { fechar(); ctx.aoMover(); } }, '⇄') : null,
+      ctx.aoDuplicar ? el('button', { class: 'botao', title: 'Duplicar em outro quadrado', onclick: () => { fechar(); ctx.aoDuplicar(); } }, '⧉') : null,
       !ehFinal ? el('button', { class: 'botao', title: 'Apagar pergunta', onclick: async () => {
         if (await confirmar('A pergunta deste quadrado será apagada (o quadrado fica vazio).', { titulo: 'Apagar pergunta?', sim: 'Apagar', perigo: true })) {
           ctx.aoApagar?.();
@@ -75,12 +78,19 @@ export function abrirGaveta(ctx) {
   }
 
   function desenhar() {
+    // Padrão de "Pontos ao errar" (vem da aba Geral)
+    const cfg = ctx.dados?.configuracoes || {};
+    const pontosDaPergunta = Number(pergunta.pontos ?? (ehFinal ? 0 : ctx.pontosPadrao) ?? 0);
+    const erroPadrao = cfg.errarTiraPontos ? -pontosDaPergunta : Number(cfg.pontosErroPadrao ?? 0);
+    const ajudaErro = cfg.errarTiraPontos
+      ? `Vazio = perde o mesmo que ganharia (${formatarPontos(erroPadrao)}), como definido na aba Geral. 0 = errar não muda nada.`
+      : 'Vazio = padrão da aba Geral. 0 = errar não muda nada. Negativo tira pontos (ex.: -300).';
     const pontuacao = ehFinal
       ? [
           { nome: 'categoria', rotulo: 'Tema da final (aparece antes da pergunta e em {categoria})', tipo: 'texto', padrao: 'Pergunta Final' },
           { nome: 'regra', rotulo: 'Regra', tipo: 'select', padrao: 'aposta', sempreGravar: true, opcoes: [['aposta', 'Apostas (cada jogador aposta)'], ['pontos_fixos', 'Pontos fixos']] },
           { nome: 'pontos', rotulo: 'Pontos por acertar', tipo: 'numero', mostrarSe: (p) => p.regra === 'pontos_fixos' },
-          { nome: 'pontosErro', rotulo: 'Pontos ao errar', tipo: 'numero', padrao: 0, ajuda: 'Use negativo para tirar pontos (ex.: -500).', mostrarSe: (p) => p.regra === 'pontos_fixos' },
+          { nome: 'pontosErro', rotulo: 'Pontos ao errar', tipo: 'numero', padrao: erroPadrao, ajuda: ajudaErro, mostrarSe: (p) => p.regra === 'pontos_fixos' },
           { nome: 'apostaMinima', rotulo: 'Aposta mínima', tipo: 'numero', padrao: 0, mostrarSe: (p) => p.regra !== 'pontos_fixos' },
           { nome: 'apostaMaxima', rotulo: 'Aposta máxima', tipo: 'numero', ajuda: 'Vazio = placar do jogador ou o maior valor do tabuleiro', mostrarSe: (p) => p.regra !== 'pontos_fixos' },
           { nome: 'timer', rotulo: 'Timer (segundos)', tipo: 'numero', padrao: 0, ajuda: '0 ou vazio = sem timer' },
@@ -88,7 +98,7 @@ export function abrirGaveta(ctx) {
       : [
           { nome: 'pontos', rotulo: 'Pontos por acertar', tipo: 'numero', padrao: ctx.pontosPadrao,
             ajuda: ctx.valorEhTexto ? `O valor da linha é texto ("${ctx.rotulo}"), então vazio = 0 pontos.` : `Vazio = valor da linha (${formatarPontos(ctx.pontosPadrao)})` },
-          { nome: 'pontosErro', rotulo: 'Pontos ao errar', tipo: 'numero', padrao: 0, ajuda: 'Vazio ou 0 = errar não muda nada. Negativo tira pontos (ex.: -300).' },
+          { nome: 'pontosErro', rotulo: 'Pontos ao errar', tipo: 'numero', padrao: erroPadrao, ajuda: ajudaErro },
           { nome: 'timer', rotulo: 'Timer (segundos)', tipo: 'numero', padrao: 0, ajuda: '0 ou vazio = sem timer' },
         ];
 

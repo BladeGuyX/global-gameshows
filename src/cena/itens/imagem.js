@@ -1,7 +1,15 @@
 // Item "imagem": mostra uma imagem, com efeito opcional que vai revelando aos
 // poucos (borrado, pixelado ou zoom). Ao revelar a resposta, fica nítida.
+//
+// Com efeito, a imagem começa PARADA. O apresentador usa os botões discretos:
+//   "▶ Começar" (depois vira Pausar/Continuar) e "＋ Revelar mais".
+// "semBotoes": true → sem esses botões (a imagem só fica nítida ao revelar a resposta).
+// Se uma caixa de pagamento tiver a ação "revelarMais" apontando para esta imagem,
+// os botões também somem: para revelar mais é preciso pagar.
 import { el } from '../../app.js';
 import { tocarSom } from '../../sons.js';
+
+const PASSO_REVELAR_MAIS = 0.2;   // quanto cada "Revelar mais" (ou pagamento) revela
 
 export default {
   nome: 'imagem',
@@ -13,16 +21,23 @@ export default {
     { nome: 'ajuste', rotulo: 'Encaixe', tipo: 'select', padrao: 'conter', opcoes: [['conter', 'Imagem inteira (conter)'], ['preencher', 'Preencher a caixa (corta)']] },
     { nome: 'moldura', rotulo: 'Com moldura', tipo: 'booleano' },
     { nome: 'efeito', rotulo: 'Efeito', tipo: 'select', padrao: 'nenhum', opcoes: [['nenhum', 'Nenhum (mostra direto)'], ['borrado', 'Borrado'], ['pixelado', 'Pixelado'], ['zoom', 'Zoom']] },
-    { nome: 'duracaoEfeito', rotulo: 'Segundos até ficar nítida', tipo: 'numero', padrao: 20, ajuda: '0 = só revela com o botão "Revelar mais"', mostrarSe: (i) => i.efeito && i.efeito !== 'nenhum' },
+    { nome: 'borraoInicial', rotulo: 'Quão borrada começa', tipo: 'numero', padrao: 4, passo: 0.5, ajuda: 'Maior = mais borrada (ex.: 1 = pouco, 8 = muito). Veja na vista "Pergunta".', mostrarSe: (i) => i.efeito === 'borrado' },
+    { nome: 'pixelsIniciais', rotulo: 'Quadradinhos no começo', tipo: 'numero', padrao: 10, passo: 1, ajuda: 'Quantos quadradinhos no lado maior da imagem. Menor = mais pixelada (ex.: 5 = muito, 40 = pouco).', mostrarSe: (i) => i.efeito === 'pixelado' },
     { nome: 'zoomInicial', rotulo: 'Zoom inicial (×)', tipo: 'numero', padrao: 6, mostrarSe: (i) => i.efeito === 'zoom' },
-    { nome: 'zoomFoco', rotulo: 'Ponto do zoom (x% y%)', tipo: 'texto', padrao: '50% 50%', ajuda: 'Ex.: "50% 80%" = centro, perto de baixo', mostrarSe: (i) => i.efeito === 'zoom' },
+    { nome: 'zoomFoco', rotulo: 'Ponto do zoom (x% y%)', tipo: 'texto', padrao: '50% 50%', ajuda: 'Arraste a mira 🎯 em cima da imagem (ou escreva, ex.: "50% 80%").', mostrarSe: (i) => i.efeito === 'zoom' },
+    { nome: 'semBotoes', rotulo: 'Sem os botões "Começar" e "Revelar mais"', tipo: 'booleano', ajuda: 'A imagem fica como começa até revelar a resposta.', mostrarSe: (i) => i.efeito && i.efeito !== 'nenhum' },
+    { nome: 'duracaoEfeito', rotulo: 'Segundos até ficar nítida (depois de "Começar")', tipo: 'numero', padrao: 20, ajuda: '0 = sem "Começar": só revela com o botão "Revelar mais"', mostrarSe: (i) => i.efeito && i.efeito !== 'nenhum' && !i.semBotoes },
   ],
   renderizar(caixa, item, ctx) {
     const efeito = ['borrado', 'pixelado', 'zoom'].includes(item.efeito) ? item.efeito : 'nenhum';
     const noJogo = ctx.modo === 'jogo';
     const duracao = Number(item.duracaoEfeito ?? 20);
-    let progresso = efeito === 'nenhum' || !noJogo || ctx.somenteVer ? 1 : 0;
+    // No jogo, começa no estado inicial do efeito. No editor, a vista "Pergunta" mostra como a
+    // imagem começa (borrada/pixelada); o zoom mostra a imagem inteira com a mira para ajustar.
+    const mostrarInicio = efeito !== 'nenhum' && (noJogo ? !ctx.somenteVer : ctx.fase === 'pergunta' && efeito !== 'zoom');
+    let progresso = mostrarInicio ? 0 : 1;
     let rodando = false;
+    let comecou = false;
     let quadro = null;
     let ultimo = 0;
 
@@ -33,21 +48,23 @@ export default {
       return {};
     }
     const img = el('img', { src: item.midiaUrl, alt: '', draggable: false });
-    const canvas = efeito === 'pixelado' && noJogo ? el('canvas') : null;
+    const canvas = efeito === 'pixelado' && progresso < 1 ? el('canvas') : null;
     // área (centraliza) > quadro (moldura que abraça a imagem e corta o zoom) > imagem
     const molduraImg = el('span', { class: 'it-imagem-quadro' }, canvas || img);
     moldura.append(el('div', { class: 'it-imagem-area' }, molduraImg));
     if (!noJogo && efeito !== 'nenhum') moldura.append(el('span', { class: 'it-selo' }, '✨ ' + efeito));
     img.addEventListener('error', () => moldura.replaceChildren(el('div', { class: 'it-vazio' }, 'Não achei a imagem: ' + item.midia)));
+    if (!noJogo && efeito === 'zoom') criarMira(molduraImg, item, ctx);
 
-    // Botões discretos do apresentador para controlar o efeito
+    // Botões discretos do apresentador (somem com "semBotoes" ou se uma caixa de pagamento controla a imagem)
+    const pagoRevela = ctx.revelaPorPagamento?.has(item.id);
     let botoes = null;
-    if (efeito !== 'nenhum' && noJogo && !ctx.somenteVer) {
+    if (efeito !== 'nenhum' && noJogo && !ctx.somenteVer && !item.semBotoes && !pagoRevela) {
       const pausa = el('button', { class: 'it-mini', onclick: (e) => { e.stopPropagation(); rodando ? pausar() : continuar(); } });
       botoes = el('div', { class: 'it-imagem-botoes' },
-        el('button', { class: 'it-mini', onclick: (e) => { e.stopPropagation(); tocarSom('clique'); definir(progresso + 0.2); } }, '＋ Revelar mais'),
-        duracao > 0 ? pausa : null);
-      botoes.atualizar = () => { pausa.textContent = rodando ? '❚❚ Pausar' : '▶ Continuar'; };
+        duracao > 0 ? pausa : null,
+        el('button', { class: 'it-mini', onclick: (e) => { e.stopPropagation(); revelarMais(); } }, '＋ Revelar mais'));
+      botoes.atualizar = () => { pausa.textContent = rodando ? '❚❚ Pausar' : comecou ? '▶ Continuar' : '▶ Começar'; };
       moldura.append(botoes);
     }
 
@@ -55,13 +72,16 @@ export default {
     let ultimoBloco = -1;
     function desenhar() {
       const p = Math.max(0, Math.min(1, progresso));
-      if (efeito === 'borrado') img.style.filter = noJogo ? `blur(${(1 - p) ** 1.5 * 4}cqh)` : '';
-      else if (efeito === 'zoom') {
+      if (efeito === 'borrado') {
+        const borrao = Math.max(0, Number(item.borraoInicial ?? 4));
+        img.style.filter = p < 1 ? `blur(${(1 - p) ** 1.5 * borrao}cqh)` : '';
+      } else if (efeito === 'zoom') {
         img.style.transformOrigin = item.zoomFoco || '50% 50%';
-        img.style.transform = `scale(${1 + (Number(item.zoomInicial || 6) - 1) * (1 - p) ** 2})`;
+        img.style.transform = p < 1 ? `scale(${1 + (Number(item.zoomInicial || 6) - 1) * (1 - p) ** 2})` : '';
       } else if (canvas && img.naturalWidth) {
         const maior = Math.max(img.naturalWidth, img.naturalHeight);
-        const bloco = Math.max(1, Math.round((maior / 10) * (1 - p) ** 2.2));
+        const quadradinhos = Math.max(1, Number(item.pixelsIniciais) || 10);
+        const bloco = Math.max(1, Math.round((maior / quadradinhos) * (1 - p) ** 2.2));
         if (bloco === ultimoBloco) return;
         ultimoBloco = bloco;
         canvas.width = img.naturalWidth;
@@ -80,6 +100,11 @@ export default {
       desenhar();
       if (progresso >= 1) { pausar(); botoes?.remove(); }
     }
+    function revelarMais() {
+      if (progresso >= 1) return;
+      tocarSom('clique');
+      definir(progresso + PASSO_REVELAR_MAIS);
+    }
     function passo(agora) {
       if (!rodando) return;
       definir(progresso + (agora - ultimo) / 1000 / duracao);
@@ -89,6 +114,7 @@ export default {
     function continuar() {
       if (duracao <= 0 || progresso >= 1) return;
       rodando = true;
+      comecou = true;
       ultimo = performance.now();
       quadro = requestAnimationFrame(passo);
       botoes?.atualizar();
@@ -101,13 +127,11 @@ export default {
 
     if (img.complete) desenhar(); else img.addEventListener('load', desenhar);
     desenhar();
-    // Itens que só aparecem na resposta começam o efeito ao aparecer
-    const inicio = noJogo && efeito !== 'nenhum' && item.fase !== 'resposta' ? setTimeout(continuar, 900) : null;
     botoes?.atualizar();
 
     return {
+      revelarMais,
       revelar() {
-        clearTimeout(inicio);
         pausar();
         botoes?.remove();
         const de = progresso;
@@ -120,7 +144,48 @@ export default {
         };
         requestAnimationFrame(anim);
       },
-      destruir() { clearTimeout(inicio); pausar(); },
+      destruir() { pausar(); },
     };
   },
 };
+
+/**
+ * Editor: mira 🎯 em cima da imagem para escolher o ponto do zoom, e um retângulo
+ * tracejado mostrando o pedaço que aparece no começo. Arrastar a mira muda "zoomFoco".
+ */
+function criarMira(quadroImg, item, ctx) {
+  const [fx, fy] = String(item.zoomFoco || '50% 50%').split(/\s+/).map((v) => parseFloat(v));
+  let x = Number.isFinite(fx) ? fx : 50;
+  let y = Number.isFinite(fy) ? fy : 50;
+  const area = el('span', { class: 'it-zoom-area' });
+  const mira = el('span', { class: 'it-mira' + (ctx.aoAlterarItem ? ' arrastavel' : ''), title: 'Arraste para escolher o ponto do zoom' });
+  quadroImg.append(area, mira);
+
+  function posicionar() {
+    const s = Math.max(1, Number(item.zoomInicial || 6));
+    // Com transform-origin no ponto (x, y), o pedaço visível no começo vai de x·(1 − 1/s) até lá + 100/s
+    Object.assign(area.style, { left: x * (1 - 1 / s) + '%', top: y * (1 - 1 / s) + '%', width: 100 / s + '%', height: 100 / s + '%' });
+    Object.assign(mira.style, { left: x + '%', top: y + '%' });
+  }
+  posicionar();
+  if (!ctx.aoAlterarItem) return;
+
+  mira.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();   // não arrasta o item inteiro
+    const rect = quadroImg.getBoundingClientRect();
+    const mover = (ev) => {
+      x = Math.round(Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100)));
+      y = Math.round(Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100)));
+      posicionar();
+    };
+    const soltar = () => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      ctx.aoAlterarItem(item.id, { zoomFoco: `${x}% ${y}%` });
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  });
+}

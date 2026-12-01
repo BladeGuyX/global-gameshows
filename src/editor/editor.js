@@ -81,6 +81,7 @@ async function desenharLista() {
     ),
     el('div', { class: 'editor-cartao-acoes' },
       el('button', { class: 'botao pequeno principal', onclick: () => editar(g.id) }, '✎ Editar'),
+      el('button', { class: 'botao pequeno', onclick: () => renomear(g) }, '✏ Renomear'),
       el('button', { class: 'botao pequeno', onclick: () => duplicar(g) }, '⧉ Duplicar'),
       el('button', { class: 'botao pequeno perigo-suave', onclick: () => apagar(g) }, '🗑 Apagar'),
       el('button', { class: 'botao pequeno', onclick: () => exportarZip(g.id) }, '⬇ Exportar .zip'),
@@ -170,6 +171,33 @@ async function duplicar(g) {
   } catch (erro) {
     avisar(erro.message, 'Não deu para duplicar');
   }
+}
+
+async function renomear(g) {
+  const campo = el('input', { class: 'campo', value: g.titulo, maxLength: 60 });
+  const temPasta = g.origem === 'pasta' || g.temNaPasta;
+  const modal = abrirModal({
+    titulo: 'Renomear gameshow',
+    conteudo: el('div', {},
+      el('label', { class: 'rotulo' }, 'Novo nome:'), campo,
+      el('p', { class: 'campo-ajuda' }, !temPasta || modoLocal
+        ? 'O nome da pasta (o "id" do gameshow) também muda para combinar com o novo nome. Uma partida salva deste gameshow é descartada.'
+        : 'No site só o nome mostrado muda (fica salvo neste navegador). A pasta continua gameshows/' + g.id + '.')),
+    botoes: [{ texto: 'Cancelar', valor: null }, { texto: 'Renomear', valor: true, classe: 'principal' }],
+  });
+  campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') modal.fechar(true); });
+  setTimeout(() => campo.select(), 50);
+  if (!(await modal.resultado)) return;
+  const titulo = campo.value.trim();
+  if (!titulo || titulo === g.titulo) return;
+  try {
+    const outros = (await armazem.listarTodos({ incluirOcultos: true })).map((x) => x.id).filter((x) => x !== g.id);
+    const idFinal = await armazem.renomear(g.id, titulo, criarId(titulo, outros));
+    if (idFinal !== g.id) apagarPartida(g.id);
+  } catch (erro) {
+    avisar(erro.message, 'Não deu para renomear');
+  }
+  desenharLista();
 }
 
 async function descartarEdicoes(g) {
@@ -352,7 +380,9 @@ function painelGeral() {
     el('h3', {}, 'Padrões para todas as perguntas'),
     montarCampos([
       { nome: 'timerPadrao', rotulo: 'Timer padrão (segundos)', tipo: 'numero', padrao: 0, ajuda: '0 = sem timer. Cada pergunta pode ter o seu.' },
-      { nome: 'pontosErroPadrao', rotulo: 'Pontos ao errar (padrão)', tipo: 'numero', padrao: 0, ajuda: '0 = errar não tira pontos. Ex.: -100 tira 100 de quem errar.' },
+      { nome: 'errarTiraPontos', rotulo: 'Errar tira os mesmos pontos que o acerto daria', tipo: 'booleano',
+        ajuda: 'Ex.: errar uma pergunta de 500 tira 500. Perguntas com "Pontos ao errar" próprio continuam valendo o delas.' },
+      { nome: 'pontosErroPadrao', rotulo: 'Pontos ao errar (padrão)', tipo: 'numero', padrao: 0, ajuda: '0 = errar não tira pontos. Ex.: -100 tira 100 de quem errar.', mostrarSe: (c) => !c.errarTiraPontos },
     ], dados.configuracoes, () => estado.marcarAlterado(), {}),
     el('h3', {}, 'Resumo'),
     el('p', { class: 'campo-ajuda' }, `${dados.categorias.length} categorias · ${(dados.valores || []).length} linhas · ${totalPerguntas} perguntas · pasta: gameshows/${estado.id}`),

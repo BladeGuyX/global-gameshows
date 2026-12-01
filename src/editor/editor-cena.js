@@ -113,7 +113,7 @@ export async function abrirEditorCena(ctx) {
     const comUrls = { ...pergunta, itens: pergunta.itens.map((i) => (i.midia ? { ...i, midiaUrl: urlMidia(ctx.gameshowId, i.midia) } : i)) };
     // montarCena usa os objetos recebidos; para as ligações seguirem os itens ao arrastar,
     // copiamos x/y/l/a de volta a cada movimento (veja mover()).
-    cena = montarCena(palco, comUrls, { modo: 'editor', fase, textos: ctx.textos });
+    cena = montarCena(palco, comUrls, { modo: 'editor', fase, textos: ctx.textos, aoAlterarItem });
     cena.copias = comUrls.itens;
     for (const [id, caixa] of cena.elementos) {
       caixa.addEventListener('pointerdown', (e) => iniciarArraste(e, id));
@@ -142,6 +142,18 @@ export async function abrirEditorCena(ctx) {
 
   let timerPalco = null;
   /** Redesenha o palco com um pequeno atraso (enquanto digita no painel). */
+  /** Mudança feita direto no palco por um item (ex.: arrastar a mira do zoom da imagem). */
+  function aoAlterarItem(id, mudancas) {
+    const item = itemPorId(id);
+    if (!item) return;
+    antesDeMudar();
+    Object.assign(item, mudancas);
+    selecionado = id;
+    mudou();
+    desenharPalco();
+    desenharPainel();
+  }
+
   function redesenharPalcoDepois() {
     clearTimeout(timerPalco);
     timerPalco = setTimeout(desenharPalco, 180);
@@ -340,8 +352,9 @@ export async function abrirEditorCena(ctx) {
     const opcoes = [
       ...listaDeItens().map((t) => ({ rotulo: t.rotulo, icone: t.icone, criar: () => ({ tipo: t.nome, ...t.criar() }) })),
       { separador: true },
-      { rotulo: 'Nome da categoria', icone: '🏷', criar: PRESETS.categoria },
-      { rotulo: 'Valor do quadrado', icone: '💯', criar: PRESETS.valor },
+      // categoria e valor continuam na tela depois de revelar
+      { rotulo: 'Nome da categoria', icone: '🏷', criar: () => ({ ...PRESETS.categoria(), fase: 'pergunta' }) },
+      { rotulo: 'Valor do quadrado', icone: '💯', criar: () => ({ ...PRESETS.valor(), fase: 'pergunta' }) },
       { rotulo: 'Texto de pergunta (grande)', icone: '❓', criar: () => PRESETS.pergunta('Nova pergunta') },
       { rotulo: 'Faixa "RESPOSTA"', icone: '🎗', criar: PRESETS.rotuloResposta },
       { rotulo: 'Texto de resposta (amarelo)', icone: '✅', criar: () => PRESETS.resposta('Resposta') },
@@ -362,8 +375,12 @@ export async function abrirEditorCena(ctx) {
     const l = novo.l ?? 30;
     const a = novo.a ?? 15;
     const item = completarItem({ x: Math.round((50 - l / 2) * 10) / 10, y: Math.round((50 - a / 2) * 10) / 10, ...novo, l, a });
-    // Itens criados na vista "Resposta" aparecem só na resposta
-    if (!novo.fase) item.fase = fase === 'resposta' ? 'resposta' : 'pergunta';
+    // O padrão de "Quando aparece" segue a vista em que o item foi colocado:
+    // vista "Pergunta" → só na pergunta (some ao revelar); vista "Resposta" → só na resposta.
+    if (!novo.fase) {
+      item.fase = fase === 'resposta' ? 'resposta' : 'pergunta';
+      if (fase === 'pergunta') item.esconderAoRevelar = true;
+    }
     if (fase === 'pergunta' && item.fase === 'resposta') trocarFaseSilencioso('resposta');
     if (item.tipo === 'ligar') prepararCaixaDeLigar(item);
     pergunta.itens.push(item);
@@ -466,6 +483,7 @@ export async function abrirEditorCena(ctx) {
       el('p', { class: 'campo-ajuda' }, fase === 'pergunta'
         ? 'Como a pergunta aparece ao abrir o quadrado. Itens "só na resposta" ficam escondidos aqui.'
         : 'Como fica depois de clicar em "Revelar resposta". Itens novos criados aqui aparecem só na resposta.'),
+      fase === 'pergunta' ? el('p', { class: 'campo-ajuda' }, 'Itens novos criados aqui aparecem só na pergunta (somem ao revelar). Dá para mudar em "Quando aparece".') : null,
       el('h4', {}, 'Itens'),
       el('div', { class: 'ec-lista-itens' }, visiveis.length
         ? [...visiveis].reverse().map((i) => el('button', { class: 'ec-item-linha', onclick: () => selecionar(i.id) },
@@ -519,7 +537,7 @@ export async function abrirEditorCena(ctx) {
 
     const aparece = el('select', { class: 'campo' },
       el('option', { value: 'sempre' }, 'Na pergunta (e continua na resposta)'),
-      el('option', { value: 'some' }, 'Na pergunta, mas some ao revelar'),
+      el('option', { value: 'some' }, 'Só na pergunta (some ao revelar)'),
       el('option', { value: 'resposta' }, 'Só na resposta'),
       el('option', { value: 'acao' }, 'Só quando uma caixa de pagamento mandar'));
     aparece.value = item.invisivel ? 'acao' : item.fase === 'resposta' ? 'resposta' : item.esconderAoRevelar ? 'some' : 'sempre';
@@ -552,6 +570,8 @@ export async function abrirEditorCena(ctx) {
       el('label', { class: 'rotulo' }, 'Quando aparece'),
       aparece,
       tipo ? montarCampos(tipo.campos || [], item, aoMudarCampo, { gameshowId: ctx.gameshowId }) : null,
+      item.tipo === 'imagem' && pergunta.itens.some((i) => i.tipo === 'pagar' && (i.acoes || []).some((ac) => ac.tipo === 'revelarMais' && ac.alvo === item.id))
+        ? el('p', { class: 'campo-ajuda' }, '💰 Esta imagem é revelada por uma caixa de pagamento (sem os botões Começar/Revelar mais).') : null,
       item.tipo === 'ligar' ? painelLigacoes(item) : null,
       item.tipo === 'pagar' ? painelAcoes(item) : null,
       el('h4', {}, 'Posição e tamanho'),
@@ -612,13 +632,28 @@ export async function abrirEditorCena(ctx) {
     const linhas = item.acoes.map((acao, n) => {
       const tipo = el('select', { class: 'campo' }, TIPOS_DE_ACAO.map(([v, r]) => el('option', { value: v }, r)));
       tipo.value = acao.tipo;
-      const candidatos = acao.tipo === 'revelar' ? outros.filter((i) => i.tipo === 'oculta') : acao.tipo === 'mostrar' ? outros.filter((i) => i.invisivel) : outros;
+      const candidatos = acao.tipo === 'revelar' ? outros.filter((i) => i.tipo === 'oculta')
+        : acao.tipo === 'mostrar' ? outros.filter((i) => i.invisivel)
+        : acao.tipo === 'revelarMais' ? outros.filter(imagemComEfeito)
+        : outros;
+      const vazio = { revelar: '(não há caixas ocultas)', mostrar: '(nenhum item invisível)', revelarMais: '(nenhuma imagem com efeito)' }[acao.tipo] || '(sem itens)';
       const alvo = el('select', { class: 'campo' },
-        el('option', { value: '' }, candidatos.length ? '— escolha o item —' : (acao.tipo === 'revelar' ? '(não há caixas ocultas)' : acao.tipo === 'mostrar' ? '(nenhum item invisível)' : '(sem itens)')),
+        el('option', { value: '' }, candidatos.length ? '— escolha o item —' : vazio),
         candidatos.map((i) => el('option', { value: i.id }, rotuloDoItem(i))));
       alvo.value = acao.alvo || '';
-      tipo.addEventListener('change', () => { antesDeMudar(); acao.tipo = tipo.value; acao.alvo = ''; mudou(); desenharPainel(); });
-      alvo.addEventListener('change', () => { antesDeMudar(); acao.alvo = alvo.value; mudou(); });
+      tipo.addEventListener('change', () => {
+        antesDeMudar();
+        acao.tipo = tipo.value;
+        acao.alvo = '';
+        // "Revelar mais": cada pagamento revela um pouco, então a caixa pode ser paga várias vezes
+        if (acao.tipo === 'revelarMais') {
+          item.repetir = true;
+          const imagens = outros.filter(imagemComEfeito);
+          if (imagens.length === 1) acao.alvo = imagens[0].id;
+        }
+        mudou(); desenharPalco(); desenharPainel();
+      });
+      alvo.addEventListener('change', () => { antesDeMudar(); acao.alvo = alvo.value; mudou(); desenharPalco(); });
       return el('div', { class: 'ec-acao' },
         el('span', { class: 'ec-acao-num' }, n + 1),
         el('div', { class: 'ec-acao-campos' }, tipo, alvo),
@@ -634,7 +669,12 @@ export async function abrirEditorCena(ctx) {
         mudou(); desenharPainel();
       } }, '+ Ação'),
       el('p', { class: 'campo-ajuda' }, 'Para "Mostrar item", marque no outro item: Quando aparece → "Só quando uma caixa de pagamento mandar".'),
+      el('p', { class: 'campo-ajuda' }, '"Revelar mais da imagem": a imagem perde os botões Começar/Revelar mais e cada pagamento revela um pouco.'),
     );
+  }
+
+  function imagemComEfeito(i) {
+    return i.tipo === 'imagem' && ['borrado', 'pixelado', 'zoom'].includes(i.efeito);
   }
 
   // ---------- Teclado ----------

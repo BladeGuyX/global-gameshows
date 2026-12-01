@@ -2,7 +2,9 @@
 // o jogador que paga o valor. Depois de pagar, executa as AÇÕES da caixa:
 //   "acoes": [ { "tipo": "revelar", "alvo": "<id de uma caixa oculta>" },
 //              { "tipo": "apagar",  "alvo": "<id de qualquer item>" },
-//              { "tipo": "mostrar", "alvo": "<id de um item que começa invisível>" } ]
+//              { "tipo": "mostrar", "alvo": "<id de um item que começa invisível>" },
+//              { "tipo": "revelarMais", "alvo": "<id de uma imagem com efeito>" } ]
+//   ("revelarMais": a imagem perde os botões Começar/Revelar mais; cada pagamento revela um pouco)
 // "valor": quanto custa · "repetir": true = pode ser paga mais de uma vez.
 import { el, formatarPontos } from '../../app.js';
 import { preencherTexto } from './texto.js';
@@ -11,6 +13,7 @@ export const TIPOS_DE_ACAO = [
   ['revelar', 'Revelar caixa oculta'],
   ['apagar', 'Apagar item'],
   ['mostrar', 'Mostrar item (que começa invisível)'],
+  ['revelarMais', 'Revelar mais da imagem (borrado/pixelado/zoom)'],
 ];
 
 export default {

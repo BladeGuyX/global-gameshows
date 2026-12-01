@@ -10,7 +10,8 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - Sem frameworks (nada de React/Vue). Sem dependências novas sem necessidade clara.
 - Todas as cores, fontes, tamanhos e durações ficam em variáveis CSS em `styles/tema.css`.
 - Tipos de ITEM ou quadrados especiais NOVOS: perguntar ao usuário antes de criar.
-- Commit git ao final de cada fase/mudança grande.
+- Ao terminar CADA mudança: commit + `git push` (publica o site), incluindo as mudanças que o usuário fez nos
+  arquivos de `gameshows/` (gameshows apagados/novos/editados) — pedido do usuário. Nunca commitar `_lixeira/`.
 
 ## Estrutura
 - `servidor/api-gameshows.js` — plugin do Vite: gera `gameshows/index.json` (com lista de mídias) e, só no
@@ -33,7 +34,14 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   conversão do formato antigo com "tipo" → itens; sem DOM, roda no Node), `itens/*.js` (texto, imagem,
   audio, video, multipla, ligar, oculta, pagar). A mesma `montarCena` é usada no jogo, no teste e no editor.
   Caixa de pagamento: `opcoes.aoPagar(item)` (telas/pergunta.js abre "quem paga" e registra no histórico com
-  tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar, alvo})` em montarCena.
+  tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar|revelarMais, alvo})` em montarCena.
+  `revelarMais` aponta para uma imagem com efeito: ela perde os botões e só revela pagando.
+- Imagem com efeito começa PARADA (botões "▶ Começar" → Pausar/Continuar e "＋ Revelar mais"); `semBotoes` tira os
+  botões; `borraoInicial` (borrado) e `pixelsIniciais` (pixelado) controlam o começo. No editor a mira do zoom usa `opcoes.aoAlterarItem`.
+- Editor visual: item novo na vista Pergunta → `esconderAoRevelar: true` ("só na pergunta"); na vista Resposta →
+  `fase: 'resposta'`. Exceção: presets de categoria e valor.
+- Tabuleiro do editor: arrastar quadrado = mover (troca), Ctrl = duplicar; botões ⇄/⧉ na gaveta.
+- Renomear gameshow: `armazem.renomear` + rota `POST /api/gameshows/:id/renomear` (muda a pasta).
 - `src/componentes/*.js` — placar, modal, ajuste de pontos, timer, `titulo-solo.js` (revelação do título).
 - `src/titulos.js` — títulos do modo solo: padrões, cálculo do máximo de pontos e escolha do título.
 - `src/especiais/*.js` — quadrados especiais (dobro, aposta, personalizado), registrados em `src/especiais/index.js`;
@@ -54,7 +62,8 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   Use `numeroDoValor`/`valorEhTexto` (migrar.js) e `rotuloDoValor` (carregador.js).
 - Nomes de arquivos, funções e campos do JSON em português, sem acento.
 - Chave de quadrado: `"<indiceCategoria>-<indiceLinha>"`; a final usa `"final"`.
-- `pontosErro` é o delta aplicado ao errar (negativo para tirar pontos; padrão 0).
+- `pontosErro` é o delta aplicado ao errar (negativo para tirar pontos; padrão 0). Com
+  `configuracoes.errarTiraPontos`, o padrão vira `-pontos` (o `pontosErro` da própria pergunta ainda vale).
 - `abrirPergunta(pergunta, opcoes)` aceita `regrasPontuacao: [{jogadorId, acerto, erro}]` para regras
   especiais (aposta, final) — use isso em vez de criar outro painel de pontuação.
 - Apostas (especial e final): teto = maior entre o placar do jogador e o maior valor do tabuleiro,
@@ -86,5 +95,6 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - Controles do apresentador (revelar, pontuar) devem ser pequenos e discretos; a pergunta cobre o tabuleiro todo.
 
 ## Cuidados
-- Pastas em `gameshows/` que não são o exemplo podem ser do usuário (testes dele): não apagar nem commitar
-  sem perguntar.
+- Pastas em `gameshows/` são do usuário: não apagar sem perguntar. Publicar as mudanças dele faz parte de
+  terminar uma mudança (veja Regras principais); se algo parecer contraditório (ex.: ele diz que apagou e a
+  pasta ainda existe), pergunte antes.

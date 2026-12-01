@@ -81,14 +81,22 @@ Outros comandos:
 
 Na tela inicial: **✎ Editor de gameshows**.
 
-**Na lista:** + Novo gameshow · Importar (.zip ou .json) · Editar · Duplicar · Apagar · Exportar .zip.
+**Na lista:** + Novo gameshow · Importar (.zip ou .json) · Editar · Renomear · Duplicar · Apagar · Exportar .zip.
+
+**Renomear** muda o nome do gameshow e, quando dá, também o nome da pasta (`gameshows/<nome>`): no `npm run dev`
+e nos gameshows salvos só no navegador. No site, um gameshow publicado só muda o nome mostrado (salvo neste navegador).
 
 **Editando um gameshow (abas):**
 - **Tabuleiro** — renomeie categorias, mova (◀ ▶), adicione/apague categorias e linhas, mude os valores
   (pode ser número, como `500`, ou texto, como `???` — texto vale **0 pontos**, a não ser que a pergunta tenha pontos próprios).
   Clique num quadrado para abrir o painel da pergunta. Quadrados com algo faltando mostram ⚠.
+  **Mover / duplicar perguntas:** arraste um quadrado para outro (se já tiver pergunta lá, as duas trocam de lugar);
+  segure **Ctrl** ao soltar para **duplicar**. Ou use os botões **⇄** (mover) e **⧉** (duplicar) do painel da pergunta
+  e depois clique no quadrado de destino (Esc cancela).
 - **Pergunta final** — editar, testar ou remover.
-- **Geral** — nome, descrição, timer padrão e pontos ao errar padrão.
+- **Geral** — nome, descrição, timer padrão e pontos ao errar padrão. A opção **"Errar tira os mesmos pontos que o
+  acerto daria"** faz quem erra perder o valor da pergunta (ex.: errar uma de 500 tira 500); perguntas com
+  *Pontos ao errar* próprio continuam valendo o delas.
 - **Tema e sons** — cores, fontes e fundo (com prévia) e sons personalizados.
 - **Títulos (solo)** — títulos do modo solo deste gameshow (veja a seção 9).
 - **Mídias** — enviar, ver onde cada arquivo é usado e apagar.
@@ -110,7 +118,8 @@ Ao clicar num quadrado, abre um **painel lateral** com: pontos, pontos ao errar,
 - O **painel da direita** mostra tudo do item selecionado: texto, estilo, tamanho da letra, cores, fonte,
   alinhamento, posição/tamanho exatos, *quando aparece*, e os campos próprios de cada item.
 - **❓ Pergunta / ✅ Resposta** no topo alterna a vista: como a pergunta aparece ao abrir, e como fica depois de revelar.
-  Itens adicionados na vista *Resposta* aparecem só na resposta.
+  Itens adicionados na vista *Pergunta* aparecem **só na pergunta** (somem ao revelar) e os adicionados na vista
+  *Resposta* aparecem **só na resposta** — dá para mudar em *Quando aparece*. (Nome da categoria e valor continuam na tela.)
 - Teclado: **setas** movem (Shift = mais rápido), **Delete** apaga, **Ctrl+D** duplica, **Ctrl+Z / Ctrl+Y** desfaz/refaz, **Esc** solta a seleção.
 - Tudo que já vem pronto (nome da categoria, valor, "RESPOSTA"...) também é um item: dá para mover, mudar, apagar.
 
@@ -193,6 +202,7 @@ Exemplo mínimo:
 | `categorias` | Lista de colunas: `{ "nome": "...", "perguntas": [ ... ] }` — a 1ª pergunta é a da 1ª linha, etc. Use `null` para deixar um quadrado vazio |
 | `configuracoes.timerPadrao` | Timer (s) de todas as perguntas que não definirem o seu. `0` = sem timer |
 | `configuracoes.pontosErroPadrao` | Pontos ao errar, para todas as perguntas. `0` = errar não tira nada |
+| `configuracoes.errarTiraPontos` | `true` = errar tira o mesmo que o acerto daria (no lugar de `pontosErroPadrao`). O `pontosErro` da pergunta ainda vale |
 | `final` | A pergunta final (seção 8) |
 | `tema` / `sons` | Visual e sons do gameshow (seção 10) |
 | `titulosSolo` / `pontuacaoMaxima` | Títulos do modo solo (seção 9) |
@@ -240,7 +250,15 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 { "tipo": "imagem", "midia": "media/personagem.png", "efeito": "pixelado", "duracaoEfeito": 20, "x": 25, "y": 27, "l": 50, "a": 40 }
 ```
 - `efeito`: `nenhum`, `borrado`, `pixelado` ou `zoom` (vai ficando nítida; ao revelar a resposta fica nítida na hora).
-- `duracaoEfeito` (s; `0` = só com o botão *Revelar mais*), `zoomInicial`, `zoomFoco` (ex.: `"50% 80%"`).
+- A imagem com efeito **começa parada**. O apresentador tem dois botões discretos: **▶ Começar** (depois vira
+  Pausar/Continuar) e **＋ Revelar mais** (revela um pedaço de cada vez).
+- `duracaoEfeito` (s até ficar nítida depois de *Começar*; `0` = sem *Começar*, só *Revelar mais*).
+- `borraoInicial` (borrado: quão borrada começa, padrão `4`) · `pixelsIniciais` (pixelado: quantos quadradinhos no lado
+  maior no começo, padrão `10` — menor = mais pixelada). No editor, a vista *Pergunta* mostra como a imagem começa.
+- `zoomInicial` e `zoomFoco` (ex.: `"50% 80%"`). No editor dá para **arrastar a mira 🎯** em cima da imagem; o retângulo
+  tracejado mostra o pedaço que aparece no começo.
+- `semBotoes: true` tira os botões *Começar* e *Revelar mais* (a imagem fica como começa até revelar a resposta).
+  Para revelar **só pagando**, use uma caixa de pagamento com a ação `revelarMais` (veja `pagar`).
 - `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: false` tira a borda.
 
 ### `audio` e `video`
@@ -289,7 +307,9 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 - `acoes` (executadas depois de pagar, em ordem):
   - `revelar` — abre uma caixa oculta (`alvo` = id dela);
   - `apagar` — faz qualquer item sumir;
-  - `mostrar` — faz aparecer um item que está com `"invisivel": true`.
+  - `mostrar` — faz aparecer um item que está com `"invisivel": true`;
+  - `revelarMais` — revela um pouco mais de uma imagem com efeito (`alvo` = id da imagem). Essa imagem fica **sem**
+    os botões *Começar* e *Revelar mais*: só revela pagando (o editor já marca `repetir: true` para pagar várias vezes).
 - `repetir: true` permite pagar mais de uma vez (senão a caixa fica "paga").
 
 ---
