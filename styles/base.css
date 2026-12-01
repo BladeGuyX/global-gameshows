@@ -1,0 +1,118 @@
+/* Estilos gerais: página, botões, campos, modais. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: var(--tam-texto);
+}
+
+#fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--imagem-fundo) center / cover no-repeat,
+    radial-gradient(ellipse at 50% 0%, var(--cor-fundo-2), var(--cor-fundo) 70%);
+}
+
+#tela {
+  position: fixed;
+  inset: 0 0 var(--altura-placar) 0;
+  overflow: auto;
+}
+body[data-tela='inicio'] #tela,
+body[data-tela='editor'] #tela,
+body[data-tela='resultado'] #tela { bottom: 0; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.55em 1.1em;
+  border: 2px solid var(--cor-borda);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 700;
+  transition: transform var(--duracao-rapida), background var(--duracao-rapida), border-color var(--duracao-rapida);
+}
+.botao:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+.botao:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+.botao.principal { background: var(--cor-primaria); border-color: transparent; }
+.botao.principal:hover:not(:disabled) { filter: brightness(1.12); background: var(--cor-primaria); }
+.botao.secundario { border-color: var(--cor-secundaria); color: var(--cor-secundaria); }
+.botao.perigo { background: var(--cor-erro); }
+.botao.grande { font-size: 1.2em; padding: 0.7em 1.6em; }
+.botao.pequeno { font-size: 0.85em; padding: 0.35em 0.8em; }
+.botao.positivo { color: var(--cor-acerto); }
+.botao.negativo { color: var(--cor-erro); }
+
+.botao-icone {
+  border: none;
+  background: transparent;
+  font-size: 1.2em;
+  opacity: 0.7;
+  padding: 0.2em 0.5em;
+  border-radius: 8px;
+}
+.botao-icone:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+
+/* ---------- Campos ---------- */
+.campo {
+  font: inherit;
+  color: var(--cor-texto);
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--cor-borda);
+  border-radius: 10px;
+  padding: 0.45em 0.7em;
+  outline: none;
+  width: 100%;
+}
+.campo:focus { border-color: var(--cor-primaria); }
+.rotulo { display: block; font-size: 0.85em; color: var(--cor-texto-suave); margin: 0.6em 0 0.3em; }
+
+.positivo { color: var(--cor-acerto); }
+.negativo { color: var(--cor-erro); }
+
+/* ---------- Modal ---------- */
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity var(--duracao-rapida);
+}
+.modal-fundo.visivel { opacity: 1; }
+.modal {
+  min-width: min(90vw, 420px);
+  max-width: min(92vw, 640px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.4em 1.6em;
+  border-radius: var(--raio);
+  background: var(--cor-painel);
+  border: 2px solid var(--cor-borda);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  font-size: max(15px, var(--tam-texto));
+}
+.modal-titulo { margin: 0 0 0.6em; font-family: var(--fonte-titulo); letter-spacing: 0.03em; }
+.modal-botoes { display: flex; gap: 0.6em; justify-content: flex-end; margin-top: 1.2em; }
+
+/* Ajuste manual de pontos */
+.ajuste-jogador { font-size: 1.3em; font-weight: 800; color: var(--cor-jogador); }
+.ajuste-visor { font-size: 1.6em; margin: 0.3em 0; }
+.ajuste-rapidos { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.7em; }
+
+.escondido { display: none !important; }

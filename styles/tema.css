@@ -1,0 +1,54 @@
+/* =====================================================================
+   TEMA — todas as cores, fontes, tamanhos e durações do app.
+   Mude os valores aqui para alterar o visual de TODOS os gameshows.
+   Cada gameshow também pode trocar algumas destas cores no campo "tema"
+   do gameshow.json (veja o README).
+   ===================================================================== */
+:root {
+  /* ---------- Cores principais ---------- */
+  --cor-primaria: #ff2e63;          /* destaque principal (botões, bordas) */
+  --cor-secundaria: #ffd23f;        /* destaque secundário (valores, estrelas) */
+  --cor-fundo: #0d0a1f;             /* fundo da página */
+  --cor-fundo-2: #261447;           /* segunda cor do gradiente de fundo */
+  --cor-texto: #ffffff;
+  --cor-texto-suave: #b9b3d6;
+  --cor-painel: rgba(20, 14, 45, 0.85);
+  --cor-borda: rgba(255, 255, 255, 0.14);
+
+  /* ---------- Tabuleiro ---------- */
+  --cor-quadrado: #3a1c8c;          /* quadrado disponível */
+  --cor-quadrado-usado: #17122b;    /* quadrado já respondido */
+  --cor-categoria: #ffffff;         /* fundo dos títulos de categoria */
+  --cor-texto-categoria: #120b2e;
+
+  /* ---------- Estados ---------- */
+  --cor-acerto: #2fe07a;
+  --cor-erro: #ff4d4d;
+  --cor-aviso: #ffb020;
+
+  /* ---------- Fontes ---------- */
+  --fonte-titulo-reserva: 'Impact', 'Arial Black', sans-serif;
+  --fonte-texto-reserva: 'Segoe UI', system-ui, sans-serif;
+  --fonte-titulo: var(--fonte-titulo-reserva);
+  --fonte-texto: var(--fonte-texto-reserva);
+
+  /* ---------- Tamanhos ----------
+     --u é a "unidade" da tela: cresce com a janela mas respeita 16:9.
+     Quase todos os tamanhos são múltiplos dela. */
+  --u: min(1vw, 1.7778vh);
+  --tam-texto: calc(var(--u) * 1.6);
+  --tam-categoria: calc(var(--u) * 1.55);
+  --tam-valor: calc(var(--u) * 3.6);
+  --tam-pergunta: calc(var(--u) * 3.2);
+  --tam-resposta: calc(var(--u) * 2.8);
+  --raio: calc(var(--u) * 1.1);
+  --espaco: calc(var(--u) * 1.2);
+  --altura-placar: calc(var(--u) * 5.2);
+
+  /* ---------- Animações ---------- */
+  --duracao-rapida: 150ms;
+  --duracao-media: 350ms;
+  --duracao-lenta: 700ms;
+
+  --imagem-fundo: none;             /* imagem de fundo do gameshow (opcional) */
+}

@@ -1,0 +1,77 @@
+/* Tela inicial */
+.inicio {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espaco) * 1.5);
+  padding: calc(var(--espaco) * 2) calc(var(--espaco) * 3);
+  font-size: max(14px, var(--tam-texto));
+}
+.inicio.carregando, .inicio.erro-geral { align-items: center; justify-content: center; }
+
+.inicio-cabecalho { text-align: center; }
+.logo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(40px, calc(var(--u) * 7), 120px);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+}
+.logo-a { color: var(--cor-secundaria); display: block; font-size: 0.55em; }
+.logo-b { color: var(--cor-texto); }
+
+.inicio-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--espaco) * 2);
+  flex: 1;
+}
+@media (max-width: 800px) { .inicio-colunas { grid-template-columns: 1fr; } }
+
+.painel {
+  background: var(--cor-painel);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.2em 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.painel h2 { margin: 0; font-family: var(--fonte-titulo); letter-spacing: 0.03em; color: var(--cor-secundaria); }
+
+.lista-gameshows { display: flex; flex-direction: column; gap: 0.6em; }
+.cartao-gameshow {
+  --cor-cartao: var(--cor-primaria);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.8em 1em;
+  border-radius: 12px;
+  border: 2px solid var(--cor-borda);
+  border-left: 8px solid var(--cor-cartao);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background var(--duracao-rapida), transform var(--duracao-rapida);
+}
+.cartao-gameshow:hover { background: rgba(255, 255, 255, 0.09); }
+.cartao-gameshow.selecionado { border-color: var(--cor-cartao); background: rgba(255, 255, 255, 0.12); transform: translateX(6px); }
+.cartao-titulo { font-weight: 800; font-size: 1.15em; }
+.cartao-descricao { color: var(--cor-texto-suave); font-size: 0.9em; }
+.cartao-pasta { color: var(--cor-texto-suave); font-size: 0.75em; opacity: 0.7; font-family: monospace; }
+.cartao-erro { color: var(--cor-erro); font-size: 0.85em; }
+
+.lista-jogadores { display: flex; flex-direction: column; gap: 0.6em; }
+.linha-jogador { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; }
+.linha-jogador .campo { flex: 1; min-width: 140px; border-color: var(--cor-jogador); }
+.linha-jogador-bolinha { width: 1em; height: 1em; border-radius: 50%; background: var(--cor-jogador); box-shadow: 0 0 12px var(--cor-jogador); }
+.cores { display: flex; gap: 0.25em; }
+.cor { width: 1.4em; height: 1.4em; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+.cor.escolhida { border-color: #fff; transform: scale(1.15); }
+
+.inicio-acoes { margin-top: auto; display: flex; gap: 0.8em; flex-wrap: wrap; justify-content: flex-end; }
+.inicio-acoes .botao small { display: block; font-size: 0.6em; font-weight: 400; opacity: 0.8; }
+.inicio-acoes .botao.secundario { flex-direction: column; }
+
+.inicio-rodape { display: flex; justify-content: space-between; align-items: center; gap: 1em; flex-wrap: wrap; }
+.dica { color: var(--cor-texto-suave); font-size: 0.85em; }
+.vazio { color: var(--cor-texto-suave); }

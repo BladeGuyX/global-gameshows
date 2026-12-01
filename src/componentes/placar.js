@@ -1,0 +1,102 @@
+// =====================================================================
+// Placar: barra discreta no rodapé com os pontos de cada jogador,
+// botão de desfazer e menu da partida (reiniciar / sair).
+// Clique no nome de um jogador para ajustar os pontos manualmente.
+// =====================================================================
+import { app, el, formatarPontos, irPara } from '../app.js';
+import { aoMudar, partidaAtual, desfazer, reiniciarPartida } from '../estado.js';
+import { abrirAjustePontos } from './ajuste-pontos.js';
+import { confirmar } from './modal.js';
+import { alternarTelaCheia } from '../atalhos.js';
+import { tocarSom } from '../sons.js';
+
+let raiz = null;
+
+export function iniciarPlacar(container) {
+  raiz = container;
+  aoMudar((partida, detalhe) => renderizar(detalhe));
+}
+
+export function mostrarPlacar(visivel) {
+  raiz?.classList.toggle('escondido', !visivel);
+  if (visivel) renderizar();
+}
+
+function renderizar(detalhe = {}) {
+  const partida = partidaAtual();
+  if (!raiz) return;
+  if (!partida) { raiz.replaceChildren(); return; }
+
+  const lider = Math.max(...partida.jogadores.map((j) => j.pontos));
+  const jogadores = partida.jogadores.map((j) => {
+    const chip = el('button', {
+      class: 'placar-jogador' + (j.pontos === lider && lider > 0 && partida.jogadores.length > 1 ? ' lider' : ''),
+      style: { '--cor-jogador': j.cor },
+      title: 'Clique para ajustar os pontos',
+      'data-jogador': j.id,
+      onclick: () => abrirAjustePontos(j.id),
+    },
+      el('span', { class: 'placar-nome' }, j.nome),
+      el('span', { class: 'placar-pontos' + (j.pontos < 0 ? ' negativo' : '') }, formatarPontos(j.pontos)),
+    );
+    // Animação "+500" / "-300" flutuando quando os pontos mudam.
+    const alteracao = detalhe.alteracoes?.find((a) => a.jogadorId === j.id);
+    if (alteracao) {
+      chip.classList.add(alteracao.delta > 0 ? 'ganhou' : 'perdeu');
+      chip.append(el('span', { class: 'placar-delta ' + (alteracao.delta > 0 ? 'positivo' : 'negativo') },
+        (alteracao.delta > 0 ? '+' : '') + formatarPontos(alteracao.delta)));
+    }
+    return chip;
+  });
+
+  const podeDesfazer = partida.historico.length > 0;
+  const ultima = partida.historico.at(-1);
+  const botaoDesfazer = el('button', {
+    class: 'placar-acao',
+    disabled: !podeDesfazer,
+    title: podeDesfazer ? 'Desfazer: ' + ultima.descricao : 'Nada para desfazer',
+    onclick: () => { if (desfazer()) tocarSom('desfazer'); },
+  }, '↶ Desfazer');
+
+  const botaoMenu = el('button', { class: 'placar-acao', title: 'Menu da partida', onclick: abrirMenu }, '☰');
+
+  raiz.replaceChildren(
+    el('div', { class: 'placar-jogadores' }, jogadores),
+    el('div', { class: 'placar-acoes' }, botaoDesfazer, botaoMenu),
+  );
+}
+
+async function abrirMenu(evento) {
+  const existente = document.querySelector('.menu-partida');
+  if (existente) { existente.remove(); return; }
+  const menu = el('div', { class: 'menu-partida' },
+    el('button', { onclick: () => { fecharMenu(); alternarTelaCheia(); } }, '⛶ Tela cheia (F)'),
+    el('button', { onclick: async () => {
+      fecharMenu();
+      if (await confirmar('Todos os pontos e quadrados usados serão zerados. Os jogadores continuam os mesmos.', { titulo: 'Reiniciar partida?', sim: 'Reiniciar', perigo: true })) {
+        reiniciarPartida();
+        irPara('tabuleiro');
+      }
+    } }, '⟲ Reiniciar partida'),
+    el('button', { onclick: async () => {
+      fecharMenu();
+      if (app.telaAtual === 'inicio' || await confirmar('O progresso continua salvo e você pode continuar depois pela tela inicial.', { titulo: 'Voltar ao início?', sim: 'Voltar' })) {
+        irPara('inicio');
+      }
+    } }, '⌂ Tela inicial'),
+  );
+  document.body.append(menu);
+  const r = evento.currentTarget.getBoundingClientRect();
+  menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+  menu.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+  setTimeout(() => document.addEventListener('mousedown', fecharForaDoMenu), 0);
+}
+
+function fecharForaDoMenu(e) {
+  if (!e.target.closest('.menu-partida')) fecharMenu();
+}
+
+function fecharMenu() {
+  document.querySelector('.menu-partida')?.remove();
+  document.removeEventListener('mousedown', fecharForaDoMenu);
+}

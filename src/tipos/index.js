@@ -1,0 +1,32 @@
+// =====================================================================
+// REGISTRO DE TIPOS DE PERGUNTA
+//
+// Cada tipo é um arquivo nesta pasta que exporta um objeto:
+//   {
+//     nome: 'texto',                 // valor do campo "tipo" no JSON
+//     rotulo: 'Texto',               // nome bonito (aparece no editor)
+//     renderizar(area, pergunta, ctx) {
+//        // desenha o conteúdo extra da pergunta dentro de "area"
+//        // (o texto da pergunta e a resposta já são desenhados pela tela de pergunta)
+//        return {
+//          revelar() {},             // opcional: chamado quando a resposta é revelada
+//          destruir() {},            // opcional: limpar (parar áudio, timers...)
+//        };
+//     },
+//   }
+//
+// Para criar um tipo novo: crie o arquivo e adicione-o na lista abaixo.
+// =====================================================================
+import texto from './texto.js';
+
+const TIPOS = [texto];
+
+const mapa = new Map(TIPOS.map((t) => [t.nome, t]));
+
+export function obterTipo(nome) {
+  return mapa.get(nome) || mapa.get('texto');
+}
+
+export function listaDeTipos() {
+  return TIPOS;
+}

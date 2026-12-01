@@ -1,0 +1,79 @@
+{
+  "titulo": "Gameshow de Anime — Exemplo",
+  "descricao": "Gameshow de teste com um exemplo de cada tipo de pergunta.",
+  "valores": [100, 300, 500, 700, 1000],
+  "configuracoes": {
+    "timerPadrao": 0,
+    "pontosErroPadrao": 0
+  },
+  "categorias": [
+    {
+      "nome": "Títulos, títulos e mais títulos",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Qual o nome do primeiro e último episódio de Jojo?", "resposta": "(resposta placeholder) — Primeiro: \"Dio, o Invasor\"" },
+        { "tipo": "texto", "pergunta": "Qual anime tem o título completo \"Shingeki no Kyojin\"?", "resposta": "Attack on Titan" },
+        { "tipo": "texto", "pergunta": "Qual o título do primeiro episódio de Naruto?", "resposta": "\"Enter: Naruto Uzumaki!\"" },
+        { "tipo": "texto", "pergunta": "Qual o nome original em japonês de \"Fullmetal Alchemist\"?", "resposta": "Hagane no Renkinjutsushi" },
+        { "tipo": "texto", "pergunta": "Qual anime tem o subtítulo \"Brotherhood\"?", "resposta": "Fullmetal Alchemist: Brotherhood" }
+      ]
+    },
+    {
+      "nome": "Preste atenção",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "De que cor é o cabelo do Goku quando ele vira Super Saiyajin pela primeira vez?", "resposta": "Dourado / Loiro" },
+        { "tipo": "texto", "pergunta": "Quantas espadas o Zoro usa no estilo principal dele?", "resposta": "Três (Santoryu)" },
+        { "tipo": "texto", "pergunta": "Qual o número do uniforme do Hinata em Haikyuu!! (Karasuno)?", "resposta": "10" },
+        { "tipo": "texto", "pergunta": "Qual a cor do Death Note na capa?", "resposta": "Preto" },
+        { "tipo": "texto", "pergunta": "Quantas caudas tem a Kurama?", "resposta": "Nove" }
+      ]
+    },
+    {
+      "nome": "1 + 1",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Naruto + Sasuke = ?", "resposta": "Time 7 (placeholder)" },
+        { "tipo": "texto", "pergunta": "Quantos irmãos Elric existem em Fullmetal Alchemist?", "resposta": "Dois (Edward e Alphonse)" },
+        { "tipo": "texto", "pergunta": "Goku + Vegeta (fusão com brincos) = ?", "resposta": "Vegito" },
+        { "tipo": "texto", "pergunta": "Goku + Vegeta (dança da fusão) = ?", "resposta": "Gogeta" },
+        { "tipo": "texto", "pergunta": "Quantos Pilares (Hashira) existem em Demon Slayer?", "resposta": "Nove" }
+      ]
+    },
+    {
+      "nome": "Use o cérebro",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Em Death Note, qual o verdadeiro nome do L?", "resposta": "L Lawliet" },
+        { "tipo": "texto", "pergunta": "Qual o nome do estúdio que animou Attack on Titan nas temporadas 1 a 3?", "resposta": "Wit Studio" },
+        { "tipo": "texto", "pergunta": "Em que ano estreou o anime de Cowboy Bebop?", "resposta": "1998" },
+        { "tipo": "texto", "pergunta": "Qual a Lei da Troca Equivalente?", "resposta": "Para obter algo, é preciso perder algo de igual valor." },
+        { "tipo": "texto", "pergunta": "Qual o nome do criador de One Piece?", "resposta": "Eiichiro Oda" }
+      ]
+    },
+    {
+      "nome": "Opiniões",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "Qual o melhor opening de todos os tempos? Defenda em 30 segundos!", "resposta": "Qualquer resposta bem defendida vale!" },
+        { "tipo": "texto", "pergunta": "Qual personagem você salvaria de um destino trágico?", "resposta": "Opinião — o apresentador decide." },
+        { "tipo": "texto", "pergunta": "Qual anime merecia uma segunda temporada?", "resposta": "Opinião — o apresentador decide." },
+        { "tipo": "texto", "pergunta": "Qual o vilão mais bem escrito?", "resposta": "Opinião — o apresentador decide." },
+        { "tipo": "texto", "pergunta": "Qual anime você mostraria para quem nunca viu anime?", "resposta": "Opinião — o apresentador decide." }
+      ]
+    },
+    {
+      "nome": "Livro de colorir",
+      "perguntas": [
+        { "tipo": "texto", "pergunta": "De que cor é o chapéu do Luffy?", "resposta": "Amarelo (palha) com faixa vermelha" },
+        { "tipo": "texto", "pergunta": "De que cor são os olhos do Sharingan?", "resposta": "Vermelhos" },
+        { "tipo": "texto", "pergunta": "De que cor é o cabelo da Nezuko nas pontas?", "resposta": "Laranja / Rosado" },
+        { "tipo": "texto", "pergunta": "De que cor é a armadura do Alphonse?", "resposta": "Cinza (metal)" },
+        { "tipo": "texto", "pergunta": "De que cor é o haori do Tanjiro?", "resposta": "Xadrez verde e preto" }
+      ]
+    }
+  ],
+  "final": {
+    "tipo": "texto",
+    "regra": "pontos_fixos",
+    "pontos": 2000,
+    "categoria": "Pergunta Final",
+    "pergunta": "Cite 5 animes que tenham mais de 500 episódios.",
+    "resposta": "Ex.: One Piece, Naruto (somando), Detective Conan, Doraemon, Sazae-san, Pokémon..."
+  }
+}

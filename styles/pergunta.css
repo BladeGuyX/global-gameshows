@@ -1,0 +1,92 @@
+/* Tela de pergunta (por cima do tabuleiro) */
+.pergunta-overlay {
+  position: fixed;
+  inset: 0 0 var(--altura-placar) 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco);
+  background: rgba(5, 3, 15, 0.7);
+  opacity: 0;
+  transition: opacity var(--duracao-media);
+}
+.pergunta-overlay.aberta { opacity: 1; }
+
+.pergunta-cartao {
+  width: min(100%, calc(var(--u) * 96));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--raio) * 1.5);
+  background: linear-gradient(160deg, var(--cor-fundo-2), var(--cor-fundo));
+  border: 3px solid var(--cor-primaria);
+  overflow: hidden;
+  transform-origin: var(--origem-x, 50%) var(--origem-y, 50%);
+  transform: scale(0.2);
+  transition: transform var(--duracao-media);
+}
+.pergunta-overlay.aberta .pergunta-cartao { transform: scale(1); }
+.pergunta-overlay.fechando { opacity: 0; }
+
+.pergunta-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.6em 1.2em;
+  background: var(--cor-primaria);
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 2);
+}
+.pergunta-categoria { flex: 1; }
+.pergunta-valor { color: var(--cor-secundaria); font-size: 1.2em; }
+
+.pergunta-corpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco);
+  padding: calc(var(--espaco) * 1.5);
+  text-align: center;
+}
+.pergunta-texto { font-size: var(--tam-pergunta); font-weight: 800; line-height: 1.2; max-width: 90%; }
+.pergunta-area:empty { display: none; }
+
+.resposta { display: none; }
+.resposta.visivel { display: flex; flex-direction: column; align-items: center; gap: 0.4em; }
+.resposta-rotulo { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.2em; color: var(--cor-texto-suave); }
+.resposta-texto { font-size: var(--tam-resposta); font-weight: 800; color: var(--cor-secundaria); }
+.resposta-texto:empty { display: none; }
+.resposta-midia { max-width: 60%; max-height: 30vh; border-radius: var(--raio); }
+
+.pergunta-controles { padding: var(--espaco); display: flex; justify-content: center; border-top: 2px solid var(--cor-borda); }
+
+.painel-pontuacao { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco); }
+.painel-pontuacao-jogadores { display: flex; flex-wrap: wrap; gap: var(--espaco); }
+.painel-pontuacao-acoes { display: flex; gap: 0.6em; }
+.linha-pontuacao {
+  display: flex; align-items: center; gap: 0.4em;
+  padding: 0.3em 0.4em 0.3em 0.9em;
+  border-radius: 999px;
+  border: 2px solid var(--cor-jogador);
+  background: rgba(0, 0, 0, 0.3);
+}
+.linha-pontuacao-nome { font-weight: 800; color: var(--cor-jogador); margin-right: 0.3em; }
+.botao-marcar {
+  border: 2px solid var(--cor-borda);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.3em 0.8em;
+  font-weight: 800;
+}
+.botao-marcar small { font-weight: 600; opacity: 0.8; }
+.botao-marcar.certo.ativo { background: var(--cor-acerto); border-color: var(--cor-acerto); color: #062b14; }
+.botao-marcar.errado.ativo { background: var(--cor-erro); border-color: var(--cor-erro); color: #2b0606; }
+
+.faixa-teste {
+  position: absolute; top: 0; left: 0; right: 0;
+  text-align: center; padding: 0.2em; background: var(--cor-aviso); color: #1a1000; font-weight: 800;
+}

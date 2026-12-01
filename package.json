@@ -1,0 +1,15 @@
+{
+  "name": "gameshow-anime",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "App de gameshow de anime estilo Jeopardy. Conteúdo em /gameshows.",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "midia-exemplo": "node ferramentas/gerar-midia-exemplo.js"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

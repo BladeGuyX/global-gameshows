@@ -1,0 +1,57 @@
+/* Placar fixo no rodapé */
+#placar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: var(--altura-placar);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco);
+  padding: 0 calc(var(--espaco) * 2);
+  background: rgba(8, 5, 20, 0.9);
+  border-top: 2px solid var(--cor-borda);
+  font-size: max(13px, calc(var(--u) * 1.5));
+}
+.placar-jogadores { display: flex; gap: var(--espaco); min-width: 0; overflow-x: auto; }
+.placar-jogador {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  border: 2px solid var(--cor-jogador);
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+.placar-jogador:hover { background: rgba(255, 255, 255, 0.1); }
+.placar-nome { font-weight: 700; color: var(--cor-jogador); }
+.placar-pontos { font-family: var(--fonte-titulo); font-size: 1.3em; }
+.placar-delta { position: absolute; top: -1.4em; right: 0.5em; font-weight: 900; }
+
+.placar-acoes { display: flex; gap: 0.5em; }
+.placar-acao {
+  border: 2px solid var(--cor-borda);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.25em 0.9em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.placar-acao:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+
+.menu-partida {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 0.4em;
+  border-radius: 12px;
+  background: var(--cor-painel);
+  border: 2px solid var(--cor-borda);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+.menu-partida button { text-align: left; border: none; background: transparent; padding: 0.6em 0.8em; border-radius: 8px; }
+.menu-partida button:hover { background: rgba(255, 255, 255, 0.1); }

@@ -1,0 +1,86 @@
+/* Tabuleiro */
+.tabuleiro-tela {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco) calc(var(--espaco) * 2);
+  gap: var(--espaco);
+}
+.tabuleiro-titulo {
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 2.4);
+  letter-spacing: 0.05em;
+  color: var(--cor-secundaria);
+}
+
+.tabuleiro {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-template-rows: 1.1fr repeat(var(--linhas), 1fr);
+  gap: var(--espaco);
+}
+
+.categoria {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.4em;
+  border-radius: var(--raio);
+  background: var(--cor-categoria);
+  color: var(--cor-texto-categoria);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tam-categoria);
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.quadrado {
+  border: none;
+  border-radius: var(--raio);
+  background: var(--cor-quadrado);
+  display: grid;
+  place-items: center;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tam-valor);
+  color: var(--cor-secundaria);
+  transition: transform var(--duracao-rapida), filter var(--duracao-rapida);
+}
+.quadrado:hover { transform: scale(1.04); filter: brightness(1.2); }
+.quadrado.usado { background: var(--cor-quadrado-usado); color: transparent; }
+.quadrado.usado .quadrado-valor { color: rgba(255, 255, 255, 0.12); }
+.quadrado.vazio { background: transparent; }
+
+.tabuleiro-rodape { display: flex; justify-content: center; }
+.botao-final {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 2.6);
+  padding: 0.3em 1.5em;
+  border: none;
+  border-radius: 999px;
+  background: var(--cor-secundaria);
+  color: #1a1030;
+}
+
+/* Telas da final e resultado */
+.final-tela, .resultado-tela {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--espaco) * 2);
+}
+.final-titulo, .resultado-titulo { font-family: var(--fonte-titulo); font-size: calc(var(--u) * 6); margin: 0; color: var(--cor-secundaria); }
+.ranking { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6em; min-width: min(90vw, 600px); }
+.ranking-item {
+  display: flex; align-items: center; gap: 1em;
+  padding: 0.6em 1.2em; border-radius: var(--raio);
+  background: var(--cor-painel); border-left: 8px solid var(--cor-jogador);
+  font-size: calc(var(--u) * 2.4);
+}
+.ranking-nome { flex: 1; font-weight: 800; }
+.ranking-pontos { font-family: var(--fonte-titulo); color: var(--cor-secundaria); }
+.resultado-acoes { display: flex; gap: 1em; }
