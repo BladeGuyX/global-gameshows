@@ -7,25 +7,6 @@ import { partidaAtual } from '../estado.js';
 import { mostrarPlacar } from '../componentes/placar.js';
 import { tocarSom } from '../sons.js';
 
-/** Chuva de confete colorido. */
-export function soltarConfete(quantidade = 140, cores = null) {
-  const paleta = cores || ['#ff2e63', '#ffd23f', '#2ec4ff', '#3ddc84', '#b26bff', '#ffffff'];
-  for (let i = 0; i < quantidade; i++) {
-    const c = el('div', { class: 'confete', style: {
-      left: Math.random() * 100 + 'vw',
-      background: paleta[i % paleta.length],
-      '--duracao': 2.5 + Math.random() * 2.5 + 's',
-      '--deriva': (Math.random() * 200 - 100) + 'px',
-      '--giro': (360 + Math.random() * 1080) * (Math.random() < 0.5 ? -1 : 1) + 'deg',
-      animationDelay: Math.random() * 1.5 + 's',
-      width: 6 + Math.random() * 8 + 'px',
-      borderRadius: Math.random() < 0.3 ? '50%' : '2px',
-    } });
-    document.body.append(c);
-    setTimeout(() => c.remove(), 7000);
-  }
-}
-
 const tela = document.getElementById('tela');
 
 function mostrar() {
@@ -47,7 +28,6 @@ function mostrar() {
     ),
   ));
   tocarSom('vitoria');
-  setTimeout(() => soltarConfete(), 900);
 }
 
 registrarTela('resultado', { mostrar });

@@ -1,9 +1,9 @@
 {
-  "name": "gameshow-anime",
+  "name": "global-gameshows",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "App de gameshow de anime estilo Jeopardy. Conteúdo em /gameshows.",
+  "description": "Global Gameshows: app de gameshows estilo Jeopardy sobre qualquer tema. Conteúdo em /gameshows.",
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",

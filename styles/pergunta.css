@@ -41,7 +41,7 @@
   pointer-events: none;
 }
 
-/* Efeitos de abertura: linhas de velocidade (estilo anime) + clarão */
+/* Efeitos de abertura: linhas de velocidade (estilo mangá) + clarão */
 .efeito-linhas, .efeito-clarao { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .efeito-linhas {
   inset: -30%;

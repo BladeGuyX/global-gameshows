@@ -28,7 +28,12 @@ export function criarControlesMidia(midia, pergunta) {
   const tempo = el('span', { class: 'player-tempo' }, '0:00');
   const raiz = el('div', { class: 'player' }, botaoTocar, botaoRepetir, barra, tempo);
 
-  const duracao = () => (fim || midia.duration || 0) - inicio;
+  // Duração do trecho: até "fim", mas nunca além do tamanho real do arquivo.
+  const duracao = () => {
+    const real = Number.isFinite(midia.duration) ? midia.duration : 0;
+    const ate = fim && real ? Math.min(fim, real) : (fim || real);
+    return Math.max(0, ate - inicio);
+  };
   function atualizar() {
     const tocando = !midia.paused;
     botaoTocar.textContent = tocando ? '❚❚' : '▶';

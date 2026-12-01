@@ -1,6 +1,6 @@
-# CLAUDE.md — regras do projeto Anime Gameshow
+# CLAUDE.md — regras do projeto Global Gameshows
 
-App web de gameshow estilo Jeopardy. HTML + CSS + JS puro (ES modules), Vite só como servidor local.
+App web de gameshows estilo Jeopardy sobre QUALQUER tema (anime é o foco principal, mas não o único). HTML + CSS + JS puro (ES modules), Vite só como servidor local.
 O usuário não é programador: mantenha o código simples, legível e comentado em português.
 
 ## Regras principais
@@ -36,7 +36,7 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 - Rodar: `npm run dev`. Checagem rápida de sintaxe: `npm run build`.
 
 ## Publicação (site)
-- Site: https://bladeguyx.github.io/anime-gameshow/ (repo público BladeGuyX/anime-gameshow).
+- Site: https://bladeguyx.github.io/global-gameshows/ (repo público BladeGuyX/global-gameshows).
 - Todo `git push` na `main` publica via `.github/workflows/publicar-site.yml`.
 - O app é 100% estático: lê `gameshows/index.json` e `gameshows/<id>/gameshow.json` com caminhos
   RELATIVOS (sem `/` no começo) por causa do subcaminho do GitHub Pages. Nunca use caminhos absolutos.

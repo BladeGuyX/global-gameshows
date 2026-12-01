@@ -7,7 +7,7 @@
 // =====================================================================
 
 // Os caminhos são RELATIVOS (sem "/" no começo) para funcionar tanto em
-// localhost quanto no site publicado (ex.: bladeguyx.github.io/anime-gameshow/).
+// localhost quanto no site publicado (ex.: bladeguyx.github.io/global-gameshows/).
 // gameshows/index.json é gerado automaticamente (servidor/api-gameshows.js).
 
 export async function listarGameshows() {

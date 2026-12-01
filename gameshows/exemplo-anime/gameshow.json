@@ -29,7 +29,6 @@
           "pergunta": "De qual anime é esta opening?",
           "midia": "media/opening-exemplo.wav",
           "inicio": 0,
-          "fim": 8,
           "resposta": "Opening de exemplo (som placeholder)"
         },
         {

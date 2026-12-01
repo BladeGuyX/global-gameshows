@@ -161,14 +161,4 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .ajuste-visor { font-family: var(--fonte-numero); font-size: 2em; margin: 0.3em 0; }
 .ajuste-rapidos { display: flex; flex-wrap: wrap; gap: 0.4em; margin-top: 0.7em; }
 
-/* Confete (tela de resultado) */
-.confete {
-  position: fixed;
-  top: 0;
-  z-index: 80;
-  width: 10px; height: 16px;
-  pointer-events: none;
-  animation: confete-cair var(--duracao, 3s) linear forwards;
-}
-
 .escondido { display: none !important; }
