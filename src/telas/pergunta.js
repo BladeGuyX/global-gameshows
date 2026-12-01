@@ -35,6 +35,13 @@ export function elementoMidia(url, classe = '') {
   return el('img', { class: classe, src: url, alt: '' });
 }
 
+/** Coloca um efeito visual temporário (div com animação CSS) dentro de um elemento. */
+export function efeito(dentro, classe, duracaoMs) {
+  const div = el('div', { class: classe });
+  dentro.append(div);
+  setTimeout(() => div.remove(), duracaoMs);
+}
+
 export function abrirPergunta(pergunta, opcoes = {}) {
   if (aberta) aberta.fechar();
   const { origem = null, somenteVer = false, modoTeste = false, multiplicador = 1 } = opcoes;
@@ -58,7 +65,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
 
     const cartao = el('div', { class: 'pergunta-cartao' },
       el('header', { class: 'pergunta-cabecalho' },
-        el('span', { class: 'pergunta-categoria' }, pergunta.categoria),
+        el('span', { class: 'pergunta-categoria' }, el('span', {}, pergunta.categoria)),
         el('span', { class: 'pergunta-valor' }, pergunta.chave === 'final' && !pontos ? '★' : formatarPontos(pontos)),
         el('button', { class: 'botao-icone pergunta-fechar', title: 'Voltar ao tabuleiro (Esc)', onclick: () => fechar(false) }, '✕'),
       ),
@@ -83,6 +90,8 @@ export function abrirPergunta(pergunta, opcoes = {}) {
     }
     document.body.append(overlay);
     requestAnimationFrame(() => overlay.classList.add('aberta'));
+    efeito(cartao, 'efeito-linhas', 700);
+    efeito(cartao, 'efeito-clarao', 400);
 
     // Conteúdo específico do tipo (imagem, áudio, alternativas...)
     const ctx = { pergunta, overlay, cartao, extras, controles, modoTeste };
@@ -99,6 +108,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       if (revelada) return;
       revelada = true;
       tocarSom('revelar');
+      efeito(cartao, 'efeito-clarao cor', 400);
       controleTipo.revelar?.();
       cartao.classList.add('revelada');
       resposta.classList.add('visivel');

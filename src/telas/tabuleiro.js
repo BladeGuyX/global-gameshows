@@ -37,7 +37,7 @@ function renderizar(entrada) {
   const gs = app.gameshow;
   const colunas = gs.categorias.length;
 
-  const cabecalhos = gs.categorias.map((cat) => el('div', { class: 'categoria' }, el('span', {}, cat.nome)));
+  const cabecalhos = gs.categorias.map((cat, ci) => el('div', { class: 'categoria', style: { '--atraso': `${ci * 50}ms` } }, el('span', {}, cat.nome)));
 
   const quadrados = [];
   for (let li = 0; li < gs.linhas; li++) {
@@ -47,7 +47,7 @@ function renderizar(entrada) {
       const usado = quadradoUsado(p.chave);
       const q = el('button', {
         class: 'quadrado' + (usado ? ' usado' : ''),
-        style: { '--atraso': `${(li * colunas + ci) * 25}ms` },
+        style: { '--atraso': `${250 + (li + ci) * 55}ms` },
         'data-chave': p.chave,
         title: usado ? 'Já respondida (clique para abrir de novo)' : `${cat.nome} — ${p.pontos}`,
         onclick: (e) => abrirQuadrado(p, e.currentTarget),

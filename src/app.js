@@ -24,6 +24,11 @@ export async function irPara(nome, params = {}) {
   if (!tela) throw new Error('Tela desconhecida: ' + nome);
   app.telaAtual = nome;
   document.body.dataset.tela = nome;
+  // Marca "em transição" por um instante: as animações de entrada só tocam nesse momento
+  // (re-desenhar a mesma tela, ex.: escolher uma cor, não repete a animação).
+  document.body.dataset.transicao = '';
+  clearTimeout(irPara.timer);
+  irPara.timer = setTimeout(() => delete document.body.dataset.transicao, 1200);
   await tela.mostrar(params);
 }
 

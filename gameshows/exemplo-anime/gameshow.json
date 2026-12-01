@@ -1,6 +1,15 @@
 {
   "titulo": "Gameshow de Anime — Exemplo",
   "descricao": "Gameshow de teste com um exemplo de cada tipo de pergunta.",
+  "tema": {
+    "corPrimaria": "#ff2e63",
+    "corSecundaria": "#ffd23f",
+    "corFundo": "#0b0820",
+    "corFundo2": "#2a1260",
+    "corQuadrado": "#3b1fa3",
+    "corQuadradoClaro": "#5b34e0",
+    "fonteTitulo": "Bangers"
+  },
   "valores": [100, 300, 500, 700, 1000],
   "configuracoes": {
     "timerPadrao": 0,

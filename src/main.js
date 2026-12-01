@@ -2,7 +2,13 @@
 // Ponto de entrada do app: carrega estilos, registra as telas e abre
 // a tela inicial.
 // =====================================================================
+// Fontes embutidas (funcionam sem internet)
+import '@fontsource/bangers';
+import '@fontsource/anton';
+import '@fontsource-variable/outfit';
+
 import '../styles/tema.css';
+import '../styles/animacoes.css';
 import '../styles/base.css';
 import '../styles/inicio.css';
 import '../styles/tabuleiro.css';

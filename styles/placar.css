@@ -1,4 +1,4 @@
-/* Placar fixo no rodapé */
+/* Placar fixo no rodapé: discreto, mas sempre legível. */
 #placar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -9,37 +9,61 @@
   justify-content: space-between;
   gap: var(--espaco);
   padding: 0 calc(var(--espaco) * 2);
-  background: rgba(8, 5, 20, 0.9);
-  border-top: 2px solid var(--cor-borda);
+  background: linear-gradient(180deg, rgba(10, 6, 26, 0.92), rgba(5, 3, 14, 0.98));
+  border-top: 1px solid color-mix(in srgb, var(--cor-primaria) 35%, transparent);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
   font-size: max(13px, calc(var(--u) * 1.5));
 }
-.placar-jogadores { display: flex; gap: var(--espaco); min-width: 0; overflow-x: auto; }
+.placar-jogadores { display: flex; gap: var(--espaco); min-width: 0; align-items: center; height: 100%; }
 .placar-jogador {
   position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0.6em;
-  padding: 0.25em 0.9em;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.2em 1em 0.2em 0.5em;
   border-radius: 999px;
-  border: 2px solid var(--cor-jogador);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--cor-jogador) 55%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cor-jogador) 22%, transparent), rgba(255, 255, 255, 0.03));
   white-space: nowrap;
+  transition: background var(--duracao-rapida);
 }
-.placar-jogador:hover { background: rgba(255, 255, 255, 0.1); }
-.placar-nome { font-weight: 700; color: var(--cor-jogador); }
-.placar-pontos { font-family: var(--fonte-titulo); font-size: 1.3em; }
-.placar-delta { position: absolute; top: -1.4em; right: 0.5em; font-weight: 900; }
+.placar-jogador::before {
+  content: '';
+  width: 0.7em; height: 0.7em;
+  border-radius: 50%;
+  background: var(--cor-jogador);
+  box-shadow: 0 0 10px var(--cor-jogador);
+}
+.placar-jogador:hover { background: color-mix(in srgb, var(--cor-jogador) 30%, transparent); }
+.placar-jogador.lider .placar-nome::after { content: ' ♛'; color: var(--cor-secundaria); }
+.placar-jogador.ganhou { animation: pulso-ganhou 700ms ease-out; }
+.placar-jogador.perdeu { animation: tremer 450ms ease-in-out; }
+.placar-nome { font-weight: 700; }
+.placar-pontos { font-family: var(--fonte-numero); font-size: 1.35em; letter-spacing: 0.02em; min-width: 2ch; text-align: right; }
+.placar-pontos.negativo { color: var(--cor-erro); }
+.placar-delta {
+  position: absolute;
+  left: 50%;
+  top: -1.3em;
+  font-family: var(--fonte-numero);
+  font-size: 1.5em;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  animation: flutuar-delta 1.6s ease-out forwards;
+}
 
-.placar-acoes { display: flex; gap: 0.5em; }
+.placar-acoes { display: flex; gap: 0.4em; }
 .placar-acao {
-  border: 2px solid var(--cor-borda);
+  border: 1px solid var(--cor-borda);
   border-radius: 999px;
   background: transparent;
-  padding: 0.25em 0.9em;
-  font-weight: 700;
+  padding: 0.2em 0.8em;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
   white-space: nowrap;
+  transition: background var(--duracao-rapida), color var(--duracao-rapida);
 }
-.placar-acao:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.placar-acao:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--cor-texto); }
 
 .menu-partida {
   position: fixed;
@@ -49,9 +73,10 @@
   min-width: 220px;
   padding: 0.4em;
   border-radius: 12px;
-  background: var(--cor-painel);
-  border: 2px solid var(--cor-borda);
+  background: color-mix(in srgb, var(--cor-fundo) 92%, #fff 3%);
+  border: 1px solid var(--cor-borda);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  font-size: max(14px, calc(var(--u) * 1.4));
 }
 .menu-partida button { text-align: left; border: none; background: transparent; padding: 0.6em 0.8em; border-radius: 8px; }
 .menu-partida button:hover { background: rgba(255, 255, 255, 0.1); }

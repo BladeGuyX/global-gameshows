@@ -9,7 +9,7 @@ import { carregarPartida, ultimoGameshow, lerPreferencia, salvarPreferencia } fr
 import { avisar, confirmar } from '../componentes/modal.js';
 import { mostrarPlacar } from '../componentes/placar.js';
 import { aplicarTema } from '../tema.js';
-import { tocarSom } from '../sons.js';
+import { tocarSom, alternarMudo, estaMudo } from '../sons.js';
 
 const MAX_JOGADORES = 4;
 const tela = document.getElementById('tela');
@@ -84,7 +84,10 @@ function renderizar() {
 
   tela.replaceChildren(el('div', { class: 'inicio' },
     el('header', { class: 'inicio-cabecalho' },
-      el('h1', { class: 'logo' }, el('span', { class: 'logo-a' }, 'ANIME'), el('span', { class: 'logo-b' }, 'GAMESHOW')),
+      el('h1', { class: 'logo' },
+        el('span', { class: 'logo-a' }, el('span', {}, 'ANIME')),
+        el('span', { class: 'logo-b' }, 'GAMESHOW'),
+      ),
     ),
     el('div', { class: 'inicio-colunas' },
       el('section', { class: 'painel' },
@@ -105,6 +108,7 @@ function renderizar() {
     el('footer', { class: 'inicio-rodape' },
       el('button', { class: 'botao secundario', onclick: () => irPara('editor', { id: selecionado }) }, '✎ Editor de gameshows'),
       el('span', { class: 'dica' }, 'Atalhos: F = tela cheia · Esc = voltar ao tabuleiro'),
+      el('button', { class: 'botao pequeno', onclick: () => { alternarMudo(); renderizar(); } }, estaMudo() ? '🔇 Sons desligados' : '🔊 Sons ligados'),
     ),
   ));
 }

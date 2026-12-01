@@ -1,43 +1,92 @@
-/* Tela de pergunta (por cima do tabuleiro) */
+/* Tela de pergunta: cobre o tabuleiro inteiro (só o placar do rodapé fica visível). */
 .pergunta-overlay {
-  /* Cobre o tabuleiro inteiro (só o placar do rodapé continua visível). */
   position: fixed;
   inset: 0 0 var(--altura-placar) 0;
   z-index: 50;
   display: flex;
   background: var(--cor-fundo);
   opacity: 0;
-  transition: opacity var(--duracao-media);
+  transition: opacity 220ms;
 }
 .pergunta-overlay.aberta { opacity: 1; }
+.pergunta-overlay.fechando { opacity: 0; transition-duration: 300ms; }
 
 .pergunta-cartao {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(160deg, var(--cor-fundo-2), var(--cor-fundo));
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--cor-fundo-2) 90%, #fff 4%), transparent 70%),
+    linear-gradient(180deg, var(--cor-fundo-2), var(--cor-fundo));
   transform-origin: var(--origem-x, 50%) var(--origem-y, 50%);
-  transform: scale(0.2);
-  transition: transform var(--duracao-media);
+  transform: scale(0.15);
+  transition: transform 480ms var(--curva-suave);
 }
 .pergunta-overlay.aberta .pergunta-cartao { transform: scale(1); }
-.pergunta-overlay.fechando { opacity: 0; }
+.pergunta-overlay.fechando .pergunta-cartao { transform: scale(0.96); transition-duration: 300ms; }
 
+/* Raios suaves atrás do conteúdo */
+.pergunta-cartao::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 45%;
+  width: 220vmax; height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.035) 0deg 5deg, transparent 5deg 15deg);
+  animation: girar 90s linear infinite;
+  mask-image: radial-gradient(circle, #000 0%, transparent 40%);
+  pointer-events: none;
+}
+
+/* Efeitos de abertura: linhas de velocidade (estilo anime) + clarão */
+.efeito-linhas, .efeito-clarao { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.efeito-linhas {
+  inset: -30%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.55) 0deg 0.6deg, transparent 0.6deg 7deg);
+  mask-image: radial-gradient(circle, transparent 18%, #000 48%);
+  animation: linhas-velocidade 650ms ease-out both;
+}
+.efeito-clarao { background: #fff; animation: clarao 380ms ease-out both; }
+.efeito-clarao.cor { background: var(--cor-secundaria); mix-blend-mode: screen; }
+
+/* ---------- Cabeçalho: categoria + valor ---------- */
 .pergunta-cabecalho {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 1em;
-  padding: 0.6em 1.2em;
-  background: var(--cor-primaria);
-  font-family: var(--fonte-titulo);
-  font-size: calc(var(--u) * 2);
+  padding: calc(var(--espaco) * 1.2) calc(var(--espaco) * 2) 0;
 }
-.pergunta-categoria { flex: 1; }
-.pergunta-valor { color: var(--cor-secundaria); font-size: 1.2em; }
+.pergunta-categoria {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 2.4);
+  letter-spacing: 0.05em;
+  padding: 0.1em 0.8em;
+  background: var(--cor-primaria);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--cor-primaria) 45%, #000);
+  transform: skewX(-12deg);
+  animation: deslizar-esquerda 500ms var(--curva-mola) 150ms both;
+}
+.pergunta-categoria > span { display: inline-block; transform: skewX(12deg); }
+.pergunta-valor {
+  margin-left: auto;
+  font-family: var(--fonte-numero);
+  font-size: calc(var(--u) * 3.6);
+  line-height: 1;
+  color: var(--cor-secundaria);
+  text-shadow: 3px 3px 0 color-mix(in srgb, var(--cor-primaria) 80%, #000);
+  animation: resposta-pop 500ms var(--curva-mola) 250ms both;
+}
+.pergunta-fechar { align-self: flex-start; }
 
+/* ---------- Corpo ---------- */
 .pergunta-corpo {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -45,28 +94,68 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--espaco);
-  padding: calc(var(--espaco) * 1.5);
+  gap: calc(var(--espaco) * 1.5);
+  padding: calc(var(--espaco) * 1.5) calc(var(--espaco) * 4);
   text-align: center;
 }
-.pergunta-texto { font-size: var(--tam-pergunta); font-weight: 800; line-height: 1.2; max-width: 90%; }
+.pergunta-texto {
+  font-size: var(--tam-pergunta);
+  font-weight: 800;
+  line-height: 1.18;
+  max-width: 92%;
+  text-wrap: balance;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.6);
+  animation: texto-entrar 600ms var(--curva-suave) 220ms both;
+}
+.pergunta-area { animation: texto-entrar 600ms var(--curva-suave) 350ms both; }
 .pergunta-area:empty { display: none; }
+.revelada .pergunta-texto { font-size: calc(var(--tam-pergunta) * 0.75); opacity: 0.85; transition: font-size var(--duracao-media), opacity var(--duracao-media); }
 
+/* ---------- Resposta ---------- */
 .resposta { display: none; }
-.resposta.visivel { display: flex; flex-direction: column; align-items: center; gap: 0.4em; }
-.resposta-rotulo { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.2em; color: var(--cor-texto-suave); }
-.resposta-texto { font-size: var(--tam-resposta); font-weight: 800; color: var(--cor-secundaria); }
+.resposta.visivel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  animation: resposta-pop 600ms var(--curva-mola) both;
+}
+.resposta-rotulo {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--u) * 1.6);
+  letter-spacing: 0.25em;
+  color: var(--cor-fundo);
+  background: var(--cor-secundaria);
+  padding: 0.05em 0.9em;
+  transform: skewX(-12deg);
+}
+.resposta-texto {
+  font-size: var(--tam-resposta);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--cor-secundaria);
+  text-wrap: balance;
+  text-shadow: 0 0 30px color-mix(in srgb, var(--cor-secundaria) 45%, transparent), 0 3px 0 rgba(0, 0, 0, 0.5);
+}
 .resposta-texto:empty { display: none; }
-.resposta-midia { max-width: 60%; max-height: 30vh; border-radius: var(--raio); }
+.resposta-midia {
+  max-width: 60%;
+  max-height: 32vh;
+  border-radius: var(--raio);
+  border: 3px solid var(--cor-secundaria);
+  box-shadow: 0 10px 40px var(--cor-sombra);
+}
 
+/* ---------- Controles do apresentador (pequenos e discretos) ---------- */
 .pergunta-controles {
+  position: relative;
+  z-index: 2;
   padding: calc(var(--espaco) * 0.7) calc(var(--espaco) * 1.5);
   display: flex;
   justify-content: center;
   font-size: max(13px, calc(var(--u) * 1.3));
 }
 
-/* Botão "Revelar resposta": discreto, para não roubar a atenção da pergunta. */
 .botao-revelar {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.18);
@@ -82,7 +171,7 @@
   padding: 0.2em 0.25em 0.2em 0.8em;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--cor-jogador) 60%, transparent);
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.3);
 }
 .linha-pontuacao-nome { font-weight: 700; color: var(--cor-jogador); margin-right: 0.2em; }
 .botao-marcar {
@@ -92,9 +181,10 @@
   padding: 0.2em 0.7em;
   font-weight: 700;
   color: var(--cor-texto-suave);
-  transition: background var(--duracao-rapida), color var(--duracao-rapida);
+  transition: background var(--duracao-rapida), color var(--duracao-rapida), transform var(--duracao-rapida) var(--curva-mola);
 }
 .botao-marcar:hover { color: var(--cor-texto); background: rgba(255, 255, 255, 0.08); }
+.botao-marcar.ativo { transform: scale(1.08); }
 .botao-marcar.certo.ativo { background: var(--cor-acerto); border-color: var(--cor-acerto); color: #062b14; }
 .botao-marcar.errado.ativo { background: var(--cor-erro); border-color: var(--cor-erro); color: #2b0606; }
 .botao-confirmar,
@@ -103,10 +193,11 @@
   font-weight: 700;
   background: color-mix(in srgb, var(--cor-primaria) 22%, transparent);
   border: 1px solid var(--cor-primaria);
+  box-shadow: none;
 }
 .botao-confirmar:hover:not(:disabled) { background: var(--cor-primaria); filter: none; }
 
 .faixa-teste {
-  position: absolute; top: 0; left: 0; right: 0;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10;
   text-align: center; padding: 0.2em; background: var(--cor-aviso); color: #1a1000; font-weight: 800;
 }
