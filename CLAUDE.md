@@ -26,3 +26,16 @@ O usuário não é programador: mantenha o código simples, legível e comentado
 - Chave de quadrado: `"<indiceCategoria>-<indiceLinha>"`; a final usa `"final"`.
 - `pontosErro` é o delta aplicado ao errar (negativo para tirar pontos; padrão 0).
 - Rodar: `npm run dev`. Checagem rápida de sintaxe: `npm run build`.
+
+## Publicação (site)
+- Site: https://bladeguyx.github.io/anime-gameshow/ (repo público BladeGuyX/anime-gameshow).
+- Todo `git push` na `main` publica via `.github/workflows/publicar-site.yml`.
+- O app é 100% estático: lê `gameshows/index.json` e `gameshows/<id>/gameshow.json` com caminhos
+  RELATIVOS (sem `/` no começo) por causa do subcaminho do GitHub Pages. Nunca use caminhos absolutos.
+- `gameshows/index.json` não existe no repositório: é gerado pelo plugin (dev: na hora; build: arquivo).
+- A API `/api/*` só existe no `npm run dev`. No site, o editor salva no navegador + exportar (decisão do usuário).
+- Esc em tela cheia depende da Keyboard Lock API (`src/atalhos.js`); para sair da tela cheia: F.
+
+## Regras de pontuação (decididas pelo usuário)
+- Não existe botão "Ninguém": confirmar sem marcar ninguém = ninguém pontua (quadrado fica usado).
+- O botão ✘ só aparece se a pergunta tem `pontosErro` diferente de 0.
