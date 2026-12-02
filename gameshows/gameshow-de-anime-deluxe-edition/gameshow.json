@@ -2,11 +2,12 @@
   "titulo": "Gameshow de Anime - Deluxe Edition",
   "descricao": "",
   "valores": [
-    100,
-    300,
-    500,
-    700,
-    1000
+    200,
+    400,
+    600,
+    800,
+    1000,
+    "???"
   ],
   "configuracoes": {
     "timerPadrao": 0,
@@ -35,6 +36,10 @@
     },
     {
       "nome": "Categoria 6",
+      "perguntas": []
+    },
+    {
+      "nome": "Categoria 7",
       "perguntas": []
     }
   ],
