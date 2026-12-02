@@ -270,7 +270,7 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 - `recorte`: `{ "x": 10, "y": 10, "l": 30, "a": 30 }` (em % da imagem) → mostra só esse pedaço.
 - `semBotoes: true` tira os botões *Começar* e *Revelar mais* (a imagem fica como começa até revelar a resposta).
   Para revelar **só pagando**, use uma caixa de pagamento com a ação `revelarMais` (veja `pagar`).
-- `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: false` tira a borda.
+- `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: true` põe a borda branca (sem isso, a imagem fica sem moldura).
 
 ### `audio` e `video`
 ```json

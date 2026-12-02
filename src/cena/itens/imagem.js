@@ -16,11 +16,11 @@ export default {
   nome: 'imagem',
   rotulo: 'Imagem',
   icone: '🖼️',
-  criar: () => ({ midia: '', l: 40, a: 45, moldura: true }),
+  criar: () => ({ midia: '', l: 40, a: 45 }),   // sem moldura por padrão
   campos: [
     { nome: 'midia', rotulo: 'Imagem', tipo: 'midia', aceita: 'image/*' },
     { nome: 'ajuste', rotulo: 'Encaixe', tipo: 'select', padrao: 'conter', opcoes: [['conter', 'Imagem inteira (conter)'], ['preencher', 'Preencher a caixa (corta)']] },
-    { nome: 'moldura', rotulo: 'Com moldura', tipo: 'booleano' },
+    { nome: 'moldura', rotulo: 'Com moldura', tipo: 'booleano' },   // só tem moldura com "moldura": true
     { nome: 'efeito', rotulo: 'Efeito', tipo: 'select', padrao: 'nenhum', opcoes: [['nenhum', 'Nenhum (mostra direto)'], ['borrado', 'Borrado'], ['pixelado', 'Pixelado'], ['zoom', 'Zoom']] },
     { nome: 'borraoInicial', rotulo: 'Quão borrada começa', tipo: 'numero', padrao: 4, passo: 0.5, ajuda: 'Maior = mais borrada (ex.: 1 = pouco, 8 = muito). Veja na vista "Pergunta".', mostrarSe: (i) => i.efeito === 'borrado' },
     { nome: 'pixelsIniciais', rotulo: 'Quadradinhos no começo', tipo: 'numero', padrao: 10, passo: 1, ajuda: 'Quantos quadradinhos no lado maior da imagem. Menor = mais pixelada (ex.: 5 = muito, 40 = pouco).', mostrarSe: (i) => i.efeito === 'pixelado' },
@@ -42,7 +42,7 @@ export default {
     let quadro = null;
     let ultimo = 0;
 
-    const moldura = el('div', { class: 'it-imagem' + (item.moldura === false ? ' sem-moldura' : '') + (item.ajuste === 'preencher' ? ' preencher' : '') });
+    const moldura = el('div', { class: 'it-imagem' + (item.moldura === true ? '' : ' sem-moldura') + (item.ajuste === 'preencher' ? ' preencher' : '') });
     caixa.append(moldura);
     if (!item.midiaUrl) {
       moldura.append(el('div', { class: 'it-vazio' }, '🖼️ Escolha uma imagem'));
