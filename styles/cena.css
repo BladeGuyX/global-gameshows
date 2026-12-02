@@ -108,7 +108,7 @@
   border-radius: 1.2cqmin;
   border: 0.6cqmin solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 1.5cqmin 5cqmin var(--cor-sombra), 0 0 0 1cqmin color-mix(in srgb, var(--cor-primaria) 35%, transparent);
-  background: #000;
+  background: transparent;   /* PNG com fundo transparente continua transparente */
 }
 .it-imagem-quadro img, .it-imagem-quadro canvas {
   display: block;
