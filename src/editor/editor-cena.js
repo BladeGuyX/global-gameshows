@@ -9,7 +9,10 @@
 //   • duplo clique num texto para escrever direto nele;
 //   • painel à direita com todas as propriedades do item selecionado;
 //   • alternar a vista entre "Pergunta" e "Resposta";
-//   • desfazer/refazer (Ctrl+Z / Ctrl+Y), duplicar (Ctrl+D), apagar (Delete).
+//   • desfazer/refazer (Ctrl+Z / Ctrl+Y), duplicar (Ctrl+D), apagar (Delete);
+//   • selecionar VÁRIOS itens (Shift/Ctrl + clique, arrastar um laço no fundo ou Ctrl+A)
+//     para mover, duplicar ou apagar todos juntos;
+//   • recortar imagens (botão "✂ Recortar imagem" no painel).
 // =====================================================================
 import { el } from '../app.js';
 import { criarPalco, montarCena, listaDeItens, obterItem } from '../cena/index.js';
@@ -19,6 +22,7 @@ import { prepararMidiasLocais } from '../armazem-gameshows.js';
 import { montarCampos } from './campos.js';
 import { escolherMidia } from './editor-midia.js';
 import { TIPOS_DE_ACAO } from '../cena/itens/pagar.js';
+import { abrirModal } from '../componentes/modal.js';
 
 const CORES_GRUPOS = ['#2ec4ff', '#ff5fd2', '#ffd23f', '#3ddc84', '#b26bff', '#ff8a3d'];
 const SNAP = 0.8;   // distância (em % do palco) para "grudar" nas guias
@@ -34,7 +38,8 @@ export async function abrirEditorCena(ctx) {
   await prepararMidiasLocais(ctx.gameshowId);
 
   let fase = 'pergunta';
-  let selecionado = null;      // id do item selecionado
+  let selecionado = null;      // id do item selecionado (o "principal")
+  const extras = new Set();    // outros itens selecionados junto (seleção múltipla)
   let editandoTexto = false;
   const desfazerPilha = [];
   const refazerPilha = [];
@@ -43,6 +48,7 @@ export async function abrirEditorCena(ctx) {
   const { caixa: caixaPalco, palco } = criarPalco('palco-editor');
   const selecao = el('div', { class: 'ec-selecao' }, ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((d) => el('span', { class: 'ec-alca ' + d, 'data-alca': d })));
   const guias = el('div', { class: 'ec-guias' });
+  const laco = el('div', { class: 'ec-laco escondido' });   // retângulo de seleção ao arrastar no fundo
   const painel = el('aside', { class: 'ec-painel' });
   const botaoDesfazer = el('button', { class: 'botao pequeno', title: 'Desfazer (Ctrl+Z)', onclick: desfazer }, '↶');
   const botaoRefazer = el('button', { class: 'botao pequeno', title: 'Refazer (Ctrl+Y)', onclick: refazer }, '↷');
@@ -61,11 +67,20 @@ export async function abrirEditorCena(ctx) {
       el('button', { class: 'botao', onclick: () => ctx.testar?.() }, '▶ Testar'),
     ),
     el('div', { class: 'ec-corpo' },
-      el('div', { class: 'ec-area', onpointerdown: (e) => { if (e.target === e.currentTarget || e.target.classList.contains('palco-caixa')) selecionar(null); } }, caixaPalco),
+      el('div', { class: 'ec-area' }, caixaPalco),
       painel,
     ),
   );
   document.body.append(raiz);
+
+  // Clicar fora de um item (fundo, palco vazio, topo) tira a seleção.
+  // No fundo/palco, arrastar desenha um laço que seleciona vários itens.
+  raiz.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || editandoTexto) return;
+    if (e.target.closest('.item, .ec-selecao, .ec-painel, button, input, select, textarea, label, .ec-menu')) return;
+    if (e.target.closest('.ec-area')) iniciarLaco(e);
+    else selecionar(null);
+  });
 
   // ---------- Histórico (desfazer/refazer) ----------
   const retrato = () => JSON.stringify({ itens: pergunta.itens, grupos: pergunta.grupos || [] });
@@ -119,16 +134,78 @@ export async function abrirEditorCena(ctx) {
       caixa.addEventListener('pointerdown', (e) => iniciarArraste(e, id));
       caixa.addEventListener('dblclick', (e) => editarTextoDireto(e, id));
     }
-    palco.append(guias, selecao);
+    palco.append(guias, selecao, laco);
     desenharSelecao();
   }
 
+  // ---------- Seleção (um ou vários itens) ----------
+  const idsSelecionados = () => (selecionado ? [selecionado, ...extras] : []);
+  const itensSelecionados = () => idsSelecionados().map(itemPorId).filter(Boolean);
+  /** Seleciona exatamente estes ids (o primeiro vira o principal). */
+  function definirSelecao(lista) {
+    if (editandoTexto) return;
+    if (lista.join() === idsSelecionados().join()) return;
+    selecionado = lista[0] || null;
+    extras.clear();
+    for (const id of lista.slice(1)) extras.add(id);
+    desenharSelecao();
+    desenharPainel();
+  }
+  /** Shift/Ctrl + clique: põe ou tira o item da seleção. */
+  function alternarSelecao(id) {
+    const lista = idsSelecionados();
+    definirSelecao(lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id]);
+  }
+
+  /** Arrastar no fundo: laço que seleciona todos os itens que ele tocar. Só clicar = tira a seleção. */
+  function iniciarLaco(e) {
+    e.preventDefault();
+    const somar = e.shiftKey || e.ctrlKey || e.metaKey;
+    const rect = palco.getBoundingClientRect();
+    const pct = (ev) => ({ x: ((ev.clientX - rect.left) / rect.width) * 100, y: ((ev.clientY - rect.top) / rect.height) * 100 });
+    const inicio = pct(e);
+    const antes = somar ? idsSelecionados() : [];
+    let moveu = false;
+    const mover = (ev) => {
+      const p = pct(ev);
+      if (!moveu && Math.abs(p.x - inicio.x) + Math.abs(p.y - inicio.y) < 0.5) return;
+      moveu = true;
+      const r = { x: Math.min(p.x, inicio.x), y: Math.min(p.y, inicio.y), l: Math.abs(p.x - inicio.x), a: Math.abs(p.y - inicio.y) };
+      Object.assign(laco.style, { left: r.x + '%', top: r.y + '%', width: r.l + '%', height: r.a + '%' });
+      laco.classList.remove('escondido');
+      const dentro = pergunta.itens
+        .filter((i) => cena.elementos.has(i.id) && i.x < r.x + r.l && i.x + i.l > r.x && i.y < r.y + r.a && i.y + i.a > r.y)
+        .map((i) => i.id);
+      definirSelecao([...new Set([...antes, ...dentro])]);
+    };
+    const soltar = () => {
+      window.removeEventListener('pointermove', mover);
+      window.removeEventListener('pointerup', soltar);
+      laco.classList.add('escondido');
+      if (!moveu && !somar) selecionar(null);
+    };
+    window.addEventListener('pointermove', mover);
+    window.addEventListener('pointerup', soltar);
+  }
+
   function desenharSelecao() {
+    // tira da seleção o que não existe mais ou não aparece nesta vista
+    if (cena) {
+      const validos = idsSelecionados().filter((id) => itemPorId(id) && cena.elementos.has(id));
+      selecionado = validos[0] || null;
+      extras.clear();
+      for (const id of validos.slice(1)) extras.add(id);
+    }
     const item = selecionado && itemPorId(selecionado);
     const visivel = item && cena?.elementos.has(item.id);
-    selecao.classList.toggle('escondido', !visivel);
-    for (const c of cena?.elementos.values() || []) c.classList.remove('ec-selecionado');
+    selecao.classList.toggle('escondido', !visivel || extras.size > 0);
+    for (const c of cena?.elementos.values() || []) c.classList.remove('ec-selecionado', 'ec-multi');
     if (!visivel) return;
+    if (extras.size) {
+      // vários: cada um ganha um contorno (sem alças de tamanho)
+      for (const id of idsSelecionados()) cena.elementos.get(id)?.classList.add('ec-multi');
+      return;
+    }
     cena.elementos.get(item.id).classList.add('ec-selecionado');
     Object.assign(selecao.style, { left: item.x + '%', top: item.y + '%', width: item.l + '%', height: item.a + '%' });
   }
@@ -149,6 +226,7 @@ export async function abrirEditorCena(ctx) {
     antesDeMudar();
     Object.assign(item, mudancas);
     selecionado = id;
+    extras.clear();
     mudou();
     desenharPalco();
     desenharPainel();
@@ -162,6 +240,7 @@ export async function abrirEditorCena(ctx) {
   function selecionar(id) {
     if (editandoTexto) return;
     selecionado = id;
+    extras.clear();
     desenharSelecao();
     desenharPainel();
   }
@@ -211,21 +290,35 @@ export async function abrirEditorCena(ctx) {
     }
     e.preventDefault();
     e.stopPropagation();
-    const jaEstavaSelecionado = selecionado === id;
-    if (selecionado !== id) selecionar(id);
+    // Shift/Ctrl + clique: põe/tira o item da seleção múltipla
+    if (!alca && (e.shiftKey || e.ctrlKey || e.metaKey)) { alternarSelecao(id); return; }
+    // Arrastar um item que faz parte de uma seleção múltipla move todos juntos
+    const emGrupo = !alca && extras.size > 0 && idsSelecionados().includes(id);
+    const jaEstavaSelecionado = selecionado === id && !extras.size;
+    if (!emGrupo && (selecionado !== id || extras.size)) selecionar(id);
     const item = itemPorId(id);
     if (!item) return;
     const rect = palco.getBoundingClientRect();
     const inicio = { mx: e.clientX, my: e.clientY, x: item.x, y: item.y, l: item.l, a: item.a };
+    const grupo = emGrupo ? itensSelecionados().map((i) => ({ item: i, x: i.x, y: i.y })) : [];
     const antes = retrato();
     const { v, h } = linhasGuia(id);
     let moveu = false;
+    const arred = (n) => Math.round(n * 10) / 10;
 
     const mover = (ev) => {
       const dx = ((ev.clientX - inicio.mx) / rect.width) * 100;
       const dy = ((ev.clientY - inicio.my) / rect.height) * 100;
       if (!moveu && Math.abs(dx) + Math.abs(dy) < 0.3) return;
       moveu = true;
+      if (emGrupo) {
+        for (const g of grupo) {
+          Object.assign(g.item, { x: arred(g.x + dx), y: arred(g.y + dy) });
+          atualizarCaixa(g.item);
+        }
+        cena.ligacoes.desenhar();
+        return;
+      }
       let { x, y, l, a } = inicio;
       const gv = [];
       const gh = [];
@@ -245,13 +338,8 @@ export async function abrirEditorCena(ctx) {
         if (alca.includes('n')) { y = inicio.y + dy; const s = ev.altKey && grudar([y], h); if (s) { y += s.d; gh.push(s.g); } a = inicio.a + (inicio.y - y); }
         l = Math.max(2, l); a = Math.max(2, a);
       }
-      const arred = (n) => Math.round(n * 10) / 10;
       Object.assign(item, { x: arred(x), y: arred(y), l: arred(l), a: arred(a) });
-      // Atualiza só a caixa (sem redesenhar tudo) para ficar leve
-      const caixa = cena.elementos.get(id);
-      Object.assign(caixa.style, { left: item.x + '%', top: item.y + '%', width: item.l + '%', height: item.a + '%' });
-      const copia = cena.copias.find((c) => c.id === id);
-      if (copia) Object.assign(copia, { x: item.x, y: item.y, l: item.l, a: item.a });
+      atualizarCaixa(item);
       cena.ligacoes.desenhar();
       desenharSelecao();
       mostrarGuias(gv, gh);
@@ -266,6 +354,8 @@ export async function abrirEditorCena(ctx) {
         mudou();
         desenharPalco();
         desenharPainel();
+      } else if (emGrupo) {
+        selecionar(id);   // só clicou num dos selecionados: fica só ele
       } else if (jaEstavaSelecionado && !alca) {
         // clicou de novo num item já selecionado: começa a escrever nele
         editarTextoDireto(ultimoPonteiro, id);
@@ -275,6 +365,14 @@ export async function abrirEditorCena(ctx) {
     window.addEventListener('pointermove', mover);
     window.addEventListener('pointerup', soltar);
   }
+  /** Atualiza só a caixa do item no palco (sem redesenhar tudo), para arrastar ficar leve. */
+  function atualizarCaixa(item) {
+    const caixa = cena.elementos.get(item.id);
+    if (caixa) Object.assign(caixa.style, { left: item.x + '%', top: item.y + '%', width: item.l + '%', height: item.a + '%' });
+    const copia = cena.copias.find((c) => c.id === item.id);
+    if (copia) Object.assign(copia, { x: item.x, y: item.y, l: item.l, a: item.a });
+  }
+
   selecao.addEventListener('pointerdown', (e) => {
     const alca = e.target.dataset?.alca;
     if (alca && selecionado) iniciarArraste(e, selecionado, alca);
@@ -420,24 +518,30 @@ export async function abrirEditorCena(ctx) {
 
   // ---------- Ações sobre o item selecionado ----------
   function apagarSelecionado() {
-    const item = selecionado && itemPorId(selecionado);
-    if (!item) return;
+    const ids = itensSelecionados().map((i) => i.id);
+    if (!ids.length) return;
     antesDeMudar();
-    pergunta.itens = pergunta.itens.filter((i) => i !== item);
-    for (const i of pergunta.itens) if (i.ligaCom) i.ligaCom = i.ligaCom.filter((x) => x !== item.id);
-    for (const i of pergunta.itens) if (i.acoes) i.acoes = i.acoes.filter((a) => a.alvo !== item.id);
+    pergunta.itens = pergunta.itens.filter((i) => !ids.includes(i.id));
+    for (const i of pergunta.itens) if (i.ligaCom) i.ligaCom = i.ligaCom.filter((x) => !ids.includes(x));
+    for (const i of pergunta.itens) if (i.acoes) i.acoes = i.acoes.filter((a) => !ids.includes(a.alvo));
     selecionado = null;
+    extras.clear();
     mudou();
     desenharTudo();
   }
   function duplicarSelecionado() {
-    const item = selecionado && itemPorId(selecionado);
-    if (!item) return;
+    const itens = itensSelecionados();
+    if (!itens.length) return;
     antesDeMudar();
-    const copia = { ...structuredClone(item), id: novoId(), x: Math.min(95, item.x + 2), y: Math.min(95, item.y + 2) };
-    if (copia.ligaCom) copia.ligaCom = [];
-    pergunta.itens.splice(pergunta.itens.indexOf(item) + 1, 0, copia);
-    selecionado = copia.id;
+    const novos = itens.map((item) => {
+      const copia = { ...structuredClone(item), id: novoId(), x: Math.min(95, item.x + 2), y: Math.min(95, item.y + 2) };
+      if (copia.ligaCom) copia.ligaCom = [];
+      pergunta.itens.splice(pergunta.itens.indexOf(item) + 1, 0, copia);
+      return copia.id;
+    });
+    selecionado = novos[0];
+    extras.clear();
+    for (const id of novos.slice(1)) extras.add(id);
     mudou();
     desenharTudo();
   }
@@ -454,11 +558,13 @@ export async function abrirEditorCena(ctx) {
     desenharTudo();
   }
   function empurrar(dx, dy) {
-    const item = selecionado && itemPorId(selecionado);
-    if (!item) return;
+    const itens = itensSelecionados();
+    if (!itens.length) return;
     antesDeMudar(true);
-    item.x = Math.round((item.x + dx) * 10) / 10;
-    item.y = Math.round((item.y + dy) * 10) / 10;
+    for (const item of itens) {
+      item.x = Math.round((item.x + dx) * 10) / 10;
+      item.y = Math.round((item.y + dy) * 10) / 10;
+    }
     mudou();
     desenharPalco();
     desenharPainel();
@@ -473,7 +579,23 @@ export async function abrirEditorCena(ctx) {
 
   function desenharPainel() {
     const item = selecionado && itemPorId(selecionado);
-    painel.replaceChildren(item ? painelDoItem(item) : painelGeral());
+    painel.replaceChildren(extras.size ? painelMultiplo() : item ? painelDoItem(item) : painelGeral());
+  }
+
+  /** Painel quando há vários itens selecionados. */
+  function painelMultiplo() {
+    const itens = itensSelecionados();
+    return el('div', { class: 'ec-painel-conteudo' },
+      el('div', { class: 'ec-item-topo' },
+        el('h3', {}, `${itens.length} itens selecionados`),
+        el('button', { class: 'botao-icone', title: 'Tirar a seleção (Esc)', onclick: () => selecionar(null) }, '✕')),
+      el('div', { class: 'ec-acoes' },
+        el('button', { class: 'botao pequeno', title: 'Duplicar (Ctrl+D)', onclick: duplicarSelecionado }, '⧉ Duplicar todos'),
+        el('button', { class: 'botao pequeno perigo-suave', title: 'Apagar (Delete)', onclick: apagarSelecionado }, '🗑 Apagar todos')),
+      el('p', { class: 'campo-ajuda' }, 'Arraste qualquer um deles para mover todos juntos (ou use as setas). Shift/Ctrl + clique põe ou tira um item da seleção.'),
+      el('h4', {}, 'Selecionados'),
+      el('div', { class: 'ec-lista-itens' }, itens.map((i) => el('button', { class: 'ec-item-linha', onclick: () => selecionar(i.id) }, el('span', {}, rotuloDoItem(i))))),
+    );
   }
 
   function painelGeral() {
@@ -486,7 +608,7 @@ export async function abrirEditorCena(ctx) {
       fase === 'pergunta' ? el('p', { class: 'campo-ajuda' }, 'Itens novos criados aqui aparecem só na pergunta (somem ao revelar). Dá para mudar em "Quando aparece".') : null,
       el('h4', {}, 'Itens'),
       el('div', { class: 'ec-lista-itens' }, visiveis.length
-        ? [...visiveis].reverse().map((i) => el('button', { class: 'ec-item-linha', onclick: () => selecionar(i.id) },
+        ? [...visiveis].reverse().map((i) => el('button', { class: 'ec-item-linha', onclick: (e) => (e.shiftKey || e.ctrlKey ? alternarSelecao(i.id) : selecionar(i.id)) },
             el('span', {}, rotuloDoItem(i)),
             el('small', {}, i.fase === 'resposta' ? 'resposta' : i.esconderAoRevelar ? 'some ao revelar' : '')))
         : el('p', { class: 'vazio' }, 'Nada aqui ainda. Use "+ Adicionar".')),
@@ -497,6 +619,7 @@ export async function abrirEditorCena(ctx) {
         el('li', {}, 'Para escrever: clique num texto já selecionado (ou dê duplo clique). Ctrl+Enter ou clicar fora termina.'),
         el('li', {}, 'Áudios e vídeos tocam direto aqui pelos botões do player.'),
         el('li', {}, 'Setas movem o item (Shift = mais rápido). Delete apaga. Ctrl+D duplica. Ctrl+Z desfaz.'),
+        el('li', {}, 'Vários itens: Shift/Ctrl + clique, ou arraste no fundo para laçar. Ctrl+A seleciona todos. Clicar no fundo tira a seleção.'),
       ),
     );
   }
@@ -572,6 +695,9 @@ export async function abrirEditorCena(ctx) {
       tipo ? montarCampos(tipo.campos || [], item, aoMudarCampo, { gameshowId: ctx.gameshowId }) : null,
       item.tipo === 'imagem' && pergunta.itens.some((i) => i.tipo === 'pagar' && (i.acoes || []).some((ac) => ac.tipo === 'revelarMais' && ac.alvo === item.id))
         ? el('p', { class: 'campo-ajuda' }, '💰 Esta imagem é revelada por uma caixa de pagamento (sem os botões Começar/Revelar mais).') : null,
+      item.tipo === 'imagem' && item.midia ? el('div', { class: 'ec-acoes' },
+        el('button', { class: 'botao pequeno', onclick: () => abrirRecorte(item) }, item.recorte ? '✂ Mudar recorte' : '✂ Recortar imagem'),
+        item.recorte ? el('button', { class: 'botao pequeno', onclick: () => { antesDeMudar(); delete item.recorte; mudou(); desenharPalco(); desenharPainel(); } }, '⛶ Imagem inteira') : null) : null,
       item.tipo === 'ligar' ? painelLigacoes(item) : null,
       item.tipo === 'pagar' ? painelAcoes(item) : null,
       el('h4', {}, 'Posição e tamanho'),
@@ -681,6 +807,68 @@ export async function abrirEditorCena(ctx) {
     );
   }
 
+  /** Janela para recortar a imagem: arrastar o retângulo e puxar as bolinhas. Grava item.recorte (% da imagem). */
+  async function abrirRecorte(item) {
+    let r = { x: 0, y: 0, l: 100, a: 100, ...(item.recorte || {}) };
+    const img = el('img', { class: 'ec-recorte-img', src: urlMidia(ctx.gameshowId, item.midia), draggable: false, alt: '' });
+    const sombra = el('span', { class: 'ec-recorte-sombra' });
+    const caixa = el('span', { class: 'ec-recorte-caixa' }, ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((d) => el('span', { class: 'ec-alca ' + d, 'data-alca': d })));
+    const quadro = el('div', { class: 'ec-recorte-quadro' }, img, el('div', { class: 'ec-recorte-fora' }, sombra), caixa);
+    const posicionar = () => {
+      const estilo = { left: r.x + '%', top: r.y + '%', width: r.l + '%', height: r.a + '%' };
+      Object.assign(caixa.style, estilo);
+      Object.assign(sombra.style, estilo);
+    };
+    posicionar();
+    const limitar = (n, min, max) => Math.max(min, Math.min(max, n));
+    const arred = (n) => Math.round(n * 10) / 10;
+    caixa.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const alca = e.target.dataset.alca || null;
+      const rect = quadro.getBoundingClientRect();
+      const ini = { ...r, mx: e.clientX, my: e.clientY };
+      const mover = (ev) => {
+        const dx = ((ev.clientX - ini.mx) / rect.width) * 100;
+        const dy = ((ev.clientY - ini.my) / rect.height) * 100;
+        let { x, y, l, a } = ini;
+        if (!alca) {
+          x = limitar(ini.x + dx, 0, 100 - l);
+          y = limitar(ini.y + dy, 0, 100 - a);
+        } else {
+          if (alca.includes('e')) l = limitar(ini.l + dx, 3, 100 - x);
+          if (alca.includes('s')) a = limitar(ini.a + dy, 3, 100 - y);
+          if (alca.includes('w')) { x = limitar(ini.x + dx, 0, ini.x + ini.l - 3); l = ini.x + ini.l - x; }
+          if (alca.includes('n')) { y = limitar(ini.y + dy, 0, ini.y + ini.a - 3); a = ini.y + ini.a - y; }
+        }
+        r = { x: arred(x), y: arred(y), l: arred(l), a: arred(a) };
+        posicionar();
+      };
+      const soltar = () => {
+        window.removeEventListener('pointermove', mover);
+        window.removeEventListener('pointerup', soltar);
+      };
+      window.addEventListener('pointermove', mover);
+      window.addEventListener('pointerup', soltar);
+    });
+    const modal = abrirModal({
+      titulo: '✂ Recortar imagem',
+      classe: 'modal-recorte',
+      conteudo: el('div', {},
+        el('p', { class: 'campo-ajuda' }, 'Arraste o retângulo para escolher o pedaço que aparece; puxe as bolinhas para mudar o tamanho.'),
+        quadro),
+      botoes: [{ texto: 'Cancelar', valor: null }, { texto: '⛶ Imagem inteira', valor: 'inteira' }, { texto: '✂ Recortar', valor: 'ok', classe: 'principal' }],
+    });
+    const resposta = await modal.resultado;
+    if (!resposta) return;
+    antesDeMudar();
+    if (resposta === 'inteira' || (r.x <= 0 && r.y <= 0 && r.l >= 100 && r.a >= 100)) delete item.recorte;
+    else item.recorte = r;
+    mudou();
+    desenharPalco();
+    desenharPainel();
+  }
+
   function imagemComEfeito(i) {
     return i.tipo === 'imagem' && ['borrado', 'pixelado', 'zoom'].includes(i.efeito);
   }
@@ -695,6 +883,7 @@ export async function abrirEditorCena(ctx) {
     if (ctrl && e.key.toLowerCase() === 'z' && !digitando) { tratar(); e.shiftKey ? refazer() : desfazer(); return; }
     if (ctrl && e.key.toLowerCase() === 'y' && !digitando) { tratar(); refazer(); return; }
     if (ctrl && e.key.toLowerCase() === 'd' && !digitando) { tratar(); duplicarSelecionado(); return; }
+    if (ctrl && e.key.toLowerCase() === 'a' && !digitando) { tratar(); definirSelecao(pergunta.itens.filter((i) => cena?.elementos.has(i.id)).map((i) => i.id)); return; }
     if (ctrl && e.key.toLowerCase() === 's') return;   // deixa o Ctrl+S do editor salvar
     if (digitando) {
       if (e.key === 'Escape' && !t.isContentEditable) { tratar(); t.blur(); }

@@ -56,6 +56,8 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   Textos aceitam `{categoria}` e `{valor}`. Categoria/valor/"RESPOSTA" são itens comuns (PRESETS em migrar.js).
 - Caixas de ligar: `grupos` na pergunta (quantos quiser); `grupo` e `ligaCom` (ids, simétrico) em cada caixa.
   Linhas vão de borda a borda (pontoNaBorda em cena/index.js).
+- Editor visual: seleção múltipla (`selecionado` + `extras`; Shift/Ctrl+clique, laço no fundo, Ctrl+A); clicar fora
+  tira a seleção. Imagem: `recorte {x,y,l,a}` em % (recortada num canvas em imagem.js; janela `abrirRecorte`).
 - Editor visual: arrastar é LIVRE por padrão; segurar Alt gruda nas guias (pedido do usuário). Clique num item
   já selecionado entra na edição de texto na tela. Players de áudio/vídeo funcionam no editor.
 - Durante o jogo nada de seleção de texto ao segurar o clique (user-select: none no body).

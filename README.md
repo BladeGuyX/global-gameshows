@@ -112,6 +112,10 @@ Ao clicar num quadrado, abre um **painel lateral** com: pontos, pontos ao errar,
 - **+ Adicionar** — texto, imagem, áudio, vídeo, múltipla escolha, caixa de ligar, caixa oculta, caixa de pagamento, e atalhos
   prontos (nome da categoria, valor, faixa "RESPOSTA", texto de resposta).
 - **Arraste** para mover e puxe as **bolinhas** para mudar o tamanho. Segure **Alt** enquanto arrasta para grudar nas guias de alinhamento (linhas rosa).
+- **Vários itens de uma vez:** Shift/Ctrl + clique, ou arraste no fundo para desenhar um laço (Ctrl+A = todos).
+  Arrastar qualquer um move todos; Delete apaga todos; Ctrl+D duplica. Clicar no fundo tira a seleção.
+- **Recortar imagem:** no painel da imagem, **✂ Recortar imagem** abre uma janela para escolher o pedaço que aparece
+  (funciona com ou sem efeito). **⛶ Imagem inteira** desfaz o recorte.
 - **Escrever direto na tela:** clique num texto já selecionado (ou dê duplo clique) — vale para textos, caixas e alternativas.
   Ctrl+Enter ou clicar fora termina.
 - **Áudios e vídeos tocam** direto no editor, pelos botões do player.
@@ -257,6 +261,7 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
   maior no começo, padrão `10` — menor = mais pixelada). No editor, a vista *Pergunta* mostra como a imagem começa.
 - `zoomInicial` e `zoomFoco` (ex.: `"50% 80%"`). No editor, o **retângulo tracejado** em cima da imagem mostra o pedaço
   que aparece no começo: **arraste-o** para escolher.
+- `recorte`: `{ "x": 10, "y": 10, "l": 30, "a": 30 }` (em % da imagem) → mostra só esse pedaço.
 - `semBotoes: true` tira os botões *Começar* e *Revelar mais* (a imagem fica como começa até revelar a resposta).
   Para revelar **só pagando**, use uma caixa de pagamento com a ação `revelarMais` (veja `pagar`).
 - `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: false` tira a borda.

@@ -209,7 +209,7 @@
               "texto": "Qual é esse anime?",
               "tamanho": 6.4,
               "x": 5,
-              "y": 7.5,
+              "y": 6.2,
               "l": 90,
               "a": 30,
               "id": "i8naupdcf3",
@@ -241,7 +241,7 @@
             },
             {
               "x": 25,
-              "y": 28.9,
+              "y": 27,
               "tipo": "imagem",
               "midia": "media/imagem_2026-12-02_102427278.png",
               "l": 50,
@@ -255,9 +255,9 @@
             },
             {
               "x": 37,
-              "y": 80.8,
+              "y": 79.7,
               "tipo": "pagar",
-              "valor": 200,
+              "valor": 100,
               "tamanho": 3.6,
               "l": 26,
               "a": 14,
@@ -273,6 +273,221 @@
               "texto": "Comprar zoom out",
               "repetir": true,
               "esconderAoRevelar": true
+            },
+            {
+              "x": 30,
+              "y": 27.5,
+              "tipo": "imagem",
+              "midia": "",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "ivbjgyqpv55",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 103.8,
+              "y": 0.6,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_115240395.png",
+              "l": 2.7,
+              "a": 5.4,
+              "moldura": true,
+              "id": "ivz2d1rhq56",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i8naui6uh1",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i8naurol52",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "De qual anime é essa cena?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 12,
+              "l": 90,
+              "a": 30,
+              "id": "i8naupdcf3",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 76.9,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i8naul7sg4"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "THUS SPOKE KISHIBE ROHAN",
+              "tamanho": 6,
+              "x": 4.6,
+              "y": 79.9,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "i8nau88gj5"
+            },
+            {
+              "x": 27.3,
+              "y": 28.8,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_104154950.png",
+              "l": 45.4,
+              "a": 49.6,
+              "moldura": true,
+              "id": "id0v93le66",
+              "fase": "pergunta",
+              "efeito": "borrado",
+              "borraoInicial": 3,
+              "semBotoes": true
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i8naui6uh1",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i8naurol52",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Qual é esse personagem?",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 7.5,
+              "l": 90,
+              "a": 30,
+              "id": "i8naupdcf3",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 76.9,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i8naul7sg4"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "RENTARO AIJO",
+              "tamanho": 6,
+              "x": 4.6,
+              "y": 79.9,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "i8nau88gj5"
+            },
+            {
+              "x": 30,
+              "y": 27.5,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_111329854.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "iho4t20fn27",
+              "fase": "resposta"
+            },
+            {
+              "x": 30,
+              "y": 27.5,
+              "tipo": "imagem",
+              "midia": "media/novo-projeto.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "ijd6x04hq28",
+              "fase": "pergunta",
+              "esconderAoRevelar": true,
+              "efeito": "borrado",
+              "borraoInicial": 2
+            },
+            {
+              "x": 41.1,
+              "y": 75.4,
+              "tipo": "pagar",
+              "valor": 150,
+              "tamanho": 3.6,
+              "l": 18,
+              "a": 13.8,
+              "acoes": [
+                {
+                  "tipo": "revelarMais",
+                  "alvo": "ijd6x04hq28",
+                  "quanto": 100
+                }
+              ],
+              "id": "ikbqltt3929",
+              "fase": "pergunta",
+              "esconderAoRevelar": true,
+              "texto": "Deixar nítido"
             }
           ]
         }
@@ -280,11 +495,547 @@
     },
     {
       "nome": "PRESTE ATENÇÃO",
-      "perguntas": []
+      "perguntas": [
+        null,
+        null,
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "ig2xqmp5r45",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "ig2xqule346",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Ache o erro antes que o tempo acabe",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 3.9,
+              "l": 90,
+              "a": 30,
+              "id": "ig2xq1vcb47",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"Prefiro Blue Lock que Kuroko no Basket\"",
+              "tamanho": 3,
+              "x": -13.7,
+              "y": 21.2,
+              "l": 90,
+              "a": 30,
+              "id": "ihkagpi3150",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"L sentiu a própria morte chegando logo antes dela ocorrer\"",
+              "tamanho": 3,
+              "x": 31.5,
+              "y": 56.3,
+              "l": 90,
+              "a": 30,
+              "id": "ijsg8c92n51",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"O estúdio que animou Jojo é o mesmo que animou Fire Force\"",
+              "tamanho": 3,
+              "x": -12.3,
+              "y": 69.6,
+              "l": 90,
+              "a": 30,
+              "id": "i0ygsx53258",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"Dio passou o plano para Pucci porque já sabia que ia perder\"",
+              "tamanho": 3,
+              "x": -20,
+              "y": 46.1,
+              "l": 90,
+              "a": 30,
+              "id": "ingjlk6v452",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"Dio passou o plano para Pucci porque já sabia que ia perder\"",
+              "tamanho": 3,
+              "x": 5,
+              "y": 32.8,
+              "l": 90,
+              "a": 30,
+              "id": "i6rdpcvdn59",
+              "fase": "resposta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "\"Oshi no Ko tem nota maior que Vinland Saga na Crunchyroll \"",
+              "tamanho": 3,
+              "x": 27.9,
+              "y": 32.9,
+              "l": 90,
+              "a": 30,
+              "id": "iqjgzdv9954",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 66,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "ig2xrn7k448"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Isso é uma afirmação falsa. Dio na verdade estava extremamente confiante de que ia vencer",
+              "tamanho": 4,
+              "x": 5,
+              "y": 73,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "ig2xrru8c49"
+            },
+            {
+              "x": 104.9,
+              "y": 103,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_115450205.png",
+              "l": 5.9,
+              "a": 6.2,
+              "moldura": true,
+              "id": "iyu6x8qzn57",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            }
+          ],
+          "timer": 25
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "imsbrbevt30",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "imsbrvafq31",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "(Não considere o mangá) Qual desses animes não pertence ao grupo? ",
+              "x": 5,
+              "y": 3,
+              "l": 90,
+              "a": 30,
+              "id": "imsbrfegj32",
+              "fase": "pergunta",
+              "tamanho": 5
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40.5,
+              "y": 74.1,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "imsbr3bok33"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Jujutsu Kaisen",
+              "tamanho": 6,
+              "x": 4.9,
+              "y": 76.3,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "imsbrya1g34"
+            },
+            {
+              "tipo": "texto",
+              "visual": "livre",
+              "texto": "O protagonista nunca morreu",
+              "tamanho": 3,
+              "x": 4.9,
+              "y": 82.1,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "i8xjxbmsy43"
+            },
+            {
+              "x": -9.1,
+              "y": 31.9,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112353870.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "iuz9c519x35",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 68.8,
+              "y": 32.4,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112426157.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "ivsavkqix37",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 29.3,
+              "y": 31.9,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112451752.png",
+              "l": 40.1,
+              "a": 45,
+              "moldura": true,
+              "id": "iwbh8jjdk38",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 49.2,
+              "y": 31.7,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112526778.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "ix31c21v439",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 9.8,
+              "y": 31.7,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112806054.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "i0hfu7lvf40",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 42.9,
+              "y": 81.1,
+              "tipo": "pagar",
+              "texto": "Revelar dica",
+              "valor": 200,
+              "tamanho": 3.6,
+              "l": 13.5,
+              "a": 11.2,
+              "acoes": [
+                {
+                  "tipo": "mostrar",
+                  "alvo": "i38vtjz1g42"
+                }
+              ],
+              "id": "i2reps50041",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 25.1,
+              "y": 17.2,
+              "tipo": "texto",
+              "visual": "livre",
+              "tamanho": 4,
+              "l": 50,
+              "a": 14,
+              "id": "i38vtjz1g42",
+              "fase": "pergunta",
+              "texto": "O importante é o protagonista",
+              "invisivel": true
+            },
+            {
+              "x": 30.5,
+              "y": 27.5,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_112806054.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "i9shvarze44",
+              "fase": "resposta"
+            }
+          ]
+        },
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "ihm6infkc65",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "ihm6ih96g66",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Você só pode assistir o vídeo uma vez. Após isso, a pergunta será revelada.",
+              "tamanho": 5.3,
+              "x": 5,
+              "y": 3,
+              "l": 90,
+              "a": 30,
+              "id": "ihm6ikkjd67",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 66,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "ihm6idmf968"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 73,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "ihm6i4nko69"
+            }
+          ]
+        }
+      ]
     },
     {
       "nome": "USE O CÉREBRO",
-      "perguntas": []
+      "perguntas": [
+        null,
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "i8naui6uh1",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "i8naurol52",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Adivinhe o personagem",
+              "tamanho": 6.4,
+              "x": 5,
+              "y": 5.6,
+              "l": 90,
+              "a": 30,
+              "id": "i8naupdcf3",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 40,
+              "y": 76.9,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "i8naul7sg4"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "KANA ARIMA",
+              "tamanho": 6,
+              "x": 4.6,
+              "y": 79.9,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "i8nau88gj5"
+            },
+            {
+              "x": 16.5,
+              "y": 31.2,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_105150377.png",
+              "l": 36.8,
+              "a": 40.4,
+              "moldura": true,
+              "id": "ipv3871j612",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 60.9,
+              "y": 73.4,
+              "tipo": "pagar",
+              "valor": 100,
+              "tamanho": 3.6,
+              "l": 15.2,
+              "a": 11.5,
+              "acoes": [
+                {
+                  "tipo": "revelar",
+                  "alvo": "iqksmllm415"
+                }
+              ],
+              "id": "iq0vmycmw13",
+              "fase": "pergunta",
+              "esconderAoRevelar": true,
+              "texto": "Revelar  dica"
+            },
+            {
+              "x": 55.6,
+              "y": 31.5,
+              "tipo": "oculta",
+              "capa": "?",
+              "tamanho": 4,
+              "l": 25.7,
+              "a": 39.8,
+              "id": "iqksmllm415",
+              "fase": "pergunta",
+              "esconderAoRevelar": true,
+              "midia": "media/imagem_2026-12-02_105415084.png"
+            },
+            {
+              "x": 30,
+              "y": 27.5,
+              "tipo": "imagem",
+              "midia": "media/imagem_2026-12-02_105618194.png",
+              "l": 40,
+              "a": 45,
+              "moldura": true,
+              "id": "ivlzq2f1b16",
+              "fase": "resposta"
+            }
+          ],
+          "especial": {
+            "tipo": "personalizado",
+            "titulo": "ARRISCADO!",
+            "subtitulo": "Perde pontos se errar!",
+            "cor": "#ff0000"
+          },
+          "pontosErro": -150
+        }
+      ]
     },
     {
       "nome": "TESTE DE AUDIÇÃO",

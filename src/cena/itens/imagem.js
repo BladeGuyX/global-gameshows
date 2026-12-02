@@ -6,6 +6,7 @@
 // "semBotoes": true → sem esses botões (a imagem só fica nítida ao revelar a resposta).
 // Se uma caixa de pagamento tiver a ação "revelarMais" apontando para esta imagem,
 // os botões também somem: para revelar mais é preciso pagar.
+// "recorte": { x, y, l, a } (em % da imagem) → mostra só esse pedaço da imagem.
 import { el } from '../../app.js';
 import { tocarSom } from '../../sons.js';
 
@@ -47,7 +48,11 @@ export default {
       moldura.append(el('div', { class: 'it-vazio' }, '🖼️ Escolha uma imagem'));
       return {};
     }
-    const img = el('img', { src: item.midiaUrl, alt: '', draggable: false });
+    const img = el('img', { alt: '', draggable: false });
+    // Com recorte, a imagem vira só o pedaço escolhido (os efeitos funcionam em cima dele)
+    const recorte = recorteValido(item.recorte);
+    if (recorte) recortar(item.midiaUrl, recorte).then((url) => (img.src = url), () => (img.src = item.midiaUrl));
+    else img.src = item.midiaUrl;
     const canvas = efeito === 'pixelado' && progresso < 1 ? el('canvas') : null;
     // área (centraliza) > quadro (moldura que abraça a imagem e corta o zoom) > imagem
     const molduraImg = el('span', { class: 'it-imagem-quadro' }, canvas || img);
@@ -126,7 +131,7 @@ export default {
       botoes?.atualizar();
     }
 
-    if (img.complete) desenhar(); else img.addEventListener('load', desenhar);
+    img.addEventListener('load', desenhar);
     desenhar();
     botoes?.atualizar();
 
@@ -149,6 +154,45 @@ export default {
     };
   },
 };
+
+/** Recorte válido ({x, y, l, a} em %) ou null se não tiver (ou se for a imagem inteira). */
+function recorteValido(r) {
+  if (!r || typeof r !== 'object') return null;
+  const x = Math.max(0, Math.min(99, Number(r.x) || 0));
+  const y = Math.max(0, Math.min(99, Number(r.y) || 0));
+  const l = Math.max(1, Math.min(100 - x, Number(r.l) || 100));
+  const a = Math.max(1, Math.min(100 - y, Number(r.a) || 100));
+  if (x <= 0 && y <= 0 && l >= 100 && a >= 100) return null;
+  return { x, y, l, a };
+}
+
+// Recortes já feitos (para não recortar de novo a cada vez que a cena é desenhada)
+const recortesFeitos = new Map();
+/** Recorta a imagem num canvas e devolve o endereço da imagem recortada. */
+function recortar(url, r) {
+  const chave = `${url}|${r.x},${r.y},${r.l},${r.a}`;
+  if (!recortesFeitos.has(chave)) {
+    const promessa = new Promise((ok, falha) => {
+      const fonte = new Image();
+      fonte.onload = () => {
+        const sx = (fonte.naturalWidth * r.x) / 100;
+        const sy = (fonte.naturalHeight * r.y) / 100;
+        const sw = (fonte.naturalWidth * r.l) / 100;
+        const sh = (fonte.naturalHeight * r.a) / 100;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw));
+        c.height = Math.max(1, Math.round(sh));
+        c.getContext('2d').drawImage(fonte, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        c.toBlob((blob) => (blob ? ok(URL.createObjectURL(blob)) : falha()), 'image/png');
+      };
+      fonte.onerror = falha;
+      fonte.src = url;
+    });
+    promessa.catch(() => recortesFeitos.delete(chave));
+    recortesFeitos.set(chave, promessa);
+  }
+  return recortesFeitos.get(chave);
+}
 
 /**
  * Editor: retângulo tracejado em cima da imagem mostrando o pedaço que aparece no
