@@ -63,6 +63,9 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   tira a seleção. Imagem: `recorte {x,y,l,a}` em % (recortada num canvas em imagem.js; janela `abrirRecorte`).
 - Editor visual: arrastar é LIVRE por padrão; segurar Alt gruda nas guias (pedido do usuário). Clique num item
   já selecionado entra na edição de texto na tela. Players de áudio/vídeo funcionam no editor.
+- Formatação de partes do texto (só item `texto`): `estilos: [{de, ate, cor, fundo, fonte, escala, negrito, italico,
+  sublinhado}]` sobre o `texto` cru. `aplicarEstilo`/`ajustarEstilos`/`montarTrechos` em cena/itens/texto.js;
+  sempre que o texto mudar, passe por `ajustarEstilos` (barra flutuante `criarBarraTexto` em editor-cena.js).
 - Durante o jogo nada de seleção de texto ao segurar o clique (user-select: none no body).
 - Valores do tabuleiro podem ser texto ("???") → pontos 0 se a pergunta não tiver `pontos`.
   Use `numeroDoValor`/`valorEhTexto` (migrar.js) e `rotuloDoValor` (carregador.js).

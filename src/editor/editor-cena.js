@@ -12,7 +12,9 @@
 //   • desfazer/refazer (Ctrl+Z / Ctrl+Y), duplicar (Ctrl+D), apagar (Delete);
 //   • selecionar VÁRIOS itens (Shift/Ctrl + clique, arrastar um laço no fundo ou Ctrl+A)
 //     para mover, duplicar ou apagar todos juntos;
-//   • recortar imagens (botão "✂ Recortar imagem" no painel).
+//   • recortar imagens (botão "✂ Recortar imagem" no painel);
+//   • formatar SÓ UMA PARTE de um texto: ao escrever no texto aparece uma barra (cor, fonte,
+//     tamanho, negrito...) que muda só o pedaço selecionado com o mouse.
 // =====================================================================
 import { el } from '../app.js';
 import { criarPalco, montarCena, listaDeItens, obterItem } from '../cena/index.js';
@@ -23,6 +25,7 @@ import { montarCampos } from './campos.js';
 import { escolherMidia } from './editor-midia.js';
 import { TIPOS_DE_ACAO, ACAO_PONTOS } from '../cena/itens/pagar.js';
 import { abrirModal } from '../componentes/modal.js';
+import { aplicarEstilo, ajustarEstilos, montarTrechos } from '../cena/itens/texto.js';
 
 const CORES_GRUPOS = ['#2ec4ff', '#ff5fd2', '#ffd23f', '#3ddc84', '#b26bff', '#ff8a3d'];
 const SNAP = 0.8;   // distância (em % do palco) para "grudar" nas guias
@@ -396,6 +399,18 @@ export async function abrirEditorCena(ctx) {
     const seletor = { texto: '.it-texto-conteudo', ligar: '.it-ligar-texto', oculta: '.it-oculta-texto', pagar: '.it-pagar-texto' }[item.tipo];
     const elemento = seletor && caixa.querySelector(seletor);
     if (!elemento) return null;
+    if (item.tipo === 'texto') {
+      // o item "texto" aceita formatação de partes ("estilos"), que acompanha as mudanças do texto
+      return {
+        elemento, estilos: true,
+        ler: () => item.texto || '',
+        gravar: (t) => {
+          item.estilos = ajustarEstilos(item.estilos, item.texto || '', t);
+          if (!item.estilos?.length) delete item.estilos;
+          item.texto = t;
+        },
+      };
+    }
     return { elemento, ler: () => item.texto || '', gravar: (t) => { item.texto = t; } };
   }
 
@@ -410,7 +425,9 @@ export async function abrirEditorCena(ctx) {
     const original = alvo.ler();
     editandoTexto = true;
     caixa.classList.add('ec-editando');
-    elemento.textContent = original;            // mostra o texto cru (com {categoria}, {valor})
+    // mostra o texto cru (com {categoria}, {valor}), com as partes formatadas
+    if (alvo.estilos) elemento.replaceChildren(...montarTrechos(original, item.estilos));
+    else elemento.textContent = original;
     elemento.contentEditable = 'plaintext-only';
     elemento.focus();
     // Cursor onde clicou (ou no fim do texto)
@@ -422,11 +439,46 @@ export async function abrirEditorCena(ctx) {
     sel.removeAllRanges();
     sel.addRange(faixa);
 
+    // Barra de formatação: muda só o pedaço selecionado com o mouse
+    let barra = null;
+    let ultimaSelecao = null;   // guardada porque a barra (cor, fonte) pode tirar o foco do texto
+    const lembrarSelecao = () => { const s = offsetsDaSelecao(elemento); if (s) ultimaSelecao = s; };
+    if (alvo.estilos) {
+      document.addEventListener('selectionchange', lembrarSelecao);
+      barra = criarBarraTexto((mudanca) => {
+        const s = ultimaSelecao;
+        if (!s || s.de === s.ate) {
+          barra.avisar('Selecione um pedaço do texto com o mouse primeiro');
+          elemento.focus();
+          return;
+        }
+        const atual = elemento.textContent;
+        antesDeMudar();
+        alvo.gravar(atual);
+        item.estilos = aplicarEstilo(atual, item.estilos, s.de, s.ate, mudanca);
+        if (!item.estilos.length) delete item.estilos;
+        mudou();
+        elemento.replaceChildren(...montarTrechos(atual, item.estilos));
+        elemento.focus();
+        restaurarSelecao(elemento, s.de, s.ate);
+      });
+      raiz.append(barra);
+      posicionarBarra(barra, caixa);
+      barra.addEventListener('focusout', (ev) => {
+        if (!ev.relatedTarget || (!barra.contains(ev.relatedTarget) && ev.relatedTarget !== elemento)) terminar(true);
+      });
+    }
+
+    let terminou = false;
     const terminar = (salvar) => {
+      if (terminou) return;
+      terminou = true;
       elemento.removeEventListener('blur', aoSair);
       elemento.removeEventListener('keydown', aoTeclar);
+      document.removeEventListener('selectionchange', lembrarSelecao);
+      barra?.remove();
       editandoTexto = false;
-      if (salvar && elemento.textContent !== original) {
+      if (salvar && elemento.textContent !== alvo.ler()) {
         antesDeMudar();
         alvo.gravar(elemento.textContent);
         mudou();
@@ -434,7 +486,8 @@ export async function abrirEditorCena(ctx) {
       desenharPalco();
       desenharPainel();
     };
-    const aoSair = () => terminar(true);
+    // sair do texto termina a edição (menos quando o foco vai para a barra de formatação)
+    const aoSair = (ev) => { if (barra && ev.relatedTarget && barra.contains(ev.relatedTarget)) return; terminar(true); };
     const aoTeclar = (ev) => {
       ev.stopPropagation();
       if (ev.key === 'Escape') { ev.preventDefault(); terminar(false); }
@@ -442,6 +495,54 @@ export async function abrirEditorCena(ctx) {
     };
     elemento.addEventListener('blur', aoSair);
     elemento.addEventListener('keydown', aoTeclar);
+  }
+
+  /** Barra flutuante de formatação do texto. "aplicar(mudanca)" muda o pedaço selecionado. */
+  function criarBarraTexto(aplicar) {
+    const botao = (rotulo, titulo, mudanca, classe = '') => el('button', {
+      class: 'ec-bt ' + classe, title: titulo, type: 'button',
+      onpointerdown: (e) => e.preventDefault(),     // não tira o foco do texto (a seleção continua)
+      onclick: () => aplicar(mudanca),
+    }, rotulo);
+    const cor = el('input', { type: 'color', value: '#ff5fd2' });
+    cor.addEventListener('change', () => aplicar({ cor: cor.value }));
+    const fundo = el('input', { type: 'color', value: '#3a0d5c' });
+    fundo.addEventListener('change', () => aplicar({ fundo: fundo.value }));
+    const fonte = el('select', { class: 'ec-bt-fonte', title: 'Fonte do pedaço selecionado' },
+      [['', 'Fonte…'], ['titulo', 'Títulos (mangá)'], ['numero', 'Números'], ['texto', 'Texto']].map(([v, r]) => el('option', { value: v }, r)));
+    fonte.addEventListener('change', () => { const v = fonte.value; fonte.value = ''; if (v) aplicar({ fonte: v }); });
+    const dica = el('span', { class: 'ec-bt-dica' }, 'Selecione uma parte e escolha:');
+    const barra = el('div', { class: 'ec-barra-texto' },
+      dica,
+      el('label', { class: 'ec-bt ec-bt-cor', title: 'Cor das letras do pedaço' }, 'A', cor),
+      el('label', { class: 'ec-bt ec-bt-cor', title: 'Marca-texto (cor de fundo do pedaço)' }, '🖍', fundo),
+      fonte,
+      botao('A−', 'Letra menor', { escala: 'menor' }),
+      botao('A+', 'Letra maior', { escala: 'maior' }),
+      botao('B', 'Negrito', { negrito: 'alternar' }, 'b'),
+      botao('I', 'Itálico', { italico: 'alternar' }, 'i'),
+      botao('U', 'Sublinhado', { sublinhado: 'alternar' }, 'u'),
+      botao('⌫', 'Tirar toda a formatação do pedaço', { limpar: true }));
+    // clicar no fundo da barra não tira o foco do texto
+    barra.addEventListener('pointerdown', (e) => { if (!e.target.closest('select, input, label')) e.preventDefault(); });
+    let timer = null;
+    barra.avisar = (texto) => {
+      dica.textContent = texto;
+      dica.classList.add('aviso');
+      clearTimeout(timer);
+      timer = setTimeout(() => { dica.textContent = 'Selecione uma parte e escolha:'; dica.classList.remove('aviso'); }, 2500);
+    };
+    return barra;
+  }
+
+  /** Coloca a barra logo acima do texto (ou abaixo, se não couber). */
+  function posicionarBarra(barra, caixa) {
+    const r = caixa.getBoundingClientRect();
+    const b = barra.getBoundingClientRect();
+    let top = r.top - b.height - 10;
+    if (top < 60) top = r.bottom + 10;
+    const left = Math.max(8, Math.min(window.innerWidth - b.width - 8, r.left + r.width / 2 - b.width / 2));
+    Object.assign(barra.style, { top: top + 'px', left: left + 'px' });
   }
 
   // ---------- Adicionar itens ----------
@@ -656,7 +757,16 @@ export async function abrirEditorCena(ctx) {
 
   function painelDoItem(item) {
     const tipo = obterItem(item.tipo);
-    const aoMudarCampo = () => { antesDeMudar(true); mudou(); redesenharPalcoDepois(); };
+    let textoAnterior = item.texto;
+    const aoMudarCampo = () => {
+      // texto mudou no painel: as partes formatadas acompanham
+      if (item.estilos && item.texto !== textoAnterior) {
+        item.estilos = ajustarEstilos(item.estilos, textoAnterior || '', item.texto || '');
+        if (!item.estilos.length) delete item.estilos;
+      }
+      textoAnterior = item.texto;
+      antesDeMudar(true); mudou(); redesenharPalcoDepois();
+    };
 
     const aparece = el('select', { class: 'campo' },
       el('option', { value: 'sempre' }, 'Na pergunta (e continua na resposta)'),
@@ -695,6 +805,8 @@ export async function abrirEditorCena(ctx) {
       tipo ? montarCampos(tipo.campos || [], item, aoMudarCampo, { gameshowId: ctx.gameshowId }) : null,
       item.tipo === 'imagem' && pergunta.itens.some((i) => (i.tipo === 'pagar' || (i.tipo === 'digitar' && i.modoSenha)) && (i.acoes || []).some((ac) => ac.tipo === 'revelarMais' && ac.alvo === item.id))
         ? el('p', { class: 'campo-ajuda' }, '💰 Esta imagem é revelada por uma caixa de pagamento ou senha (sem os botões Começar/Revelar mais).') : null,
+      item.tipo === 'texto' && item.estilos?.length ? el('div', { class: 'ec-acoes' },
+        el('button', { class: 'botao pequeno', title: 'Tira cor, fonte, tamanho etc. das partes do texto', onclick: () => { antesDeMudar(); delete item.estilos; mudou(); desenharPalco(); desenharPainel(); } }, '⌫ Tirar formatação das partes')) : null,
       item.tipo === 'imagem' && item.midia ? el('div', { class: 'ec-acoes' },
         el('button', { class: 'botao pequeno', onclick: () => abrirRecorte(item) }, item.recorte ? '✂ Mudar recorte' : '✂ Recortar imagem'),
         item.recorte ? el('button', { class: 'botao pequeno', onclick: () => { antesDeMudar(); delete item.recorte; mudou(); desenharPalco(); desenharPainel(); } }, '⛶ Imagem inteira') : null) : null,
@@ -925,3 +1037,37 @@ export async function abrirEditorCena(ctx) {
   requestAnimationFrame(() => raiz.classList.add('visivel'));
 }
 
+// ---------- Seleção dentro de um texto (em letras, do começo do texto) ----------
+/** Onde começa e termina a seleção do mouse dentro do elemento: { de, ate } (ou null). */
+function offsetsDaSelecao(elemento) {
+  const sel = document.getSelection();
+  if (!sel?.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  if (!elemento.contains(r.startContainer) || !elemento.contains(r.endContainer)) return null;
+  const antes = document.createRange();
+  antes.selectNodeContents(elemento);
+  antes.setEnd(r.startContainer, r.startOffset);
+  const de = antes.toString().length;
+  return { de, ate: de + r.toString().length };
+}
+
+/** Seleciona de novo as letras de "de" até "ate" dentro do elemento. */
+function restaurarSelecao(elemento, de, ate) {
+  const achar = (alvo) => {
+    const andar = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+    let conta = 0;
+    let ultimo = null;
+    for (let no = andar.nextNode(); no; no = andar.nextNode()) {
+      if (conta + no.length >= alvo) return [no, alvo - conta];
+      conta += no.length;
+      ultimo = no;
+    }
+    return ultimo ? [ultimo, ultimo.length] : [elemento, 0];
+  };
+  const faixa = document.createRange();
+  faixa.setStart(...achar(de));
+  faixa.setEnd(...achar(ate));
+  const sel = document.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(faixa);
+}

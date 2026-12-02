@@ -117,6 +117,10 @@ Ao clicar num quadrado, abre um **painel lateral** com: pontos, pontos ao errar,
 - **Recortar imagem:** no painel da imagem, **✂ Recortar imagem** abre uma janela para escolher o pedaço que aparece
   (funciona com ou sem efeito). **⛶ Imagem inteira** desfaz o recorte.
 - **Escrever direto na tela:** clique num texto já selecionado (ou dê duplo clique) — vale para textos, caixas e alternativas.
+- **Formatar só uma parte do texto** (itens de Texto): ao escrever no texto aparece uma barra em cima dele.
+  Selecione o pedaço com o mouse e escolha: **A** (cor das letras), **🖍** (marca-texto), fonte, **A−/A+** (tamanho),
+  **B** (negrito), **I** (itálico), **U** (sublinhado) ou **⌫** (tira a formatação do pedaço). Se o texto mudar depois,
+  a formatação continua nas mesmas palavras. No painel, **⌫ Tirar formatação das partes** limpa tudo.
   Ctrl+Enter ou clicar fora termina.
 - **Áudios e vídeos tocam** direto no editor, pelos botões do player.
 - O **painel da direita** mostra tudo do item selecionado: texto, estilo, tamanho da letra, cores, fonte,
@@ -248,6 +252,8 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 - `visual`: `livre`, `pergunta`, `resposta`, `etiqueta` (faixa rosa), `valor` (número grande), `rotulo-resposta` (faixa amarela), `caixa` (painel).
 - Opcionais: `cor`, `fundo`, `alinhamento` (`esquerda`/`centro`/`direita`), `vertical` (`topo`/`meio`/`base`),
   `fonte` (`titulo`/`numero`/`texto`), `negrito`.
+- `estilos` (criado pelo editor): partes do texto com formatação própria, contadas em letras (a 1ª letra é 0; `ate` não entra):
+  `[{ "de": 9, "ate": 14, "cor": "#ff0000", "fundo": "#000000", "fonte": "titulo", "escala": 1.5, "negrito": true, "italico": true, "sublinhado": true }]`.
 
 ### `imagem`
 ```json

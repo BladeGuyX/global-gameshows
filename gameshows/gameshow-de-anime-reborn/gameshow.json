@@ -275,18 +275,6 @@
               "esconderAoRevelar": true
             },
             {
-              "x": 30,
-              "y": 27.5,
-              "tipo": "imagem",
-              "midia": "",
-              "l": 40,
-              "a": 45,
-              "moldura": true,
-              "id": "ivbjgyqpv55",
-              "fase": "pergunta",
-              "esconderAoRevelar": true
-            },
-            {
               "x": 103.8,
               "y": 0.6,
               "tipo": "imagem",
@@ -295,8 +283,7 @@
               "a": 5.4,
               "moldura": true,
               "id": "ivz2d1rhq56",
-              "fase": "pergunta",
-              "esconderAoRevelar": true
+              "fase": "pergunta"
             }
           ]
         },
@@ -497,7 +484,112 @@
       "nome": "PRESTE ATENÇÃO",
       "perguntas": [
         null,
-        null,
+        {
+          "itens": [
+            {
+              "tipo": "texto",
+              "visual": "etiqueta",
+              "texto": "{categoria}",
+              "tamanho": 4.4,
+              "alinhamento": "esquerda",
+              "x": 2,
+              "y": 3,
+              "l": 46,
+              "a": 9,
+              "id": "inpw1v78s17",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "valor",
+              "texto": "{valor}",
+              "tamanho": 8,
+              "alinhamento": "direita",
+              "x": 70,
+              "y": 1.5,
+              "l": 28,
+              "a": 12,
+              "id": "inpw1092618",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "Ache as 2 mudanças que fiz nessa parte do díalogo da morte de Netero",
+              "tamanho": 5.4,
+              "x": 4.8,
+              "y": 0.8,
+              "l": 90,
+              "a": 30,
+              "id": "inpw1q3qb19",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "pergunta",
+              "texto": "(Legenda da Crunchyroll)",
+              "tamanho": 3,
+              "x": 4.8,
+              "y": 10,
+              "l": 90,
+              "a": 30,
+              "id": "imqq557gl27",
+              "fase": "pergunta"
+            },
+            {
+              "tipo": "texto",
+              "visual": "rotulo-resposta",
+              "texto": "RESPOSTA",
+              "tamanho": 3.2,
+              "x": 39.8,
+              "y": 69.2,
+              "l": 20,
+              "a": 6,
+              "fase": "resposta",
+              "id": "inpw1vjfq20"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Resposta",
+              "tamanho": 6,
+              "x": 5,
+              "y": 75.2,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "inpw1gh1l21"
+            },
+            {
+              "x": 27.3,
+              "y": 31.7,
+              "tipo": "texto",
+              "texto": "Netero - Meruem, rei das formigas. Você não compreende absolutamente nada. O potencial evolutivo humano é infinito.\nNarrador - Pela primeira vez, o rei sentiu medo. Bastava olhar aquele homem derrotado, à espera da morte, para compreender que sua ostentação orgulhosa não era em vão.",
+              "visual": "livre",
+              "tamanho": 3.8,
+              "l": 45.5,
+              "a": 38.9,
+              "id": "iocw9nda028",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
+            },
+            {
+              "x": 27.3,
+              "y": 27.1,
+              "tipo": "texto",
+              "texto": "Netero - Meruem, rei das formigas. Você não compreende absolutamente nada. O potencial evolutivo humano é infinito.\nNarrador - Pela primeira vez, o rei sentiu medo. Bastava olhar aquele homem derrotado, à espera da morte, para compreender que sua ostentação orgulhosa não era em vão.",
+              "visual": "livre",
+              "tamanho": 3.8,
+              "l": 45.5,
+              "a": 38.9,
+              "id": "ipg6vgin529",
+              "fase": "resposta"
+            }
+          ],
+          "especial": {
+            "tipo": "dobro"
+          }
+        },
         {
           "itens": [
             {
@@ -869,7 +961,7 @@
               "texto": "Você só pode assistir o vídeo uma vez. Após isso, a pergunta será revelada.",
               "tamanho": 5.3,
               "x": 5,
-              "y": 3,
+              "y": -1.5,
               "l": 90,
               "a": 30,
               "id": "ihm6ikkjd67",
@@ -880,8 +972,8 @@
               "visual": "rotulo-resposta",
               "texto": "RESPOSTA",
               "tamanho": 3.2,
-              "x": 40,
-              "y": 66,
+              "x": 40.1,
+              "y": 41.1,
               "l": 20,
               "a": 6,
               "fase": "resposta",
@@ -890,14 +982,51 @@
             {
               "tipo": "texto",
               "visual": "resposta",
-              "texto": "Resposta",
+              "texto": "10 pessoas\n",
               "tamanho": 6,
-              "x": 5,
-              "y": 73,
+              "x": 5.1,
+              "y": 47.1,
               "l": 90,
               "a": 15,
               "fase": "resposta",
               "id": "ihm6i4nko69"
+            },
+            {
+              "tipo": "texto",
+              "visual": "resposta",
+              "texto": "Incluindo os npcs que comentam brevemente",
+              "tamanho": 3,
+              "x": 5.1,
+              "y": 54.6,
+              "l": 90,
+              "a": 15,
+              "fase": "resposta",
+              "id": "i1agry8kj26"
+            },
+            {
+              "x": 20,
+              "y": 22.8,
+              "tipo": "video",
+              "midia": "media/videoplayback.mp4",
+              "l": 60,
+              "a": 45,
+              "id": "ivcl0w4is23",
+              "fase": "pergunta",
+              "esconderAoRevelar": true,
+              "fim": 40
+            },
+            {
+              "x": 35.5,
+              "y": 71,
+              "tipo": "oculta",
+              "texto": "Quantas pessoas diferentes aparecem no vídeo? Errar por 2 de diferença ou menos concede metade dos pontos.",
+              "capa": "?",
+              "tamanho": 3,
+              "l": 29.1,
+              "a": 22,
+              "id": "iwq27e9iv25",
+              "fase": "pergunta",
+              "esconderAoRevelar": true
             }
           ]
         }
@@ -1050,5 +1179,194 @@
       "perguntas": []
     }
   ],
-  "descricao": "A volta dos Gameshows de Anime, dessa vez no Global!"
+  "descricao": "A volta dos Gameshows de Anime, dessa vez no Global!",
+  "final": {
+    "regra": "pontos_fixos",
+    "itens": [
+      {
+        "tipo": "texto",
+        "visual": "etiqueta",
+        "texto": "{categoria}",
+        "tamanho": 4.4,
+        "alinhamento": "esquerda",
+        "x": 2,
+        "y": 3,
+        "l": 46,
+        "a": 9,
+        "id": "iauum13na1",
+        "fase": "pergunta"
+      },
+      {
+        "tipo": "texto",
+        "visual": "valor",
+        "texto": "{valor}",
+        "tamanho": 8,
+        "alinhamento": "direita",
+        "x": 70,
+        "y": 1.5,
+        "l": 28,
+        "a": 12,
+        "id": "iauume7sc2",
+        "fase": "pergunta"
+      },
+      {
+        "tipo": "texto",
+        "visual": "pergunta",
+        "texto": "Havia um secret escondido em cada categoria. Cada um que você acertar concede 200 pontos, acertar todos concede 300 pontos extras, errar faz você perder 300 pontos.",
+        "x": 5,
+        "y": 0,
+        "l": 90,
+        "a": 30,
+        "id": "iauums3wm3",
+        "fase": "pergunta",
+        "tamanho": 4.5
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "Saitama",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 28.3,
+        "l": 10.5,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "iauum9xo75"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "Death Note",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 39.4,
+        "l": 13.7,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "ik64mwiwe12"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "A",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 50,
+        "l": 13.7,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "ikcsv7v2x13"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "A",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 60.3,
+        "l": 13.7,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "ikzgsu4l614"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "A",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 70.8,
+        "l": 13.7,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "il1kyewv215"
+      },
+      {
+        "tipo": "texto",
+        "visual": "resposta",
+        "texto": "A",
+        "tamanho": 4,
+        "x": 53.6,
+        "y": 81.2,
+        "l": 13.7,
+        "a": 6.6,
+        "fase": "resposta",
+        "id": "il3ki4s5y16"
+      },
+      {
+        "x": 11.7,
+        "y": 27.4,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "if6k8m2rg6",
+        "fase": "pergunta",
+        "dica": "Adivinhe"
+      },
+      {
+        "x": 11.7,
+        "y": 38,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "ifxlfl2ly7",
+        "fase": "pergunta",
+        "dica": "Preste atenção"
+      },
+      {
+        "x": 11.7,
+        "y": 48.5,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "igh77dn4p8",
+        "fase": "pergunta",
+        "dica": "Use o cérebro"
+      },
+      {
+        "x": 11.7,
+        "y": 58.8,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "ih0paf2he9",
+        "fase": "pergunta",
+        "dica": "Teste de audição"
+      },
+      {
+        "x": 11.7,
+        "y": 69.2,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "ihent12fq10",
+        "fase": "pergunta",
+        "dica": "Opiniões"
+      },
+      {
+        "x": 11.7,
+        "y": 79.9,
+        "tipo": "digitar",
+        "tamanho": 3.6,
+        "l": 40,
+        "a": 12,
+        "acoes": [],
+        "id": "ihqc5l6m011",
+        "fase": "pergunta",
+        "dica": "Random"
+      }
+    ],
+    "categoria": "Secrets",
+    "pontos": 0
+  }
 }

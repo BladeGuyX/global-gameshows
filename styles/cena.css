@@ -88,6 +88,13 @@
 .it-texto.fonte-numero { font-family: var(--fonte-numero); font-weight: 400; }
 .it-texto.fonte-texto { font-family: var(--fonte-texto); }
 .it-texto.negrito { font-weight: 900; }
+/* Trechos do texto com formatação própria (só uma parte do texto) */
+.trecho.fonte-titulo { font-family: var(--fonte-titulo); font-weight: 400; letter-spacing: 0.03em; }
+.trecho.fonte-numero { font-family: var(--fonte-numero); font-weight: 400; }
+.trecho.fonte-texto { font-family: var(--fonte-texto); }
+.trecho.negrito { font-weight: 900; }
+.trecho.italico { font-style: italic; }
+.trecho.sublinhado { text-decoration: underline; text-decoration-thickness: 0.08em; }
 
 /* ---------- Imagem ----------
    .it-imagem (caixa do item) > .it-imagem-area (centraliza) > .it-imagem-quadro (moldura) > img/canvas */
