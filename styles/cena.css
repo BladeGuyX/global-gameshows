@@ -383,6 +383,12 @@
 .it-pagar-status:empty { display: none; }
 .it-pagar.pago { filter: grayscale(0.7) brightness(0.8); cursor: default; }
 .it-pagar.acabou-de-pagar { animation: resposta-pop 500ms var(--curva-mola); }
+/* Caixa de prêmio (pagar com "premio": true): verde, dá pontos */
+.it-pagar.premio {
+  border-color: var(--cor-acerto);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--cor-acerto) 30%, #002a12), #00140a);
+}
+.it-pagar.premio .it-pagar-preco { color: var(--cor-acerto); }
 
 /* ---------- Caixa de digitação ---------- */
 .it-digitar {

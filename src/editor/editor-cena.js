@@ -917,8 +917,8 @@ export async function abrirEditorCena(ctx) {
         el('button', { class: 'botao-icone', title: 'Remover ação', onclick: () => { antesDeMudar(); item.acoes.splice(n, 1); mudou(); desenharPainel(); } }, '🗑'));
     });
     return el('div', { class: 'ec-acoes-pagar' },
-      el('h4', {}, ehSenha ? '⚡ Ao acertar a senha' : '⚡ Ao pagar'),
-      linhas.length ? linhas : el('p', { class: 'campo-ajuda' }, ehSenha ? 'Nenhuma ação: confirmar só mostra "Senha certa".' : 'Nenhuma ação: o valor só é descontado do placar.'),
+      el('h4', {}, ehSenha ? '⚡ Ao acertar a senha' : item.premio ? '⚡ Ao ganhar o prêmio' : '⚡ Ao pagar'),
+      linhas.length ? linhas : el('p', { class: 'campo-ajuda' }, ehSenha ? 'Nenhuma ação: confirmar só mostra "Senha certa".' : item.premio ? 'Nenhuma ação: só dá os pontos.' : 'Nenhuma ação: o valor só é descontado do placar.'),
       el('button', { class: 'botao pequeno', onclick: () => {
         antesDeMudar();
         const oculta = outros.find((i) => i.tipo === 'oculta');

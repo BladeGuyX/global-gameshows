@@ -6,6 +6,8 @@
 //              { "tipo": "revelarMais", "alvo": "<id de uma imagem com efeito>" } ]
 //   ("revelarMais": a imagem perde os botões Começar/Revelar mais; cada pagamento revela "quanto" %, padrão 20)
 // "valor": quanto custa · "repetir": true = pode ser paga mais de uma vez.
+// "premio": true → vira CAIXA DE PRÊMIO: em vez de cobrar, DÁ "valor" pontos a quem o apresentador
+//   escolher ao clicar (as ações também rodam). "repetir" vale igual (reutilizável ou não).
 import { el, formatarPontos } from '../../app.js';
 import { preencherTexto } from './texto.js';
 
@@ -25,17 +27,19 @@ export default {
   criar: () => ({ texto: 'Comprar dica', valor: 200, tamanho: 3.6, l: 26, a: 14, acoes: [] }),
   campos: [
     { nome: 'texto', rotulo: 'Texto', tipo: 'textoLongo', linhas: 2 },
-    { nome: 'valor', rotulo: 'Valor a pagar', tipo: 'numero', padrao: 200, passo: 50 },
+    { nome: 'premio', rotulo: '🏆 Caixa de prêmio (dá os pontos em vez de cobrar)', tipo: 'booleano' },
+    { nome: 'valor', rotulo: 'Valor (pontos que paga, ou que ganha se for prêmio)', tipo: 'numero', padrao: 200, passo: 50 },
     { nome: 'tamanho', rotulo: 'Tamanho da letra', tipo: 'numero', padrao: 3.6, passo: 0.2 },
-    { nome: 'repetir', rotulo: 'Pode ser paga mais de uma vez', tipo: 'booleano' },
+    { nome: 'repetir', rotulo: 'Reutilizável (pode ser usada mais de uma vez)', tipo: 'booleano' },
     // "acoes" é editado por um painel próprio no editor
   ],
   renderizar(caixa, item, ctx) {
     const valor = Number(item.valor ?? 200);
     const status = el('span', { class: 'it-pagar-status' });
-    const raiz = el('div', { class: 'it-pagar', style: { '--tam': item.tamanho ?? 3.6 } },
+    const premio = !!item.premio;
+    const raiz = el('div', { class: 'it-pagar' + (premio ? ' premio' : ''), style: { '--tam': item.tamanho ?? 3.6 } },
       el('span', { class: 'it-pagar-texto' }, preencherTexto(item.texto ?? '', ctx.textos)),
-      el('span', { class: 'it-pagar-preco' }, '💰 ' + formatarPontos(valor)),
+      el('span', { class: 'it-pagar-preco' }, premio ? '🏆 +' + formatarPontos(valor) : '💰 ' + formatarPontos(valor)),
       status);
     caixa.append(raiz);
     if (ctx.modo === 'editor' && (item.acoes || []).length) raiz.append(el('span', { class: 'it-selo' }, `⚡ ${item.acoes.length} ação(ões)`));
@@ -47,9 +51,10 @@ export default {
         if (ocupado || raiz.classList.contains('pago')) return;
         ocupado = true;
         try {
-          const quem = await ctx.aoPagar?.(item);
+          // prêmio: escolhe quem GANHA os pontos; pagamento: escolhe quem paga
+          const quem = premio ? await ctx.aoDarPontos?.(valor, item) : await ctx.aoPagar?.(item);
           if (!quem) return;
-          status.textContent = `✔ ${quem.nome} pagou`;
+          status.textContent = premio ? `🏆 ${quem.nome} ganhou` : `✔ ${quem.nome} pagou`;
           raiz.classList.remove('acabou-de-pagar'); void raiz.offsetWidth; raiz.classList.add('acabou-de-pagar');
           if (!item.repetir) raiz.classList.add('pago');
           for (const acao of item.acoes || []) ctx.executarAcao?.(acao);

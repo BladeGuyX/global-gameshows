@@ -111,7 +111,7 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       return quem;
     }
 
-    // Caixa de digitação com senha, ação "pontos": escolhe quem ganha os pontos (dá para desfazer pelo placar).
+    // Caixa de prêmio, ou caixa de digitação com a ação "pontos": escolhe quem ganha (dá para desfazer pelo placar).
     async function darPontos(quanto, item) {
       const partida = partidaAtual();
       const jogadores = modoTeste || !partida ? [{ id: 'teste', nome: 'Jogador teste', cor: '#888', pontos: 0 }] : partida.jogadores;
@@ -129,9 +129,11 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       tocarSom('acerto');
       if (!modoTeste && partida) {
         registrarPontuacao({
-          tipo: 'senha',
+          tipo: item.tipo === 'pagar' ? 'premio' : 'senha',
           alteracoes: [{ jogadorId: quem.id, delta: quanto }],
-          descricao: `${quem.nome} ganhou ${formatarPontos(quanto)} (senha: ${item.dica || 'caixa de digitação'})`,
+          descricao: item.tipo === 'pagar'
+            ? `${quem.nome} ganhou ${formatarPontos(quanto)} (prêmio: ${item.texto || 'caixa de prêmio'})`
+            : `${quem.nome} ganhou ${formatarPontos(quanto)} (senha: ${item.dica || 'caixa de digitação'})`,
         });
       }
       return quem;

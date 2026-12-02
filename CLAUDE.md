@@ -36,6 +36,8 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   Caixa de pagamento: `opcoes.aoPagar(item)` (telas/pergunta.js abre "quem paga" e registra no histórico com
   tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar|revelarMais, alvo})` em montarCena.
   `revelarMais` aponta para uma imagem com efeito: ela perde os botões e só revela pagando (`quanto` = % por compra, padrão 20).
+- Caixa de prêmio = item `pagar` com `premio: true`: usa `opcoes.aoDarPontos(valor, item)` em vez de `aoPagar`
+  (histórico tipo 'premio').
 - Caixa de digitação (`digitar`): `modoSenha` + `senha` (vazia = qualquer texto) + `acoes` iguais às do pagamento
   e mais `{tipo:'pontos', quanto}` → `opcoes.aoDarPontos(quanto, item)` (telas/pergunta.js, histórico tipo 'senha').
   `ACAO_PONTOS` em pagar.js; o painel de ações do editor (`painelAcoes`) serve aos dois itens.

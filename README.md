@@ -323,6 +323,8 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
     os botões *Começar* e *Revelar mais*: só revela pagando (o editor já marca `repetir: true` para pagar várias vezes).
     `quanto` = % revelado por compra (padrão `20`; `100` revela tudo de uma vez). Ex.: `{ "tipo": "revelarMais", "alvo": "foto", "quanto": 25 }`.
 - `repetir: true` permite pagar mais de uma vez (senão a caixa fica "paga").
+- `premio: true` → **caixa de prêmio** (no editor: a caixinha "🏆 Caixa de prêmio"). Em vez de cobrar, ao clicar o
+  apresentador escolhe quem **ganha** `valor` pontos (dá para desfazer pelo placar). As `acoes` e o `repetir` funcionam igual.
 
 ### `digitar` (caixa de digitação)
 ```json
