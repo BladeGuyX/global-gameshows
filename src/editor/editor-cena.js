@@ -654,9 +654,17 @@ export async function abrirEditorCena(ctx) {
         mudou(); desenharPalco(); desenharPainel();
       });
       alvo.addEventListener('change', () => { antesDeMudar(); acao.alvo = alvo.value; mudou(); desenharPalco(); });
+      // "Revelar mais": quanto da imagem cada compra revela (em %)
+      const quanto = acao.tipo === 'revelarMais' ? el('label', { class: 'ec-acao-quanto' }, 'Cada compra revela ',
+        el('input', { class: 'campo', type: 'number', min: 1, max: 100, step: 5, placeholder: '20', value: acao.quanto ?? '', oninput: (e) => {
+          antesDeMudar(true);
+          const v = Number(e.target.value);
+          if (e.target.value === '' || !(v > 0)) delete acao.quanto; else acao.quanto = Math.min(100, v);
+          mudou();
+        } }), ' %') : null;
       return el('div', { class: 'ec-acao' },
         el('span', { class: 'ec-acao-num' }, n + 1),
-        el('div', { class: 'ec-acao-campos' }, tipo, alvo),
+        el('div', { class: 'ec-acao-campos' }, tipo, alvo, quanto),
         el('button', { class: 'botao-icone', title: 'Remover ação', onclick: () => { antesDeMudar(); item.acoes.splice(n, 1); mudou(); desenharPainel(); } }, '🗑'));
     });
     return el('div', { class: 'ec-acoes-pagar' },
@@ -669,7 +677,7 @@ export async function abrirEditorCena(ctx) {
         mudou(); desenharPainel();
       } }, '+ Ação'),
       el('p', { class: 'campo-ajuda' }, 'Para "Mostrar item", marque no outro item: Quando aparece → "Só quando uma caixa de pagamento mandar".'),
-      el('p', { class: 'campo-ajuda' }, '"Revelar mais da imagem": a imagem perde os botões Começar/Revelar mais e cada pagamento revela um pouco.'),
+      el('p', { class: 'campo-ajuda' }, '"Revelar mais da imagem": a imagem perde os botões Começar/Revelar mais e cada pagamento revela a % escolhida (100 % = revela tudo de uma vez).'),
     );
   }
 

@@ -24,7 +24,7 @@ export default {
     { nome: 'borraoInicial', rotulo: 'Quão borrada começa', tipo: 'numero', padrao: 4, passo: 0.5, ajuda: 'Maior = mais borrada (ex.: 1 = pouco, 8 = muito). Veja na vista "Pergunta".', mostrarSe: (i) => i.efeito === 'borrado' },
     { nome: 'pixelsIniciais', rotulo: 'Quadradinhos no começo', tipo: 'numero', padrao: 10, passo: 1, ajuda: 'Quantos quadradinhos no lado maior da imagem. Menor = mais pixelada (ex.: 5 = muito, 40 = pouco).', mostrarSe: (i) => i.efeito === 'pixelado' },
     { nome: 'zoomInicial', rotulo: 'Zoom inicial (×)', tipo: 'numero', padrao: 6, mostrarSe: (i) => i.efeito === 'zoom' },
-    { nome: 'zoomFoco', rotulo: 'Ponto do zoom (x% y%)', tipo: 'texto', padrao: '50% 50%', ajuda: 'Arraste a mira 🎯 em cima da imagem (ou escreva, ex.: "50% 80%").', mostrarSe: (i) => i.efeito === 'zoom' },
+    { nome: 'zoomFoco', rotulo: 'Ponto do zoom (x% y%)', tipo: 'texto', padrao: '50% 50%', ajuda: 'Arraste o retângulo tracejado em cima da imagem (ou escreva, ex.: "50% 80%").', mostrarSe: (i) => i.efeito === 'zoom' },
     { nome: 'semBotoes', rotulo: 'Sem os botões "Começar" e "Revelar mais"', tipo: 'booleano', ajuda: 'A imagem fica como começa até revelar a resposta.', mostrarSe: (i) => i.efeito && i.efeito !== 'nenhum' },
     { nome: 'duracaoEfeito', rotulo: 'Segundos até ficar nítida (depois de "Começar")', tipo: 'numero', padrao: 20, ajuda: '0 = sem "Começar": só revela com o botão "Revelar mais"', mostrarSe: (i) => i.efeito && i.efeito !== 'nenhum' && !i.semBotoes },
   ],
@@ -54,7 +54,7 @@ export default {
     moldura.append(el('div', { class: 'it-imagem-area' }, molduraImg));
     if (!noJogo && efeito !== 'nenhum') moldura.append(el('span', { class: 'it-selo' }, '✨ ' + efeito));
     img.addEventListener('error', () => moldura.replaceChildren(el('div', { class: 'it-vazio' }, 'Não achei a imagem: ' + item.midia)));
-    if (!noJogo && efeito === 'zoom') criarMira(molduraImg, item, ctx);
+    if (!noJogo && efeito === 'zoom') criarAreaZoom(molduraImg, item, ctx);
 
     // Botões discretos do apresentador (somem com "semBotoes" ou se uma caixa de pagamento controla a imagem)
     const pagoRevela = ctx.revelaPorPagamento?.has(item.id);
@@ -100,10 +100,11 @@ export default {
       desenhar();
       if (progresso >= 1) { pausar(); botoes?.remove(); }
     }
-    function revelarMais() {
+    /** Revela um pedaço (quanto = fração de 0 a 1; padrão 20%). */
+    function revelarMais(quanto = PASSO_REVELAR_MAIS) {
       if (progresso >= 1) return;
       tocarSom('clique');
-      definir(progresso + PASSO_REVELAR_MAIS);
+      definir(progresso + quanto);
     }
     function passo(agora) {
       if (!rodando) return;
@@ -150,34 +151,35 @@ export default {
 };
 
 /**
- * Editor: mira 🎯 em cima da imagem para escolher o ponto do zoom, e um retângulo
- * tracejado mostrando o pedaço que aparece no começo. Arrastar a mira muda "zoomFoco".
+ * Editor: retângulo tracejado em cima da imagem mostrando o pedaço que aparece no
+ * começo do zoom. Arrastar o retângulo muda o ponto do zoom ("zoomFoco").
  */
-function criarMira(quadroImg, item, ctx) {
+function criarAreaZoom(quadroImg, item, ctx) {
   const [fx, fy] = String(item.zoomFoco || '50% 50%').split(/\s+/).map((v) => parseFloat(v));
   let x = Number.isFinite(fx) ? fx : 50;
   let y = Number.isFinite(fy) ? fy : 50;
-  const area = el('span', { class: 'it-zoom-area' });
-  const mira = el('span', { class: 'it-mira' + (ctx.aoAlterarItem ? ' arrastavel' : ''), title: 'Arraste para escolher o ponto do zoom' });
-  quadroImg.append(area, mira);
+  const s = Math.max(1, Number(item.zoomInicial || 6));
+  const tamanho = 100 / s;            // lado do retângulo, em % da imagem
+  const livre = 100 - tamanho;        // quanto o retângulo pode andar
+  const area = el('span', { class: 'it-zoom-area' + (ctx.aoAlterarItem ? ' arrastavel' : ''), title: 'Arraste para escolher o pedaço que aparece no começo' });
+  quadroImg.append(area);
 
-  function posicionar() {
-    const s = Math.max(1, Number(item.zoomInicial || 6));
-    // Com transform-origin no ponto (x, y), o pedaço visível no começo vai de x·(1 − 1/s) até lá + 100/s
-    Object.assign(area.style, { left: x * (1 - 1 / s) + '%', top: y * (1 - 1 / s) + '%', width: 100 / s + '%', height: 100 / s + '%' });
-    Object.assign(mira.style, { left: x + '%', top: y + '%' });
-  }
+  // Com transform-origin no ponto (x, y), o pedaço visível no começo começa em x·(1 − 1/s) = x·livre/100
+  const posicionar = () => Object.assign(area.style, { left: (x * livre) / 100 + '%', top: (y * livre) / 100 + '%', width: tamanho + '%', height: tamanho + '%' });
   posicionar();
-  if (!ctx.aoAlterarItem) return;
+  if (!ctx.aoAlterarItem || livre <= 0) return;
 
-  mira.addEventListener('pointerdown', (e) => {
+  area.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();   // não arrasta o item inteiro
     const rect = quadroImg.getBoundingClientRect();
+    const inicio = { mx: e.clientX, my: e.clientY, esq: (x * livre) / 100, topo: (y * livre) / 100 };
     const mover = (ev) => {
-      x = Math.round(Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100)));
-      y = Math.round(Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100)));
+      const esq = Math.max(0, Math.min(livre, inicio.esq + ((ev.clientX - inicio.mx) / rect.width) * 100));
+      const topo = Math.max(0, Math.min(livre, inicio.topo + ((ev.clientY - inicio.my) / rect.height) * 100));
+      x = Math.round((esq / livre) * 100);
+      y = Math.round((topo / livre) * 100);
       posicionar();
     };
     const soltar = () => {

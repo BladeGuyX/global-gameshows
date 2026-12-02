@@ -196,3 +196,5 @@ body[data-tela='editor'] .pergunta-overlay { z-index: 92; }
 .ec-acao { display: flex; gap: 0.4em; align-items: flex-start; margin-bottom: 0.4em; padding: 0.4em; border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
 .ec-acao-num { flex: none; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%; background: var(--cor-secundaria); color: #2a1400; font-weight: 800; font-size: 0.85em; }
 .ec-acao-campos { flex: 1; display: flex; flex-direction: column; gap: 0.3em; min-width: 0; }
+.ec-acao-quanto { display: flex; align-items: center; gap: 0.4em; font-size: 0.85em; color: var(--cor-texto-suave); }
+.ec-acao-quanto .campo { width: 5em; }

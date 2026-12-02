@@ -199,7 +199,8 @@ export function montarCena(palco, pergunta, opcoes = {}) {
       }
       if (acao.tipo === 'revelar') controlesPorId.get(acao.alvo)?.abrir?.();
     } else if (acao.tipo === 'revelarMais') {
-      controlesPorId.get(acao.alvo)?.revelarMais?.();
+      // "quanto" = % da imagem revelado por compra (padrão 20)
+      controlesPorId.get(acao.alvo)?.revelarMais?.((Number(acao.quanto) || 20) / 100);
     }
   }
 

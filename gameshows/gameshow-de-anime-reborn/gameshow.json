@@ -1,0 +1,41 @@
+{
+  "titulo": "Gameshow de Anime - Reborn",
+  "valores": [
+    100,
+    300,
+    500,
+    700,
+    1000
+  ],
+  "configuracoes": {
+    "timerPadrao": 0,
+    "pontosErroPadrao": 0
+  },
+  "categorias": [
+    {
+      "nome": "ADIVINHE",
+      "perguntas": []
+    },
+    {
+      "nome": "PRESTE ATENÇÃO",
+      "perguntas": []
+    },
+    {
+      "nome": "USE O CÉREBRO",
+      "perguntas": []
+    },
+    {
+      "nome": "TESTE DE AUDIÇÃO",
+      "perguntas": []
+    },
+    {
+      "nome": "OPINIõES",
+      "perguntas": []
+    },
+    {
+      "nome": "RANDOM",
+      "perguntas": []
+    }
+  ],
+  "descricao": "A volta dos Gameshows de Anime, dessa vez no Global!"
+}

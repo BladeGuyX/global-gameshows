@@ -10,8 +10,8 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - Sem frameworks (nada de React/Vue). Sem dependências novas sem necessidade clara.
 - Todas as cores, fontes, tamanhos e durações ficam em variáveis CSS em `styles/tema.css`.
 - Tipos de ITEM ou quadrados especiais NOVOS: perguntar ao usuário antes de criar.
-- Ao terminar CADA mudança: commit + `git push` (publica o site), incluindo as mudanças que o usuário fez nos
-  arquivos de `gameshows/` (gameshows apagados/novos/editados) — pedido do usuário. Nunca commitar `_lixeira/`.
+- Ao terminar CADA mudança: commit + `git push` (publica o site) de TUDO que está no PC, incluindo todas as pastas
+  de `gameshows/` do usuário (novas, apagadas, editadas) — pedido do usuário. `_lixeira/` e backups já são ignorados.
 
 ## Estrutura
 - `servidor/api-gameshows.js` — plugin do Vite: gera `gameshows/index.json` (com lista de mídias) e, só no
@@ -35,9 +35,10 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
   audio, video, multipla, ligar, oculta, pagar). A mesma `montarCena` é usada no jogo, no teste e no editor.
   Caixa de pagamento: `opcoes.aoPagar(item)` (telas/pergunta.js abre "quem paga" e registra no histórico com
   tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar|revelarMais, alvo})` em montarCena.
-  `revelarMais` aponta para uma imagem com efeito: ela perde os botões e só revela pagando.
+  `revelarMais` aponta para uma imagem com efeito: ela perde os botões e só revela pagando (`quanto` = % por compra, padrão 20).
 - Imagem com efeito começa PARADA (botões "▶ Começar" → Pausar/Continuar e "＋ Revelar mais"); `semBotoes` tira os
-  botões; `borraoInicial` (borrado) e `pixelsIniciais` (pixelado) controlam o começo. No editor a mira do zoom usa `opcoes.aoAlterarItem`.
+  botões; `borraoInicial` (borrado) e `pixelsIniciais` (pixelado) controlam o começo. No editor o zoom é escolhido arrastando o retângulo
+  tracejado (sem mira), via `opcoes.aoAlterarItem`.
 - Editor visual: item novo na vista Pergunta → `esconderAoRevelar: true` ("só na pergunta"); na vista Resposta →
   `fase: 'resposta'`. Exceção: presets de categoria e valor.
 - Tabuleiro do editor: arrastar quadrado = mover (troca), Ctrl = duplicar; botões ⇄/⧉ na gaveta.
@@ -97,4 +98,4 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 ## Cuidados
 - Pastas em `gameshows/` são do usuário: não apagar sem perguntar. Publicar as mudanças dele faz parte de
   terminar uma mudança (veja Regras principais); se algo parecer contraditório (ex.: ele diz que apagou e a
-  pasta ainda existe), pergunte antes.
+  pasta ainda existe), publique o que está no PC.

@@ -255,8 +255,8 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
 - `duracaoEfeito` (s até ficar nítida depois de *Começar*; `0` = sem *Começar*, só *Revelar mais*).
 - `borraoInicial` (borrado: quão borrada começa, padrão `4`) · `pixelsIniciais` (pixelado: quantos quadradinhos no lado
   maior no começo, padrão `10` — menor = mais pixelada). No editor, a vista *Pergunta* mostra como a imagem começa.
-- `zoomInicial` e `zoomFoco` (ex.: `"50% 80%"`). No editor dá para **arrastar a mira 🎯** em cima da imagem; o retângulo
-  tracejado mostra o pedaço que aparece no começo.
+- `zoomInicial` e `zoomFoco` (ex.: `"50% 80%"`). No editor, o **retângulo tracejado** em cima da imagem mostra o pedaço
+  que aparece no começo: **arraste-o** para escolher.
 - `semBotoes: true` tira os botões *Começar* e *Revelar mais* (a imagem fica como começa até revelar a resposta).
   Para revelar **só pagando**, use uma caixa de pagamento com a ação `revelarMais` (veja `pagar`).
 - `ajuste`: `conter` (imagem inteira) ou `preencher` (corta para encher a caixa). `moldura: false` tira a borda.
@@ -310,6 +310,7 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
   - `mostrar` — faz aparecer um item que está com `"invisivel": true`;
   - `revelarMais` — revela um pouco mais de uma imagem com efeito (`alvo` = id da imagem). Essa imagem fica **sem**
     os botões *Começar* e *Revelar mais*: só revela pagando (o editor já marca `repetir: true` para pagar várias vezes).
+    `quanto` = % revelado por compra (padrão `20`; `100` revela tudo de uma vez). Ex.: `{ "tipo": "revelarMais", "alvo": "foto", "quanto": 25 }`.
 - `repetir: true` permite pagar mais de uma vez (senão a caixa fica "paga").
 
 ---

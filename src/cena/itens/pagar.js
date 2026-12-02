@@ -4,7 +4,7 @@
 //              { "tipo": "apagar",  "alvo": "<id de qualquer item>" },
 //              { "tipo": "mostrar", "alvo": "<id de um item que começa invisível>" },
 //              { "tipo": "revelarMais", "alvo": "<id de uma imagem com efeito>" } ]
-//   ("revelarMais": a imagem perde os botões Começar/Revelar mais; cada pagamento revela um pouco)
+//   ("revelarMais": a imagem perde os botões Começar/Revelar mais; cada pagamento revela "quanto" %, padrão 20)
 // "valor": quanto custa · "repetir": true = pode ser paga mais de uma vez.
 import { el, formatarPontos } from '../../app.js';
 import { preencherTexto } from './texto.js';

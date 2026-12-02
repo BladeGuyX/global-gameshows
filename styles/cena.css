@@ -117,23 +117,11 @@
 /* Editor: mira do zoom e o pedaço que aparece no começo */
 .it-zoom-area {
   position: absolute; z-index: 2;
-  border: 0.3cqh dashed var(--cor-secundaria);
+  border: max(2px, 0.4cqh) dashed var(--cor-secundaria);
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
-.it-mira {
-  position: absolute; z-index: 3;
-  width: max(22px, 7cqh); height: max(22px, 7cqh);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 0.35cqh solid #fff;
-  background:
-    linear-gradient(var(--cor-primaria), var(--cor-primaria)) center / 0.35cqh 100% no-repeat,
-    linear-gradient(var(--cor-primaria), var(--cor-primaria)) center / 100% 0.35cqh no-repeat,
-    rgba(0, 0, 0, 0.35);
-  box-shadow: 0 0 0 0.2cqh var(--cor-primaria), 0 0.4cqh 1cqh rgba(0, 0, 0, 0.6);
-}
-.palco.modo-editor .item .it-mira.arrastavel { pointer-events: auto; cursor: move; }
+.palco.modo-editor .item .it-zoom-area.arrastavel { pointer-events: auto; cursor: move; }
 .it-imagem-botoes { position: absolute; left: 0; right: 0; bottom: 0.8cqh; z-index: 2; display: flex; justify-content: center; gap: 0.6cqh; }
 .it-mini {
   font-size: 1.7cqh; font-weight: 600;
