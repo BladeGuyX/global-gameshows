@@ -318,6 +318,21 @@ Itens que vêm depois na lista ficam **por cima**. Textos aceitam `{categoria}` 
     `quanto` = % revelado por compra (padrão `20`; `100` revela tudo de uma vez). Ex.: `{ "tipo": "revelarMais", "alvo": "foto", "quanto": 25 }`.
 - `repetir: true` permite pagar mais de uma vez (senão a caixa fica "paga").
 
+### `digitar` (caixa de digitação)
+```json
+{ "id": "senha1", "tipo": "digitar", "dica": "Escreva o nome...", "modoSenha": true, "senha": "Pokémon Azul",
+  "acoes": [ { "tipo": "mostrar", "alvo": "foto" }, { "tipo": "pontos", "quanto": 300 } ],
+  "x": 25, "y": 70, "l": 50, "a": 12 }
+```
+- Um campo onde o jogador **escreve** no meio do jogo. `dica` = texto apagado na caixa vazia; `tamanho` = letra.
+- `modoSenha: true` mostra o botão **Confirmar** (`textoBotao` muda o texto; Enter também confirma).
+  Com a `senha` certa, executa as `acoes` (as mesmas da caixa de pagamento) e mais:
+  - `pontos` — dá `quanto` pontos a um jogador **escolhido na hora** (dá para desfazer pelo placar).
+- `senha` vazia (ou sem `senha`) = qualquer coisa escrita vale: apertar Confirmar já ativa as ações.
+- Por padrão maiúsculas e acentos **não** importam ("pokemon azul" vale). `diferenciarMaiusculas: true` e
+  `diferenciarAcentos: true` passam a exigir exatamente igual. Espaços sobrando são ignorados.
+- `repetir: true` = reutilizável (depois de acertar, o campo limpa e pode acertar de novo); senão a caixa trava.
+
 ---
 
 ## 7. Quadrados especiais

@@ -17,8 +17,9 @@ import multipla from './itens/multipla.js';
 import ligar from './itens/ligar.js';
 import oculta from './itens/oculta.js';
 import pagar from './itens/pagar.js';
+import digitar from './itens/digitar.js';
 
-const ITENS = [texto, imagem, audio, video, multipla, ligar, oculta, pagar];
+const ITENS = [texto, imagem, audio, video, multipla, ligar, oculta, pagar, digitar];
 const mapa = new Map(ITENS.map((t) => [t.nome, t]));
 
 export function listaDeItens() {
@@ -165,6 +166,7 @@ function criarLigacoes(svg, itens, modo) {
  *   opcoes.textos   { categoria, valor } para os textos com {categoria}/{valor}
  *   opcoes.somenteVer, opcoes.textoCru (editor: mostra {categoria} em vez do nome)
  *   opcoes.aoPagar(item)  (jogo) caixa de pagamento: escolhe quem paga → { nome } ou null
+ *   opcoes.aoDarPontos(quanto, item)  (jogo) ação "pontos" da caixa de digitação: escolhe quem ganha → { nome } ou null
  *   opcoes.aoAlterarItem(id, mudancas)  (editor) mudança feita direto no palco (ex.: mira do zoom)
  * Devolve { elementos (Map id → caixa), revelar(), destruir(), teclaEspaco }.
  */
@@ -204,13 +206,13 @@ export function montarCena(palco, pergunta, opcoes = {}) {
     }
   }
 
-  // Imagens controladas por uma caixa de pagamento ("Revelar mais da imagem"): ficam sem botões.
-  const revelaPorPagamento = new Set(itens.filter((i) => i.tipo === 'pagar')
+  // Imagens controladas por uma caixa de pagamento/senha ("Revelar mais da imagem"): ficam sem botões.
+  const revelaPorPagamento = new Set(itens.filter((i) => i.tipo === 'pagar' || (i.tipo === 'digitar' && i.modoSenha))
     .flatMap((i) => (i.acoes || []).filter((a) => a.tipo === 'revelarMais' && a.alvo).map((a) => a.alvo)));
 
   const ctx = {
     modo, fase, textos, somenteVer, textoCru, grupos: pergunta?.grupos || [], ligacoes,
-    aoPagar: opcoes.aoPagar, executarAcao, revelaPorPagamento,
+    aoPagar: opcoes.aoPagar, aoDarPontos: opcoes.aoDarPontos, executarAcao, revelaPorPagamento,
     aoAlterarItem: opcoes.aoAlterarItem,   // (editor) um item muda algo direto no palco, ex.: a mira do zoom
   };
 

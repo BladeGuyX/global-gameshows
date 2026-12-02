@@ -32,10 +32,13 @@ O README.md (em português, para o usuário) documenta o formato completo do JSO
 - `src/cena/` — a pergunta é uma CENA de itens num palco 16:9 (NÃO existem mais "tipos de pergunta"):
   `index.js` (registro ITENS, `montarCena`, linhas das caixas de ligar), `migrar.js` (formato, presets,
   conversão do formato antigo com "tipo" → itens; sem DOM, roda no Node), `itens/*.js` (texto, imagem,
-  audio, video, multipla, ligar, oculta, pagar). A mesma `montarCena` é usada no jogo, no teste e no editor.
+  audio, video, multipla, ligar, oculta, pagar, digitar). A mesma `montarCena` é usada no jogo, no teste e no editor.
   Caixa de pagamento: `opcoes.aoPagar(item)` (telas/pergunta.js abre "quem paga" e registra no histórico com
   tipo 'pagamento') e `ctx.executarAcao({tipo: revelar|apagar|mostrar|revelarMais, alvo})` em montarCena.
   `revelarMais` aponta para uma imagem com efeito: ela perde os botões e só revela pagando (`quanto` = % por compra, padrão 20).
+- Caixa de digitação (`digitar`): `modoSenha` + `senha` (vazia = qualquer texto) + `acoes` iguais às do pagamento
+  e mais `{tipo:'pontos', quanto}` → `opcoes.aoDarPontos(quanto, item)` (telas/pergunta.js, histórico tipo 'senha').
+  `ACAO_PONTOS` em pagar.js; o painel de ações do editor (`painelAcoes`) serve aos dois itens.
 - Imagem com efeito começa PARADA (botões "▶ Começar" → Pausar/Continuar e "＋ Revelar mais"); `semBotoes` tira os
   botões; `borraoInicial` (borrado) e `pixelsIniciais` (pixelado) controlam o começo. No editor o zoom é escolhido arrastando o retângulo
   tracejado (sem mira), via `opcoes.aoAlterarItem`.

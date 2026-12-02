@@ -15,6 +15,8 @@ export const TIPOS_DE_ACAO = [
   ['mostrar', 'Mostrar item (que começa invisível)'],
   ['revelarMais', 'Revelar mais da imagem (borrado/pixelado/zoom)'],
 ];
+// Só na caixa de digitação (modo senha): dar pontos a um jogador escolhido na hora
+export const ACAO_PONTOS = ['pontos', 'Dar pontos a um jogador (escolhido na hora)'];
 
 export default {
   nome: 'pagar',

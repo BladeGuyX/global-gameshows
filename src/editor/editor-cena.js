@@ -21,7 +21,7 @@ import { urlMidia } from '../carregador.js';
 import { prepararMidiasLocais } from '../armazem-gameshows.js';
 import { montarCampos } from './campos.js';
 import { escolherMidia } from './editor-midia.js';
-import { TIPOS_DE_ACAO } from '../cena/itens/pagar.js';
+import { TIPOS_DE_ACAO, ACAO_PONTOS } from '../cena/itens/pagar.js';
 import { abrirModal } from '../componentes/modal.js';
 
 const CORES_GRUPOS = ['#2ec4ff', '#ff5fd2', '#ffd23f', '#3ddc84', '#b26bff', '#ff8a3d'];
@@ -662,7 +662,7 @@ export async function abrirEditorCena(ctx) {
       el('option', { value: 'sempre' }, 'Na pergunta (e continua na resposta)'),
       el('option', { value: 'some' }, 'Só na pergunta (some ao revelar)'),
       el('option', { value: 'resposta' }, 'Só na resposta'),
-      el('option', { value: 'acao' }, 'Só quando uma caixa de pagamento mandar'));
+      el('option', { value: 'acao' }, 'Só quando uma ação mandar (pagamento ou senha)'));
     aparece.value = item.invisivel ? 'acao' : item.fase === 'resposta' ? 'resposta' : item.esconderAoRevelar ? 'some' : 'sempre';
     aparece.addEventListener('change', () => {
       antesDeMudar();
@@ -693,13 +693,13 @@ export async function abrirEditorCena(ctx) {
       el('label', { class: 'rotulo' }, 'Quando aparece'),
       aparece,
       tipo ? montarCampos(tipo.campos || [], item, aoMudarCampo, { gameshowId: ctx.gameshowId }) : null,
-      item.tipo === 'imagem' && pergunta.itens.some((i) => i.tipo === 'pagar' && (i.acoes || []).some((ac) => ac.tipo === 'revelarMais' && ac.alvo === item.id))
-        ? el('p', { class: 'campo-ajuda' }, '💰 Esta imagem é revelada por uma caixa de pagamento (sem os botões Começar/Revelar mais).') : null,
+      item.tipo === 'imagem' && pergunta.itens.some((i) => (i.tipo === 'pagar' || (i.tipo === 'digitar' && i.modoSenha)) && (i.acoes || []).some((ac) => ac.tipo === 'revelarMais' && ac.alvo === item.id))
+        ? el('p', { class: 'campo-ajuda' }, '💰 Esta imagem é revelada por uma caixa de pagamento ou senha (sem os botões Começar/Revelar mais).') : null,
       item.tipo === 'imagem' && item.midia ? el('div', { class: 'ec-acoes' },
         el('button', { class: 'botao pequeno', onclick: () => abrirRecorte(item) }, item.recorte ? '✂ Mudar recorte' : '✂ Recortar imagem'),
         item.recorte ? el('button', { class: 'botao pequeno', onclick: () => { antesDeMudar(); delete item.recorte; mudou(); desenharPalco(); desenharPainel(); } }, '⛶ Imagem inteira') : null) : null,
       item.tipo === 'ligar' ? painelLigacoes(item) : null,
-      item.tipo === 'pagar' ? painelAcoes(item) : null,
+      item.tipo === 'pagar' || (item.tipo === 'digitar' && item.modoSenha) ? painelAcoes(item) : null,
       el('h4', {}, 'Posição e tamanho'),
       posicao,
       el('div', { class: 'ec-acoes' },
@@ -755,8 +755,10 @@ export async function abrirEditorCena(ctx) {
   function painelAcoes(item) {
     item.acoes ||= [];
     const outros = pergunta.itens.filter((i) => i !== item);
+    const ehSenha = item.tipo === 'digitar';
+    const tipos = ehSenha ? [...TIPOS_DE_ACAO, ACAO_PONTOS] : TIPOS_DE_ACAO;
     const linhas = item.acoes.map((acao, n) => {
-      const tipo = el('select', { class: 'campo' }, TIPOS_DE_ACAO.map(([v, r]) => el('option', { value: v }, r)));
+      const tipo = el('select', { class: 'campo' }, tipos.map(([v, r]) => el('option', { value: v }, r)));
       tipo.value = acao.tipo;
       const candidatos = acao.tipo === 'revelar' ? outros.filter((i) => i.tipo === 'oculta')
         : acao.tipo === 'mostrar' ? outros.filter((i) => i.invisivel)
@@ -771,6 +773,8 @@ export async function abrirEditorCena(ctx) {
         antesDeMudar();
         acao.tipo = tipo.value;
         acao.alvo = '';
+        if (acao.tipo === 'pontos') { delete acao.alvo; acao.quanto ??= 100; }
+        else if (acao.tipo !== 'revelarMais') delete acao.quanto;
         // "Revelar mais": cada pagamento revela um pouco, então a caixa pode ser paga várias vezes
         if (acao.tipo === 'revelarMais') {
           item.repetir = true;
@@ -788,21 +792,29 @@ export async function abrirEditorCena(ctx) {
           if (e.target.value === '' || !(v > 0)) delete acao.quanto; else acao.quanto = Math.min(100, v);
           mudou();
         } }), ' %') : null;
+      // "Dar pontos": quantos pontos (o jogador é escolhido na hora, no jogo)
+      const pontos = acao.tipo === 'pontos' ? el('label', { class: 'ec-acao-quanto' }, 'Pontos: ',
+        el('input', { class: 'campo', type: 'number', step: 50, value: acao.quanto ?? 100, oninput: (e) => {
+          antesDeMudar(true);
+          acao.quanto = Number(e.target.value) || 0;
+          mudou();
+        } })) : null;
       return el('div', { class: 'ec-acao' },
         el('span', { class: 'ec-acao-num' }, n + 1),
-        el('div', { class: 'ec-acao-campos' }, tipo, alvo, quanto),
+        el('div', { class: 'ec-acao-campos' }, tipo, acao.tipo === 'pontos' ? null : alvo, quanto, pontos),
         el('button', { class: 'botao-icone', title: 'Remover ação', onclick: () => { antesDeMudar(); item.acoes.splice(n, 1); mudou(); desenharPainel(); } }, '🗑'));
     });
     return el('div', { class: 'ec-acoes-pagar' },
-      el('h4', {}, '⚡ Ao pagar'),
-      linhas.length ? linhas : el('p', { class: 'campo-ajuda' }, 'Nenhuma ação: o valor só é descontado do placar.'),
+      el('h4', {}, ehSenha ? '⚡ Ao acertar a senha' : '⚡ Ao pagar'),
+      linhas.length ? linhas : el('p', { class: 'campo-ajuda' }, ehSenha ? 'Nenhuma ação: confirmar só mostra "Senha certa".' : 'Nenhuma ação: o valor só é descontado do placar.'),
       el('button', { class: 'botao pequeno', onclick: () => {
         antesDeMudar();
         const oculta = outros.find((i) => i.tipo === 'oculta');
-        item.acoes.push(oculta ? { tipo: 'revelar', alvo: oculta.id } : { tipo: 'apagar', alvo: '' });
+        item.acoes.push(oculta ? { tipo: 'revelar', alvo: oculta.id } : ehSenha ? { tipo: 'pontos', quanto: 100 } : { tipo: 'apagar', alvo: '' });
         mudou(); desenharPainel();
       } }, '+ Ação'),
-      el('p', { class: 'campo-ajuda' }, 'Para "Mostrar item", marque no outro item: Quando aparece → "Só quando uma caixa de pagamento mandar".'),
+      el('p', { class: 'campo-ajuda' }, 'Para "Mostrar item", marque no outro item: Quando aparece → "Só quando uma ação mandar".'),
+      ehSenha ? el('p', { class: 'campo-ajuda' }, '"Dar pontos": ao acertar, o apresentador escolhe na hora quem ganha os pontos.') : null,
       el('p', { class: 'campo-ajuda' }, '"Revelar mais da imagem": a imagem perde os botões Começar/Revelar mais e cada pagamento revela a % escolhida (100 % = revela tudo de uma vez).'),
     );
   }

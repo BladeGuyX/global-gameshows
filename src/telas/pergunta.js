@@ -111,11 +111,38 @@ export function abrirPergunta(pergunta, opcoes = {}) {
       return quem;
     }
 
+    // Caixa de digitação com senha, ação "pontos": escolhe quem ganha os pontos (dá para desfazer pelo placar).
+    async function darPontos(quanto, item) {
+      const partida = partidaAtual();
+      const jogadores = modoTeste || !partida ? [{ id: 'teste', nome: 'Jogador teste', cor: '#888', pontos: 0 }] : partida.jogadores;
+      let modal;
+      modal = abrirModal({
+        titulo: `Quem ganha ${formatarPontos(quanto)} pontos?`,
+        classe: 'modal-pagar',
+        conteudo: el('div', { class: 'pagar-jogadores' }, jogadores.map((j) => el('button', {
+          class: 'aposta-jogador', style: { '--cor-jogador': j.cor }, onclick: () => modal.fechar(j),
+        }, el('strong', {}, j.nome), el('small', {}, formatarPontos(j.pontos) + ' pts')))),
+        botoes: [{ texto: 'Ninguém', valor: null }],
+      });
+      const quem = await modal.resultado;
+      if (!quem) return null;
+      tocarSom('acerto');
+      if (!modoTeste && partida) {
+        registrarPontuacao({
+          tipo: 'senha',
+          alteracoes: [{ jogadorId: quem.id, delta: quanto }],
+          descricao: `${quem.nome} ganhou ${formatarPontos(quanto)} (senha: ${item.dica || 'caixa de digitação'})`,
+        });
+      }
+      return quem;
+    }
+
     const controleTipo = montarCena(palco, pergunta, {
       modo: 'jogo',
       somenteVer,
       textos: { categoria: pergunta.categoria, valor: valorTexto },
       aoPagar: pagar,
+      aoDarPontos: darPontos,
     });
 
     // Timer (opcional): campo "timer" em segundos.

@@ -377,6 +377,58 @@
 .it-pagar.pago { filter: grayscale(0.7) brightness(0.8); cursor: default; }
 .it-pagar.acabou-de-pagar { animation: resposta-pop 500ms var(--curva-mola); }
 
+/* ---------- Caixa de digitação ---------- */
+.it-digitar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2em;
+  font-size: calc(var(--tam, 3.6) * 1cqh);
+}
+.it-digitar-linha { display: flex; gap: 0.3em; flex: 1; min-height: 0; max-height: 2.4em; }
+.it-digitar-campo {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 700;
+  padding: 0 0.5em;
+  border-radius: 1.2cqh;
+  border: 0.4cqh solid var(--cor-terciaria);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--cor-texto);
+  user-select: text;
+  outline: none;
+}
+.it-digitar-campo:focus { box-shadow: 0 0 0 0.5cqh color-mix(in srgb, var(--cor-terciaria) 40%, transparent); }
+.it-digitar-campo::placeholder { color: var(--cor-texto-suave); opacity: 0.7; }
+.it-digitar-botao {
+  flex: none;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 800;
+  padding: 0 0.8em;
+  border-radius: 1.2cqh;
+  border: none;
+  background: var(--cor-terciaria);
+  color: #04202b;
+  cursor: pointer;
+}
+.it-digitar-botao:disabled { cursor: default; opacity: 0.6; }
+.it-digitar-status { font-size: 0.6em; font-weight: 700; min-height: 1.2em; }
+.it-digitar-status:empty { visibility: hidden; }
+.it-digitar.errou .it-digitar-status { color: var(--cor-erro); }
+.it-digitar.acertou .it-digitar-status { color: var(--cor-acerto); }
+.it-digitar.errou .it-digitar-campo { border-color: var(--cor-erro); animation: digitar-tremer 350ms; }
+.it-digitar.acertou .it-digitar-campo { border-color: var(--cor-acerto); }
+.it-digitar.usada .it-digitar-campo { opacity: 0.75; }
+@keyframes digitar-tremer {
+  20%, 60% { transform: translateX(-1.2cqh); }
+  40%, 80% { transform: translateX(1.2cqh); }
+}
+
 /* ---------- Itens controlados por ações (caixa de pagamento) ---------- */
 .palco:not(.modo-editor) .item.invisivel-ate-acao { visibility: hidden; }
 .palco .item.mostrado-por-acao { visibility: visible; animation: resposta-pop 600ms var(--curva-mola) both; }
